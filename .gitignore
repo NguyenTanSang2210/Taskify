@@ -12,3 +12,6 @@ Backend/uploads/
 
 # Công cụ kiểm thử cài tạm ở thư mục gốc (vd. axe-core cho scripts/a11y-check.mjs)
 /node_modules/
+
+# Bản sao lưu CSDL (mysqldump theo hướng dẫn vận hành) — chứa dữ liệu thật, không đưa lên git
+/backup*.sql
