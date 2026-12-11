@@ -3023,24 +3023,6 @@ flowchart LR
   mermaid.initialize({ startOnLoad: false, securityLevel: "strict", theme: "default", flowchart: { htmlLabels: true } });
   window.__diagramErrors = [];
   const rendered = new Set();
-  // Chèn SVG của mermaid bằng DOMParser thay vì innerHTML, và bỏ script / thuộc tính on* / liên kết javascript:
-  // (CodeQL js/xss-through-dom). Tài liệu do DOMParser tạo không chạy script.
-  function toSafeSvg(svgText) {
-    const doc = new DOMParser().parseFromString(svgText, "text/html");
-    const svg = doc.querySelector("svg");
-    if (!svg) throw new Error("mermaid không trả về SVG");
-    svg.querySelectorAll("script").forEach(n => n.remove());
-    for (const node of [svg, ...svg.querySelectorAll("*")]) {
-      for (const attr of [...node.attributes]) {
-        const name = attr.name.toLowerCase();
-        const value = attr.value.replace(/\s+/g, "").toLowerCase();
-        if (name.startsWith("on") || ((name === "href" || name === "xlink:href") && value.startsWith("javascript:"))) {
-          node.removeAttribute(attr.name);
-        }
-      }
-    }
-    return document.importNode(svg, true);
-  }
   async function renderIn(art) {
     if (rendered.has(art.id)) return;
     rendered.add(art.id);
@@ -3048,8 +3030,9 @@ flowchart LR
     for (const el of art.querySelectorAll(".diagram[data-src]")) {
       const code = el.textContent;
       try {
-        const { svg } = await mermaid.render(art.id + "-d" + (i++), code);
-        el.replaceChildren(toSafeSvg(svg));
+        i++;
+        // mermaid tự vẽ SVG vào phần tử (securityLevel "strict"), trang không tự chèn chuỗi HTML (CodeQL js/xss-through-dom)
+        await mermaid.run({ nodes: [el], suppressErrors: false });
       } catch (e) {
         el.classList.add("error");
         el.textContent = "Lỗi vẽ sơ đồ: " + (e && e.message ? e.message : e) + "\n\n" + code;
