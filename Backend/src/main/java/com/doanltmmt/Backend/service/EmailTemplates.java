@@ -174,11 +174,100 @@ public final class EmailTemplates {
     /** Bản văn bản thuần (cho trình đọc email không hiển thị HTML). */
     public static String toPlainText(String html) {
         if (html == null) return "";
-        String text = html.replaceAll("(?i)<br\\s*/?>|</p>|</div>|</h2>|</blockquote>", "\n")
-                .replaceAll("<[^>]+>", "")
-                .replaceAll("[ \\t]+", " ")
-                .replaceAll("\\n\\s*\\n+", "\n\n")
-                .trim();
+        String text = collapseBlankLines(collapseSpaces(stripTags(html))).trim();
         return HtmlUtils.htmlUnescape(text);
+    }
+
+    // Các bước dưới đây duyệt chuỗi một lượt, thay cho regex cũ vốn chạy O(n²) hoặc tràn stack với dữ liệu người dùng
+    // (CodeQL java/polynomial-redos). Kết quả giữ nguyên như regex cũ, xem EmailTemplatesTest.
+
+    /** Như {@code replaceAll("[ \\t]+", " ")}. */
+    private static String collapseSpaces(String s) {
+        StringBuilder out = new StringBuilder(s.length());
+        boolean inRun = false;
+        for (int i = 0; i < s.length(); i++) {
+            char c = s.charAt(i);
+            boolean space = c == ' ' || c == '\t';
+            if (!space) out.append(c);
+            else if (!inRun) out.append(' ');
+            inRun = space;
+        }
+        return out.toString();
+    }
+
+    /** Như {@code replaceAll("\\n\\s*\\n+", "\n\n")}: một dãy khoảng trắng chứa từ 2 dấu xuống dòng thành một dòng trống. */
+    private static String collapseBlankLines(String s) {
+        StringBuilder out = new StringBuilder(s.length());
+        int i = 0;
+        int n = s.length();
+        while (i < n) {
+            char c = s.charAt(i);
+            if (c != '\n') {
+                out.append(c);
+                i++;
+                continue;
+            }
+            int lastNewline = i;
+            int newlines = 1;
+            for (int j = i + 1; j < n && isRegexSpace(s.charAt(j)); j++) {
+                if (s.charAt(j) == '\n') {
+                    lastNewline = j;
+                    newlines++;
+                }
+            }
+            if (newlines >= 2) {
+                out.append("\n\n");
+                i = lastNewline + 1;
+            } else {
+                out.append('\n');
+                i++;
+            }
+        }
+        return out.toString();
+    }
+
+    /** {@code \\s} của Java regex: [ \\t\\n\\x0B\\f\\r]. */
+    private static boolean isRegexSpace(char c) {
+        return c == ' ' || c == '\t' || c == '\n' || c == 0x0B || c == '\f' || c == '\r';
+    }
+
+    /**
+     * Bỏ thẻ HTML bằng một lượt duyệt (thay regex {@code <[^>]+>} vốn chạy O(n²) với chuỗi nhiều '<' không đóng).
+     * Thẻ xuống dòng (br, /p, /div, /h2, /blockquote) thành '\n'; '<' không có '>' phía sau được giữ nguyên như chữ.
+     */
+    static String stripTags(String html) {
+        StringBuilder out = new StringBuilder(html.length());
+        int i = 0;
+        int n = html.length();
+        while (i < n) {
+            char c = html.charAt(i);
+            if (c != '<') {
+                out.append(c);
+                i++;
+                continue;
+            }
+            int end = html.indexOf('>', i + 1);
+            if (end < 0) {
+                out.append(html, i, n);
+                break;
+            }
+            if (end == i + 1) {
+                out.append("<>");
+            } else if (isLineBreakTag(html.substring(i + 1, end))) {
+                out.append('\n');
+            }
+            i = end + 1;
+        }
+        return out.toString();
+    }
+
+    private static boolean isLineBreakTag(String tag) {
+        String t = tag.toLowerCase(Locale.ROOT);
+        if (t.startsWith("br")) {
+            int k = 2;
+            while (k < t.length() && isRegexSpace(t.charAt(k))) k++;
+            return k == t.length() || (k == t.length() - 1 && t.charAt(k) == '/');
+        }
+        return t.equals("/p") || t.equals("/div") || t.equals("/h2") || t.equals("/blockquote");
     }
 }
