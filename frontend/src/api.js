@@ -2,6 +2,7 @@
 import axios from "axios";
 import { showToast } from "./toast";
 import { getAccessToken, refreshSession, revokeSession } from "./auth/session";
+import { signalSignedOut } from "./auth/sessionSignal";
 
 const FORBIDDEN_MESSAGE = "Bạn không có quyền thực hiện thao tác này.";
 // Thông báo lỗi tiếng Việt từ backend thì giữ nguyên; thông báo tiếng Anh chung chung thì thay bằng câu dễ hiểu
@@ -23,9 +24,7 @@ let expiring = false;
 const sessionExpired = () => {
   if (expiring) return;
   expiring = true;
-  try {
-    localStorage.removeItem("user");
-  } catch { void 0; }
+  signalSignedOut();
   revokeSession().finally(() => {
     if (window.location?.pathname !== "/login") window.location.assign("/login?reason=expired");
     else expiring = false;

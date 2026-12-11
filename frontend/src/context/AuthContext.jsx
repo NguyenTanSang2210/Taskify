@@ -1,29 +1,10 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { getAccessToken, onAccessTokenChange, refreshSession, revokeSession, setAccessToken, tokenExpiresAt } from '../auth/session';
+import { SESSION_SIGNAL_KEY, hasSessionSignal, removeLegacyKeys, signalSignedIn, signalSignedOut } from '../auth/sessionSignal';
 
 const AuthContext = createContext(null);
 
-// Chỉ lưu thông tin hiển thị (không nhạy cảm) để các tab đồng bộ đăng nhập/đăng xuất; token KHÔNG nằm ở đây (P3-14)
-const USER_KEY = "user";
-const LEGACY_KEYS = ["token", "temp_user", "temp_token"];
-
 const toUser = (data) => ({ id: data.userId, username: data.username, fullName: data.fullName, role: data.role });
-
-const readStoredUser = () => {
-    try {
-        const raw = localStorage.getItem(USER_KEY);
-        return raw ? JSON.parse(raw) : null;
-    } catch {
-        return null;
-    }
-};
-
-const storeUser = (u) => {
-    try {
-        if (u) localStorage.setItem(USER_KEY, JSON.stringify(u));
-        else localStorage.removeItem(USER_KEY);
-    } catch { void 0; }
-};
 
 export const AuthProvider = ({ children }) => {
     const [token, setToken] = useState(getAccessToken);
@@ -35,20 +16,19 @@ export const AuthProvider = ({ children }) => {
 
     const clearLocal = useCallback(() => {
         setAccessToken(null);
-        storeUser(null);
+        signalSignedOut();
         setUser(null);
     }, []);
 
-    // Khởi động: dọn token cũ trong localStorage (trước P3-14) và khôi phục phiên từ cookie refresh
+    // Khởi động: dọn khóa cũ trong localStorage (token trước P3-14, thông tin người dùng) và khôi phục phiên từ cookie refresh
     useEffect(() => {
-        try { LEGACY_KEYS.forEach((k) => localStorage.removeItem(k)); } catch { void 0; }
+        removeLegacyKeys();
         let cancelled = false;
         refreshSession()
             .then((data) => {
                 if (cancelled) return;
-                const u = { ...readStoredUser(), ...toUser(data) };
-                storeUser(u);
-                setUser(u);
+                if (!hasSessionSignal()) signalSignedIn();
+                setUser(toUser(data));
             })
             .catch(() => {
                 if (!cancelled) clearLocal();
@@ -63,7 +43,7 @@ export const AuthProvider = ({ children }) => {
 
     const login = (userData, newToken) => {
         setAccessToken(newToken);
-        storeUser(userData);
+        signalSignedIn();
         setUser(userData);
     };
 
@@ -72,8 +52,8 @@ export const AuthProvider = ({ children }) => {
         clearLocal();
     }, [clearLocal]);
 
+    // Thông tin người dùng chỉ giữ trong bộ nhớ; tải lại trang sẽ lấy lại từ /auth/refresh
     const updateUser = (newUserData) => {
-        storeUser(newUserData);
         setUser(newUserData);
     };
 
@@ -100,12 +80,12 @@ export const AuthProvider = ({ children }) => {
     // Đồng bộ giữa các tab: tab khác đăng xuất → tab này cũng đăng xuất; tab khác đăng nhập → nhận phiên qua cookie
     useEffect(() => {
         const handleStorageChange = (e) => {
-            if (e.key !== USER_KEY) return;
+            if (e.key !== SESSION_SIGNAL_KEY) return;
             if (!e.newValue) {
                 setAccessToken(null);
                 setUser(null);
             } else if (!getAccessToken()) {
-                refreshSession().then((data) => setUser({ ...JSON.parse(e.newValue), ...toUser(data) })).catch(() => {});
+                refreshSession().then((data) => setUser(toUser(data))).catch(() => {});
             }
         };
         window.addEventListener('storage', handleStorageChange);
