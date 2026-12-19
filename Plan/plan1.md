@@ -156,7 +156,7 @@
 | P4-08 | Observability (metrics, dashboard) | P2 | 1,5 ngày | ✅ |
 | P4-09 | Triển khai production (HTTPS, backup) | P1 | 2 ngày | ⬜ |
 | P4-10 | Mở rộng realtime (broker ngoài) | P3 | 1,5 ngày | ✅ |
-| P4-11 | Hoàn thiện UI theo mockup `stitch/` + a11y | P2 | 3 ngày | ✅ |
+| P4-11 | Hoàn thiện UI theo mockup `docs/design/stitch/` + a11y | P2 | 3 ngày | ✅ |
 
 ---
 
@@ -1891,9 +1891,9 @@ team_invitations(id, team_id, student_id, status PENDING/ACCEPTED/DECLINED, crea
 
 ---
 
-### ✅ P4-11 — Hoàn thiện UI theo mockup `stitch/` + accessibility
+### ✅ P4-11 — Hoàn thiện UI theo mockup `docs/design/stitch/` + accessibility
 
-- [x] Đối chiếu 13 màn hình mockup trong `stitch/` với giao diện hiện tại → bảng chênh lệch bên dưới.
+- [x] Đối chiếu 13 màn hình mockup trong `docs/design/stitch/` với giao diện hiện tại → bảng chênh lệch bên dưới.
 - [x] Hoàn thiện màn hình còn thiếu: **Lịch học thuật** (`/calendar`), **Kênh thảo luận nhóm** (`/discussion`), **Chi tiết đề tài** (`/topics/:id`, API mới `GET /api/topics/{id}`).
 - [x] Responsive mobile: lịch tự chuyển dạng danh sách dưới 768 px, không cuộn ngang; mọi bảng nằm trong khung cuộn ngang (sidebar thu gọn có sẵn từ P3-11). Bảng → thẻ: chưa đổi (bảng cuộn ngang đọc được trên điện thoại).
 - [x] Accessibility (WCAG 2.1 AA) — kiểm bằng **axe-core** trên 21 trang × 4 vai trò, **cả chế độ sáng và tối: 0 vi phạm** (`scripts/a11y-check.mjs`). Trước khi sửa: sáng 70 vi phạm (tương phản 57, `<select>` không nhãn 11, ô nhập không nhãn 2), tối 249.

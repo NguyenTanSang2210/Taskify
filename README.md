@@ -46,9 +46,12 @@ Taskify/
   Backend/            # Spring Boot (Java 21): controller → service → repository, db/migration (Flyway)
   frontend/           # React + Vite: pages/, components/, api/, hooks/, layouts/, routes/
   docs/               # Tài liệu kỹ thuật, ADR, ảnh chụp màn hình
+    design/stitch/    # Mockup giao diện (HTML + ảnh) dùng khi làm UI
+    business/         # Sơ đồ nghiệp vụ, ERD đợt đồ án – đề tài
   scripts/            # Script tạo .env, chạy nhanh, smoke test, kiểm thử giao diện
   Plan/               # Kế hoạch phát triển và báo cáo theo giai đoạn
   docker-compose.yml  # Chạy toàn bộ hệ thống
+  Makefile            # Lệnh tắt cho Linux/macOS/WSL (make help)
   .env.docker.example # Mẫu biến môi trường cho Docker
 ```
 
