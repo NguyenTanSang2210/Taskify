@@ -4,9 +4,9 @@ import com.doanltmmt.Backend.config.JacksonConfig;
 import com.doanltmmt.Backend.dto.request.LecturerAssignRequest;
 import com.doanltmmt.Backend.dto.request.MilestoneRequest;
 import com.doanltmmt.Backend.dto.request.UserCreateRequest;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import org.junit.jupiter.api.Test;
-import org.springframework.http.converter.json.Jackson2ObjectMapperBuilder;
 
 import java.time.LocalDateTime;
 
@@ -16,8 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 /** P3-02 — request DTO nhận đúng dạng dữ liệu form frontend gửi (chuỗi rỗng, số dạng chuỗi, ngày không có giờ). */
 class RequestBindingTest {
 
-    private final ObjectMapper json = Jackson2ObjectMapperBuilder.json()
-            .modulesToInstall(new JacksonConfig().lenientLocalDateTime()).build();
+    private final ObjectMapper json = JsonMapper.builder()
+            .addModule(new JacksonConfig().lenientLocalDateTime()).build();
 
     @Test
     void emptyStringsBecomeNull_andNumericStringsAreParsed() throws Exception {

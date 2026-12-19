@@ -2,7 +2,8 @@ package com.doanltmmt.Backend.security;
 
 import com.doanltmmt.Backend.exception.ErrorBodies;
 import com.doanltmmt.Backend.exception.ErrorCodes;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
@@ -38,7 +39,7 @@ public final class SecurityErrorHandlers {
                 ErrorCodes.defaultMessage(HttpStatus.FORBIDDEN));
     }
 
-    private static final ObjectMapper JSON = new ObjectMapper();
+    private static final ObjectMapper JSON = new JsonMapper();
 
     private static void write(HttpServletRequest request, HttpServletResponse response, HttpStatus status, String code,
                               String message) throws IOException {

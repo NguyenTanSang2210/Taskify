@@ -8,7 +8,7 @@ import com.doanltmmt.Backend.entity.User;
 import com.doanltmmt.Backend.repository.AuditLogRepository;
 import com.doanltmmt.Backend.repository.OtpTokenRepository;
 import com.doanltmmt.Backend.security.JwtTokenProvider.Scope;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -103,13 +103,13 @@ class AuthFlowIT extends AbstractSecurityIT {
     void student_getsAccessTokenDirectly_noOtpStep() throws Exception {
         JsonNode body = loginOk(student);
 
-        assertEquals("NONE", body.get("nextStep").asText());
+        assertEquals("NONE", body.get("nextStep").asString());
         assertFalse(body.get("otpRequired").asBoolean());
-        assertEquals("STUDENT", body.get("role").asText());
+        assertEquals("STUDENT", body.get("role").asString());
         assertEquals(student.getId(), body.get("userId").asLong());
         assertTrue(body.get("preAuthToken").isNull());
 
-        mvc.perform(get("/api/users/{id}", student.getId()).header(AUTH, "Bearer " + body.get("token").asText()))
+        mvc.perform(get("/api/users/{id}", student.getId()).header(AUTH, "Bearer " + body.get("token").asString()))
                 .andExpect(status().isOk());
         verify(emailService, never()).sendEmail(anyString(), anyString(), anyString());
     }
@@ -118,15 +118,15 @@ class AuthFlowIT extends AbstractSecurityIT {
     void admin_getsOnlyAPreAuthToken_neverAnAccessTokenBeforeOtp() throws Exception {
         JsonNode body = loginOk(admin);
 
-        assertEquals("OTP", body.get("nextStep").asText());
+        assertEquals("OTP", body.get("nextStep").asString());
         assertTrue(body.get("otpRequired").asBoolean());
         assertTrue(body.get("token").isNull(), "không được cấp access token trước khi OTP đúng");
-        assertFalse(body.get("preAuthToken").asText().isBlank());
+        assertFalse(body.get("preAuthToken").asString().isBlank());
         // chưa xác thực OTP thì không lộ thông tin nhạy cảm
         assertTrue(body.get("userId").isNull());
         assertTrue(body.get("fullName").isNull());
         assertTrue(body.get("role").isNull());
-        assertTrue(body.get("maskedEmail").asText().contains("***@"), body.get("maskedEmail").asText());
+        assertTrue(body.get("maskedEmail").asString().contains("***@"), body.get("maskedEmail").asString());
         assertEquals(60, body.get("resendCooldownSeconds").asInt());
     }
 
@@ -144,7 +144,7 @@ class AuthFlowIT extends AbstractSecurityIT {
 
     @Test
     void preAuthToken_cannotCallAnyApi() throws Exception {
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
 
         mvc.perform(get("/api/users").header(AUTH, "Bearer " + preAuth)).andExpect(status().isUnauthorized());
         mvc.perform(get("/api/users/{id}", admin.getId()).header(AUTH, "Bearer " + preAuth)).andExpect(status().isUnauthorized());
@@ -156,14 +156,14 @@ class AuthFlowIT extends AbstractSecurityIT {
 
     @Test
     void correctOtp_issuesAccessToken_thatReallyWorks() throws Exception {
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
 
         MvcResult r = doVerify(preAuth, otpCodeOf(admin)).andExpect(status().isOk())
                 .andExpect(jsonPath("$.nextStep").value("NONE"))
                 .andExpect(jsonPath("$.role").value("ADMIN"))
                 .andExpect(jsonPath("$.userId").value(admin.getId()))
                 .andReturn();
-        String access = json.readTree(r.getResponse().getContentAsString()).get("token").asText();
+        String access = json.readTree(r.getResponse().getContentAsString()).get("token").asString();
 
         assertNotEquals(preAuth, access);
         mvc.perform(get("/api/users").header(AUTH, "Bearer " + access)).andExpect(status().isOk());
@@ -171,7 +171,7 @@ class AuthFlowIT extends AbstractSecurityIT {
 
     @Test
     void wrongOtp_isRejected_andReportsRemainingAttempts() throws Exception {
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
         String wrong = wrongCodeFor(otpCodeOf(admin));
 
         doVerify(preAuth, wrong).andExpect(status().isUnauthorized())
@@ -184,7 +184,7 @@ class AuthFlowIT extends AbstractSecurityIT {
 
     @Test
     void otpWrongTooManyTimes_invalidatesTheCode_evenIfTheCorrectCodeComesLater() throws Exception {
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
         String correct = otpCodeOf(admin);
         String wrong = wrongCodeFor(correct);
 
@@ -202,7 +202,7 @@ class AuthFlowIT extends AbstractSecurityIT {
 
     @Test
     void otp_cannotBeUsedTwice() throws Exception {
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
         String code = otpCodeOf(admin);
 
         doVerify(preAuth, code).andExpect(status().isOk());
@@ -211,7 +211,7 @@ class AuthFlowIT extends AbstractSecurityIT {
 
     @Test
     void expiredOtp_isRejected() throws Exception {
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
         OtpToken token = latestOtp(admin);
         token.setExpiresAt(LocalDateTime.now().minusMinutes(1));
         otpRepo.saveAndFlush(token);
@@ -223,7 +223,7 @@ class AuthFlowIT extends AbstractSecurityIT {
     @Test
     void otpVerify_takesTheUserFromTheToken_notFromAnythingTheClientSends() throws Exception {
         User otherAdmin = newUser("adm2", "ADMIN", null);
-        String preAuthA = loginOk(admin).get("preAuthToken").asText();
+        String preAuthA = loginOk(admin).get("preAuthToken").asString();
         loginOk(otherAdmin);
 
         // dùng phiên của A nhưng thử mã OTP của B (kèm cả username của B trong body) → phải thất bại
@@ -247,7 +247,7 @@ class AuthFlowIT extends AbstractSecurityIT {
 
     @Test
     void preAuthToken_diesWhenTheAccountIsLockedMeanwhile() throws Exception {
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
         String code = otpCodeOf(admin);
 
         admin.setActive(false);
@@ -261,7 +261,7 @@ class AuthFlowIT extends AbstractSecurityIT {
 
     @Test
     void resend_withinCooldown_returns429_withRetryAfter() throws Exception {
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
 
         doResend(preAuth).andExpect(status().isTooManyRequests())
                 .andExpect(header().exists("Retry-After"))
@@ -270,7 +270,7 @@ class AuthFlowIT extends AbstractSecurityIT {
 
     @Test
     void resend_afterCooldown_cancelsOldCode_andIssuesANewOne() throws Exception {
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
         OtpToken first = latestOtp(admin);
         String oldCode = first.getCode();
         first.setCreatedAt(LocalDateTime.now().minusMinutes(2)); // giả lập đã quá 60 giây
@@ -328,7 +328,7 @@ class AuthFlowIT extends AbstractSecurityIT {
     @Test
     void auditLog_neverContainsThePasswordOrTheOtpCode() throws Exception {
         doLogin(student.getUsername(), "mat-khau-bi-mat-123").andExpect(status().isUnauthorized());
-        String preAuth = loginOk(admin).get("preAuthToken").asText();
+        String preAuth = loginOk(admin).get("preAuthToken").asString();
         String code = otpCodeOf(admin);
         doVerify(preAuth, wrongCodeFor(code));
 

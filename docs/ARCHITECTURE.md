@@ -15,7 +15,7 @@ flowchart TB
     PROXY["Reverse proxy /api, /ws<br/>gắn X-Request-Id"]
   end
 
-  subgraph BE["taskify-backend (Spring Boot 3.5, Java 21)"]
+  subgraph BE["taskify-backend (Spring Boot 4.2, Java 21)"]
     FILTERS["RequestIdFilter → rate limit →<br/>JwtAuthenticationFilter"]
     CTRL["23 controller (< 120 dòng,<br/>không truy cập repository)"]
     SVC["Service @Transactional<br/>SecurityScopeService · TopicAccessService"]

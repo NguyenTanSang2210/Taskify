@@ -68,8 +68,8 @@ public class EventPublisher {
         Long sender = m.getSender().getId();
         Long recipient = sender.equals(m.getRecipient().getId()) ? null : m.getRecipient().getId();
         afterCommit(() -> {
-            template.convertAndSend("/topic/messages." + sender, payload);
-            if (recipient != null) template.convertAndSend("/topic/messages." + recipient, payload);
+            template.convertAndSend("/topic/messages." + sender, (Object) payload);
+            if (recipient != null) template.convertAndSend("/topic/messages." + recipient, (Object) payload);
         });
     }
 

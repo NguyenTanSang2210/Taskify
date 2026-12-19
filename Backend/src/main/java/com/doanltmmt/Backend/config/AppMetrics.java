@@ -2,6 +2,7 @@ package com.doanltmmt.Backend.config;
 
 import io.micrometer.core.instrument.Gauge;
 import io.micrometer.core.instrument.MeterRegistry;
+import org.springframework.boot.sql.init.dependency.DependsOnDatabaseInitialization;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 import org.springframework.web.socket.messaging.SessionConnectedEvent;
@@ -20,6 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * </ul>
  */
 @Component
+@DependsOnDatabaseInitialization
 public class AppMetrics {
 
     private final AtomicInteger websocketSessions = new AtomicInteger();

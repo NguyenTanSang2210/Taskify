@@ -1,6 +1,6 @@
 # Taskify — Backend
 
-Dịch vụ Spring Boot 3.5 (Java 21) cung cấp REST API (`/api/**`), WebSocket STOMP (`/ws`), xác thực/phân quyền và toàn bộ nghiệp vụ. Kiến trúc tổng thể: [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
+Dịch vụ Spring Boot 4.2 (Java 21) cung cấp REST API (`/api/**`), WebSocket STOMP (`/ws`), xác thực/phân quyền và toàn bộ nghiệp vụ. Kiến trúc tổng thể: [`../docs/ARCHITECTURE.md`](../docs/ARCHITECTURE.md).
 
 ## Cấu trúc gói (`com.doanltmmt.Backend`)
 

@@ -5,7 +5,7 @@ import com.doanltmmt.Backend.entity.OtpPurpose;
 import com.doanltmmt.Backend.entity.OtpToken;
 import com.doanltmmt.Backend.entity.User;
 import com.doanltmmt.Backend.repository.OtpTokenRepository;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -135,9 +135,9 @@ class AccountActivationIT extends AbstractSecurityIT {
                 .andExpect(jsonPath("$.activated").value(true));
 
         JsonNode step = read(login(name, "TamPass2026").andExpect(status().isOk()));
-        assertEquals("CHANGE_PASSWORD", step.get("nextStep").asText());
+        assertEquals("CHANGE_PASSWORD", step.get("nextStep").asString());
         assertTrue(step.get("token").isNull(), "không được cấp access token khi chưa đổi mật khẩu tạm");
-        String pre = step.get("preAuthToken").asText();
+        String pre = step.get("preAuthToken").asString();
 
         // token PWD_CHANGE không dùng được cho API nghiệp vụ
         mvc.perform(get("/api/users/roles").header(AUTH, "Bearer " + pre)).andExpect(status().isUnauthorized());
@@ -153,13 +153,13 @@ class AccountActivationIT extends AbstractSecurityIT {
 
         // đổi thành công → sinh viên nhận access token ngay
         JsonNode done = read(postJson("/api/auth/password/initial", Map.of("preAuthToken", pre, "newPassword", "MatKhauMoi2026")).andExpect(status().isOk()));
-        assertEquals("NONE", done.get("nextStep").asText());
-        assertFalse(done.get("token").asText().isBlank());
+        assertEquals("NONE", done.get("nextStep").asString());
+        assertFalse(done.get("token").asString().isBlank());
 
         // token PWD_CHANGE đã dùng thì hết hiệu lực; mật khẩu tạm không còn dùng được; mật khẩu mới đăng nhập bình thường
         postJson("/api/auth/password/initial", Map.of("preAuthToken", pre, "newPassword", "KhacNua2026")).andExpect(status().isUnauthorized());
         login(name, "TamPass2026").andExpect(status().isUnauthorized());
-        assertEquals("NONE", read(login(name, "MatKhauMoi2026").andExpect(status().isOk())).get("nextStep").asText());
+        assertEquals("NONE", read(login(name, "MatKhauMoi2026").andExpect(status().isOk())).get("nextStep").asString());
     }
 
     // ------------------------------------------------------------------ kích hoạt bằng mã
@@ -183,7 +183,7 @@ class AccountActivationIT extends AbstractSecurityIT {
         postJson("/api/auth/activate", Map.of("identifier", email, "code", code, "newPassword", "MatKhauMoi2026")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.activated").value(true));
 
-        assertEquals("NONE", read(login(name, "MatKhauMoi2026").andExpect(status().isOk())).get("nextStep").asText());
+        assertEquals("NONE", read(login(name, "MatKhauMoi2026").andExpect(status().isOk())).get("nextStep").asString());
         // mã chỉ dùng một lần
         postJson("/api/auth/activate", Map.of("identifier", name, "code", code, "newPassword", "KhacNua2026")).andExpect(status().isUnauthorized());
     }
@@ -268,9 +268,9 @@ class AccountActivationIT extends AbstractSecurityIT {
 
     /** Lấy trường message của phản hồi lỗi JSON để so sánh nội dung. */
     private static final class JsonMessage {
-        static String of(com.fasterxml.jackson.databind.ObjectMapper mapper, String body) throws Exception {
+        static String of(tools.jackson.databind.ObjectMapper mapper, String body) throws Exception {
             JsonNode n = mapper.readTree(body);
-            return n.has("message") ? n.get("message").asText() : body;
+            return n.has("message") ? n.get("message").asString() : body;
         }
     }
 }

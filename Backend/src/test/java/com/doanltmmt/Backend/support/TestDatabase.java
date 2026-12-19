@@ -1,6 +1,6 @@
 package com.doanltmmt.Backend.support;
 
-import org.testcontainers.containers.MySQLContainer;
+import org.testcontainers.mysql.MySQLContainer;
 
 /**
  * P3-09 — CSDL cho test. Có biến môi trường {@code DB_URL} (MySQL cài sẵn / service của CI cũ) → dùng nó như trước;
@@ -31,7 +31,7 @@ public final class TestDatabase {
             String password = env("DB_PASSWORD", "");
             return new Info(url, user, password, env("FLYWAY_IT_USERNAME", user), env("FLYWAY_IT_PASSWORD", password), false);
         }
-        MySQLContainer<?> mysql = new MySQLContainer<>("mysql:8.4")
+        MySQLContainer mysql = new MySQLContainer("mysql:8.4")
                 .withDatabaseName("doan_ltmmt").withUsername("ktpm").withPassword("ktpm123");
         mysql.start();
         String jdbc = mysql.getJdbcUrl() + (mysql.getJdbcUrl().contains("?") ? "&" : "?")

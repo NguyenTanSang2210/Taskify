@@ -3,7 +3,7 @@
 [![CI](https://github.com/NguyenTanSang2210/Taskify/actions/workflows/CI.yml/badge.svg?branch=develop)](https://github.com/NguyenTanSang2210/Taskify/actions/workflows/CI.yml)
 [![CodeQL](https://github.com/NguyenTanSang2210/Taskify/actions/workflows/codeql.yml/badge.svg?branch=develop)](https://github.com/NguyenTanSang2210/Taskify/actions/workflows/codeql.yml)
 ![Coverage gate](https://img.shields.io/badge/coverage%20gate-%E2%89%A575%25%20(service%20%E2%89%A580%25)-brightgreen)
-![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5-6db33f) ![React](https://img.shields.io/badge/React-19-61dafb)
+![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6db33f) ![React](https://img.shields.io/badge/React-19-61dafb)
 
 Taskify hỗ trợ khoa, giảng viên và sinh viên quản lý trọn vòng đời đồ án: mở đợt, ra đề tài, đăng ký – duyệt, theo dõi tiến độ theo mốc, trao đổi realtime và chấm điểm (có khóa điểm và quy trình chấm lại).
 
@@ -27,13 +27,13 @@ Chi tiết từng quy trình: [`documentation_vận_hành.md`](documentation_v�
 ```mermaid
 flowchart LR
   B[Trình duyệt<br/>React 19 SPA] -- HTTPS --> N[nginx<br/>taskify-frontend]
-  N -- /api, /ws --> S[Spring Boot 3.5<br/>taskify-backend]
+  N -- /api, /ws --> S[Spring Boot 4.2<br/>taskify-backend]
   S -- JPA + Flyway --> D[(MySQL 8.4<br/>taskify-db)]
   S -- SMTP --> M[Mail server]
   S -. STOMP/SockJS .-> B
 ```
 
-- **Backend** (`Backend/`): REST API + WebSocket (STOMP), Spring Security (JWT 15 phút + refresh token xoay vòng trong cookie HttpOnly), Bean Validation, Flyway, Actuator.
+- **Backend** (`Backend/`, Spring Boot 4.2, Jackson 3, Hibernate 7): REST API + WebSocket (STOMP), Spring Security (JWT 15 phút + refresh token xoay vòng trong cookie HttpOnly), Bean Validation, Flyway, Actuator.
 - **Frontend** (`frontend/`): React 19 + Vite + Tailwind, route tải lười (lazy), mọi lời gọi API qua `src/api/*`.
 - **Hạ tầng**: Docker Compose (3 container `taskify-db`, `taskify-backend`, `taskify-frontend`) có healthcheck; tùy chọn Prometheus + Grafana (`--profile monitoring`) và chạy 2 instance backend với RabbitMQ (`docker-compose.scale.yml`, xem `docs/DEPLOYMENT.md` §8).
 

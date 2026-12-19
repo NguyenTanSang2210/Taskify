@@ -4,6 +4,8 @@ import com.doanltmmt.Backend.entity.Department;
 import com.doanltmmt.Backend.entity.User;
 import jakarta.persistence.EntityManager;
 import jakarta.servlet.http.Cookie;
+
+import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -62,7 +64,7 @@ class RefreshTokenIT extends AbstractSecurityIT {
     void login_setsHttpOnlyStrictCookie_andShortLivedAccessToken() throws Exception {
         MvcResult r = login();
         String setCookie = r.getResponse().getHeader(HttpHeaders.SET_COOKIE);
-        org.hamcrest.MatcherAssert.assertThat(setCookie, allOf(containsString("HttpOnly"), containsString("SameSite=Strict"),
+        assertThat(setCookie, allOf(containsString("HttpOnly"), containsString("SameSite=Strict"),
                 containsString("Path=/api/auth")));
         String token = JsonPath.read(r.getResponse().getContentAsString(), "$.token");
         Map<?, ?> claims = json.readValue(Base64.getUrlDecoder().decode(token.split("\\.")[1]), Map.class);

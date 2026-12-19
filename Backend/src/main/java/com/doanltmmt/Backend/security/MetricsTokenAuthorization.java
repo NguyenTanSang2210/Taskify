@@ -25,7 +25,7 @@ public class MetricsTokenAuthorization implements AuthorizationManager<RequestAu
     }
 
     @Override
-    public AuthorizationDecision check(Supplier<Authentication> authentication, RequestAuthorizationContext context) {
+    public AuthorizationDecision authorize(Supplier<? extends Authentication> authentication, RequestAuthorizationContext context) {
         HttpServletRequest request = context.getRequest();
         String given = request.getHeader(HEADER);
         boolean ok = token != null && given != null && MessageDigest.isEqual(token, given.trim().getBytes(StandardCharsets.UTF_8));

@@ -22,8 +22,8 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.actuate.health.HealthIndicator;
-import org.springframework.boot.actuate.health.Status;
+import org.springframework.boot.health.contributor.HealthIndicator;
+import org.springframework.boot.health.contributor.Status;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -151,7 +151,7 @@ class RealtimeRelayIT {
         BlockingQueue<Map<?, ?>> personalA = subscribe(onA, "/topic/notifications." + admin.getId());
         Thread.sleep(500); // SUBSCRIBE tới RabbitMQ là bất đồng bộ
 
-        templateA.convertAndSend("/topic/progress." + topic.getId(), Map.of("type", "PROGRESS_CREATED", "run", run));
+        templateA.convertAndSend("/topic/progress." + topic.getId(), (Object) Map.of("type", "PROGRESS_CREATED", "run", run));
         Notification n = new Notification();
         n.setUser(admin);
         n.setTitle("thong-bao-" + run);

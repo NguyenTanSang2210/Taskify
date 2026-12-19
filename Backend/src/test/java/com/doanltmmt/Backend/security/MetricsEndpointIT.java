@@ -2,7 +2,6 @@ package com.doanltmmt.Backend.security;
 
 import com.doanltmmt.Backend.entity.User;
 import org.junit.jupiter.api.Test;
-import org.springframework.boot.test.autoconfigure.actuate.observability.AutoConfigureObservability;
 import org.springframework.test.context.TestPropertySource;
 
 import static org.hamcrest.Matchers.containsString;
@@ -11,9 +10,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 /** P4-08 — /actuator/prometheus chỉ mở với header X-Metrics-Token đúng; có số liệu riêng của Taskify. */
-// Spring Boot tắt export số liệu trong test theo mặc định — bật lại để kiểm tra endpoint thật
-@AutoConfigureObservability
-@TestPropertySource(properties = "app.metrics.token=token-kiem-thu-metrics")
+// Bật export số liệu Prometheus tường minh trong test để kiểm tra endpoint thật
+@TestPropertySource(properties = {
+        "app.metrics.token=token-kiem-thu-metrics",
+        "management.defaults.metrics.export.enabled=true",
+        "management.prometheus.metrics.export.enabled=true"})
 class MetricsEndpointIT extends AbstractSecurityIT {
 
     @Test

@@ -8,7 +8,7 @@ import com.doanltmmt.Backend.entity.User;
 import com.doanltmmt.Backend.repository.AuditLogRepository;
 import com.doanltmmt.Backend.repository.OtpTokenRepository;
 import com.doanltmmt.Backend.security.AbstractSecurityIT;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
@@ -106,7 +106,7 @@ class UserImportIT extends AbstractSecurityIT {
         for (JsonNode r : report.get("rows")) {
             if (r.get("row").asInt() == row) {
                 List<String> out = new ArrayList<>();
-                r.get("errors").forEach(e -> out.add(e.asText()));
+                r.get("errors").forEach(e -> out.add(e.asString()));
                 return out;
             }
         }

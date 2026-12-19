@@ -14,7 +14,6 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.UUID;
 
 /**
@@ -33,7 +32,7 @@ public class FileStorageService {
     public FileStorageService(@Value("${app.upload.dir:uploads}") String dir,
                               @Value("${app.upload.max-bytes:20971520}") long maxBytes,
                               StoredFileRepository repo) {
-        this.root = Paths.get(dir).toAbsolutePath().normalize();
+        this.root = Path.of(dir).toAbsolutePath().normalize();
         this.maxBytes = maxBytes;
         this.repo = repo;
         try {

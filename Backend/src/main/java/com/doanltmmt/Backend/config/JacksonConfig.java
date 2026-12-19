@@ -2,13 +2,12 @@ package com.doanltmmt.Backend.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import com.fasterxml.jackson.core.JsonParser;
-import com.fasterxml.jackson.databind.DeserializationContext;
-import com.fasterxml.jackson.databind.JsonDeserializer;
-import com.fasterxml.jackson.databind.Module;
-import com.fasterxml.jackson.databind.module.SimpleModule;
+import tools.jackson.databind.JacksonModule;
+import tools.jackson.databind.ValueDeserializer;
+import tools.jackson.core.JsonParser;
+import tools.jackson.databind.DeserializationContext;
+import tools.jackson.databind.module.SimpleModule;
 
-import java.io.IOException;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
@@ -22,11 +21,11 @@ public class JacksonConfig {
      * Đăng ký dạng bean Module: Spring Boot cài sau JavaTimeModule nên bộ đọc này được ưu tiên.
      */
     @Bean
-    public Module lenientLocalDateTime() {
+    public JacksonModule lenientLocalDateTime() {
         SimpleModule module = new SimpleModule("taskify-lenient-datetime");
-        module.addDeserializer(LocalDateTime.class, new JsonDeserializer<>() {
+        module.addDeserializer(LocalDateTime.class, new ValueDeserializer<>() {
             @Override
-            public LocalDateTime deserialize(JsonParser p, DeserializationContext ctx) throws IOException {
+            public LocalDateTime deserialize(JsonParser p, DeserializationContext ctx) {
                 String text = p.getValueAsString();
                 if (text == null || text.isBlank()) return null;
                 String value = text.trim();

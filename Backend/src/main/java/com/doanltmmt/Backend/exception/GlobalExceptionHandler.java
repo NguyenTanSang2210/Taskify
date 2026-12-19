@@ -3,6 +3,8 @@ package com.doanltmmt.Backend.exception;
 import com.doanltmmt.Backend.dto.request.FieldLabel;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.ConstraintViolationException;
+import org.jspecify.annotations.NonNull;
+import org.jspecify.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.TypeMismatchException;
@@ -13,8 +15,6 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
-import org.springframework.lang.NonNull;
-import org.springframework.lang.Nullable;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -33,8 +33,8 @@ import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.NoHandlerFoundException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
-import com.fasterxml.jackson.databind.JsonMappingException;
-import com.fasterxml.jackson.databind.exc.MismatchedInputException;
+import tools.jackson.databind.DatabindException;
+import tools.jackson.databind.exc.MismatchedInputException;
 
 import java.lang.reflect.RecordComponent;
 import java.time.temporal.Temporal;
@@ -180,7 +180,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return ErrorBodies.of(HttpStatus.BAD_REQUEST, ErrorCodes.VALIDATION_FAILED, message, path, errors, HttpHeaders.EMPTY);
     }
 
-    private static ResponseEntity<Object> simple(HttpStatus status, String code, String message, HttpServletRequest req) {
+    private static ResponseEntity<Object> simple(HttpStatusCode status, String code, String message, HttpServletRequest req) {
         return ErrorBodies.of(status, code, message, req.getRequestURI(), null, HttpHeaders.EMPTY);
     }
 
@@ -198,9 +198,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /** Giá trị sai kiểu trong body JSON (vd. chữ ở trường số, ngày sai định dạng) → lỗi theo trường có tên tiếng Việt. */
     private static ErrorBodies.FieldError typeMismatch(MismatchedInputException ex) {
-        JsonMappingException.Reference ref = ex.getPath().get(ex.getPath().size() - 1);
-        String field = ref.getFieldName() != null ? ref.getFieldName() : String.valueOf(ref.getIndex());
-        String label = labelOf(ref.getFrom(), field);
+        DatabindException.Reference ref = ex.getPath().get(ex.getPath().size() - 1);
+        String field = ref.getPropertyName() != null ? ref.getPropertyName() : String.valueOf(ref.getIndex());
+        String label = labelOf(ref.from(), field);
         Class<?> target = ex.getTargetType();
         String message;
         if (target != null && Temporal.class.isAssignableFrom(target)) {
