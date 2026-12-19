@@ -37,6 +37,14 @@ async function capture(page, label, routes) {
             }
             if (out.length >= 4) break;
           }
+          // nội dung tràn khỏi hộp có overflow visible (chữ dài không ngắt, phần tử con định vị tuyệt đối...)
+          const spills = (el) => getComputedStyle(el).overflowX === "visible" && el.getBoundingClientRect().left + el.scrollWidth > w;
+          for (const el of document.querySelectorAll("body *")) {
+            if (!spills(el) || [...el.children].some(spills)) continue;
+            const cs = getComputedStyle(el);
+            out.push(`tràn từ ${el.tagName.toLowerCase()}.${String(el.className).slice(0, 90)} scrollW=${el.scrollWidth} clientW=${el.clientWidth} pos=${cs.position} "${(el.textContent || "").trim().slice(0, 40)}"`);
+            if (out.length >= 8) break;
+          }
           return out;
         });
         findings.push(`${label} ${route} (${variant.name}): tràn ngang ${overflow}px\n    ${culprits.join("\n    ")}`);
