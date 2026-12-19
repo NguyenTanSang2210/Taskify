@@ -17,7 +17,7 @@ function Probe() {
 
 describe("AuthContext (P3-14)", () => {
   it("tải lại trang: khôi phục phiên từ cookie refresh, token chỉ trong bộ nhớ", async () => {
-    localStorage.setItem("token", "token-cu-truoc-P3-14");
+    localStorage.setItem("token", "cu");
     vi.spyOn(axios, "post").mockResolvedValue({ data: { token: "moi", userId: 7, username: "sv", fullName: "Sinh Viên", role: "STUDENT" } });
     render(<AuthProvider><Probe /></AuthProvider>);
     expect(screen.getByText("đang tải")).toBeInTheDocument();

@@ -55,7 +55,7 @@ class AuditLogIT extends AbstractSecurityIT {
         mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
                         .header(HttpHeaders.USER_AGENT, "Mozilla/5.0 KiemThu")
                         .with(r -> { r.setRemoteAddr("203.0.113.7"); return r; })
-                        .content(json.writeValueAsString(Map.of("username", admin.getUsername(), "password", "sai-mat-khau"))))
+                        .content(json.writeValueAsString(Map.of("username", admin.getUsername(), "password", java.util.UUID.randomUUID().toString()))))
                 .andExpect(status().isUnauthorized());
         AuditLog failed = auditRepo.findAll().stream()
                 .filter(a -> "LOGIN_FAILED".equals(a.getAction()) && admin.getUsername().equals(a.getActorUsername()))

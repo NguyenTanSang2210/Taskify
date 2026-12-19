@@ -71,7 +71,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RealtimeRelayIT {
 
     private static final String RELAY_USER = "taskify";
-    private static final String RELAY_PASSWORD = "mat-khau-relay-thu";
+    // sinh ngẫu nhiên mỗi lần chạy: không để chuỗi giống mật khẩu cố định trong mã nguồn
+    private static final String RELAY_PASSWORD = java.util.UUID.randomUUID().toString();
 
     // chạy bằng user rabbitmq + thư mục dữ liệu tmpfs: không phụ thuộc quyền ghi volume của Docker trên máy chạy test
     private static final GenericContainer<?> RABBIT = new GenericContainer<>(DockerImageName.parse("rabbitmq:4.1.4-management-alpine"))
@@ -222,7 +223,7 @@ class RealtimeRelayIT {
     private User newUser(String prefix, String role) {
         User u = new User();
         u.setUsername(prefix + "_" + run);
-        u.setPassword("{noop}khong-dung");
+        u.setPassword("{noop}" + java.util.UUID.randomUUID());
         u.setFullName("Người dùng " + prefix);
         u.setEmail(u.getUsername() + "@test.local");
         u.setRole(roleRepo.findByName(role).orElseThrow());
