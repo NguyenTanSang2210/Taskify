@@ -64,6 +64,8 @@ Yêu cầu: Docker Desktop (hoặc Docker Engine + Compose v2).
 docker compose up --build -d --wait   # --wait: chờ tới khi backend "healthy"
 ```
 
+Linux, macOS, WSL hoặc Git Bash: `./scripts/init-env.sh` (cùng tham số `--profile prod`, `--otp-email ban@gmail.com`), hoặc dùng `make env` rồi `make up`. Gõ `make help` để xem mọi lệnh tắt.
+
 | Thành phần | Địa chỉ mặc định | Đổi cổng bằng biến |
 |---|---|---|
 | Giao diện | http://localhost:5175 | `FRONTEND_HOST_PORT` |
@@ -104,6 +106,8 @@ Yêu cầu: Java 21, Node.js ≥ 22.12, MySQL 8 (hoặc dùng MySQL trong compos
 ```
 
 Hoặc chạy trực tiếp: `cd Backend; .\mvnw.cmd spring-boot:run` và `cd frontend; npm ci; npm run dev`.
+
+Linux, macOS, WSL: `./scripts/run-backend.sh` và `./scripts/run-frontend.sh` (hoặc `make backend`, `make frontend`).
 
 Schema do **Flyway** quản lý (`Backend/src/main/resources/db/migration`, `ddl-auto=validate`). Thay đổi schema = thêm file `V<n>__mo_ta.sql` mới, không sửa migration đã phát hành. **Sao lưu DB trước khi nâng cấp** (lệnh ở `docs/DEPLOYMENT.md`).
 
