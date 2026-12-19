@@ -1,7 +1,7 @@
-import { TEAM_OPTIONS, canChangeTeamMode, getWorkspaceStatusLabel, teamOptionOf } from './helpers';
+import { REGISTRATION_MODE_OPTIONS, TEAM_OPTIONS, canChangeTeamMode, getWorkspaceStatusLabel, teamOptionOf } from './helpers';
 
 /** Tab "workspaces" của DepartmentAdminPage (tách ở P3-11; dữ liệu + xử lý ở useDepartmentAdmin). */
-export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, createWorkspace, updateWorkspaceTeam, transitionWorkspace, nextWorkspaceStatus }) {
+export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, createWorkspace, updateWorkspaceTeam, updateWorkspaceRegistrationMode, transitionWorkspace, nextWorkspaceStatus }) {
     return (
                     <div className="p-10 space-y-12 animate-in slide-in-from-bottom-4 duration-500">
                         <section className="bg-surface-container-low/30 p-8 rounded-2xl border border-outline-variant/5">
@@ -36,6 +36,12 @@ export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, creat
                                     <label htmlFor="workspacestab-team" className="text-[13px] font-semibold text-outline ml-1">Cách đăng ký đề tài</label>
                                     <select id="workspacestab-team" className="w-full px-4 py-3.5 bg-card border border-outline-variant/10 focus:border-primary focus:ring-0 rounded-xl text-sm font-semibold outline-none" value={wsCreate.teamOption} onChange={(e) => setWsCreate(s => ({ ...s, teamOption: e.target.value }))}>
                                         {TEAM_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                                    </select>
+                                </div>
+                                <div className="lg:col-span-4 space-y-1.5">
+                                    <label htmlFor="workspacestab-regmode" className="text-[13px] font-semibold text-outline ml-1">Cách xếp đề tài</label>
+                                    <select id="workspacestab-regmode" className="w-full px-4 py-3.5 bg-card border border-outline-variant/10 focus:border-primary focus:ring-0 rounded-xl text-sm font-semibold outline-none" value={wsCreate.registrationMode} onChange={(e) => setWsCreate(s => ({ ...s, registrationMode: e.target.value }))}>
+                                        {REGISTRATION_MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                                     </select>
                                 </div>
                                 <div className="lg:col-span-2">
@@ -82,6 +88,12 @@ export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, creat
                                                           onChange={(e) => updateWorkspaceTeam(w.id, e.target.value)}
                                                           className="min-h-9 rounded-lg border border-outline-variant bg-card px-2 text-[13px] font-semibold text-on-surface disabled:opacity-60">
                                                           {TEAM_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                                                       </select>
+                                                       <label htmlFor={`ws-reg-${w.id}`} className="sr-only">Cách xếp đề tài của {w.name}</label>
+                                                       <select id={`ws-reg-${w.id}`} value={w.registrationMode || 'DIRECT'} disabled={!canChangeTeamMode(w.status)}
+                                                          onChange={(e) => updateWorkspaceRegistrationMode(w.id, e.target.value)}
+                                                          className="mt-2 block min-h-9 rounded-lg border border-outline-variant bg-card px-2 text-[13px] font-semibold text-on-surface disabled:opacity-60">
+                                                          {REGISTRATION_MODE_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
                                                        </select>
                                                     </td>
                                                     <td className="px-8 py-6 text-right">

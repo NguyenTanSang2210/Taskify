@@ -1,5 +1,6 @@
 package com.taskify.entity;
 
+import com.taskify.entity.enums.RegistrationMode;
 import com.taskify.entity.enums.TeamMode;
 import com.taskify.entity.enums.WorkspaceStatus;
 import jakarta.persistence.*;
@@ -55,6 +56,16 @@ public class Workspace {
     /** Số thành viên tối đa của một nhóm (tính cả nhóm trưởng). */
     @Column(name = "max_team_size", nullable = false)
     private int maxTeamSize = 3;
+
+    /** P5-B5: sinh viên tự đăng ký (DIRECT) hay nộp nguyện vọng để khoa xếp (PREFERENCE). */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "registration_mode", nullable = false, length = 20)
+    private RegistrationMode registrationMode = RegistrationMode.DIRECT;
+
+    public boolean isPreferenceMode() {
+        return registrationMode == RegistrationMode.PREFERENCE;
+    }
 
     public boolean isTeamMode() {
         return teamMode == TeamMode.TEAM;

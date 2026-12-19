@@ -25,7 +25,7 @@ export function useDepartmentAdmin() {
     const [workspaces, setWorkspaces] = useState([]);
     const [classes, setClasses] = useState([]);
 
-    const [wsCreate, setWsCreate] = useState({ name: '', type: '', semester: '', startAt: '', endAt: '', teamOption: 'INDIVIDUAL' });
+    const [wsCreate, setWsCreate] = useState({ name: '', type: '', semester: '', startAt: '', endAt: '', teamOption: 'INDIVIDUAL', registrationMode: 'DIRECT' });
     const [classCreate, setClassCreate] = useState({ code: '', name: '' });
 
     const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
@@ -120,11 +120,12 @@ export function useDepartmentAdmin() {
                 semester: wsCreate.semester.trim() || null,
                 startAt: wsCreate.startAt || null,
                 endAt: wsCreate.endAt || null,
-                ...teamPayloadOf(wsCreate.teamOption)
+                ...teamPayloadOf(wsCreate.teamOption),
+                registrationMode: wsCreate.registrationMode
             };
             await workspaceApi.create(payload);
             setNotice({ type: 'success', message: 'Đã khởi tạo Không gian làm việc mới.' });
-            setWsCreate({ name: '', type: '', semester: '', startAt: '', endAt: '', teamOption: 'INDIVIDUAL' });
+            setWsCreate({ name: '', type: '', semester: '', startAt: '', endAt: '', teamOption: 'INDIVIDUAL', registrationMode: 'DIRECT' });
             await loadWorkspaces();
         } catch (error) {
             setNotice({ type: 'danger', message: error.message || 'Lỗi tạo workspace' });
@@ -141,6 +142,19 @@ export function useDepartmentAdmin() {
             await loadWorkspaces();
         } catch (error) {
             setNotice({ type: 'danger', message: error.message || 'Không đổi được cách đăng ký' });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const updateWorkspaceRegistrationMode = async (workspaceId, registrationMode) => {
+        setLoading(true);
+        try {
+            await workspaceApi.update(workspaceId, { registrationMode });
+            setNotice({ type: 'success', message: registrationMode === 'PREFERENCE' ? 'Đợt chuyển sang xếp đề tài theo nguyện vọng.' : 'Đợt chuyển sang để sinh viên tự đăng ký.' });
+            await loadWorkspaces();
+        } catch (error) {
+            setNotice({ type: 'danger', message: error.message || 'Không đổi được cách xếp đề tài' });
         } finally {
             setLoading(false);
         }
@@ -313,7 +327,7 @@ export function useDepartmentAdmin() {
             if (selectedWorkspaceId) loadAssignments(Number(selectedWorkspaceId));
         } else if (activeTab === 'topics') {
             loadTopics();
-        } else if (activeTab === 'defense') {
+        } else if (activeTab === 'defense' || activeTab === 'preferences') {
             loadWorkspaces();
             loadLecturers();
         } else if (activeTab === 'stats') {
@@ -336,5 +350,5 @@ export function useDepartmentAdmin() {
 
     const fillRateLabel = deptStats?.fillRate == null ? '—' : `${String(deptStats.fillRate).replace('.', ',')}%`;
 
-    return { activeTab, setActiveTab, loading, setLoading, notice, setNotice, topics, setTopics, page, setPage, totalPages, setTotalPages, workspaces, setWorkspaces, classes, setClasses, wsCreate, setWsCreate, classCreate, setClassCreate, selectedWorkspaceId, setSelectedWorkspaceId, workspaceClasses, setWorkspaceClasses, lecturers, setLecturers, assignments, setAssignments, assignForm, setAssignForm, deptStats, setDeptStats, location, selectedWorkspace, selectedWorkspaceStatus, canConfigureSelectedWorkspace, loadTopics, toggleTopicStatus, loadWorkspaces, loadClasses, createWorkspace, updateWorkspaceTeam, transitionWorkspace, createClass, loadWorkspaceClasses, assignClassToWorkspace, unassignClassFromWorkspace, loadLecturers, loadAssignments, loadDeptStats, assignLecturer, revokeAssignment, activeClassIds, nextWorkspaceStatus, availableClassesToAssign, fillRateLabel };
+    return { activeTab, setActiveTab, loading, setLoading, notice, setNotice, topics, setTopics, page, setPage, totalPages, setTotalPages, workspaces, setWorkspaces, classes, setClasses, wsCreate, setWsCreate, classCreate, setClassCreate, selectedWorkspaceId, setSelectedWorkspaceId, workspaceClasses, setWorkspaceClasses, lecturers, setLecturers, assignments, setAssignments, assignForm, setAssignForm, deptStats, setDeptStats, location, selectedWorkspace, selectedWorkspaceStatus, canConfigureSelectedWorkspace, loadTopics, toggleTopicStatus, loadWorkspaces, loadClasses, createWorkspace, updateWorkspaceTeam, updateWorkspaceRegistrationMode, transitionWorkspace, createClass, loadWorkspaceClasses, assignClassToWorkspace, unassignClassFromWorkspace, loadLecturers, loadAssignments, loadDeptStats, assignLecturer, revokeAssignment, activeClassIds, nextWorkspaceStatus, availableClassesToAssign, fillRateLabel };
 }

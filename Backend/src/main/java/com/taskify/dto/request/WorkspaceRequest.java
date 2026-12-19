@@ -23,7 +23,8 @@ public record WorkspaceRequest(
         @FieldLabel("Ngày bắt đầu") LocalDateTime startAt,
         @FieldLabel("Ngày kết thúc") LocalDateTime endAt,
         @FieldLabel("Chế độ đăng ký") @Pattern(regexp = "(?i)INDIVIDUAL|TEAM", message = "Chế độ đăng ký chỉ là INDIVIDUAL hoặc TEAM") String teamMode,
-        @FieldLabel("Số thành viên tối đa") @Min(value = 2, message = "Nhóm tối đa phải từ 2 người") @Max(value = 10, message = "Nhóm tối đa 10 người") Integer maxTeamSize) {
+        @FieldLabel("Số thành viên tối đa") @Min(value = 2, message = "Nhóm tối đa phải từ 2 người") @Max(value = 10, message = "Nhóm tối đa 10 người") Integer maxTeamSize,
+        @FieldLabel("Cách xếp đề tài") @Pattern(regexp = "(?i)DIRECT|PREFERENCE", message = "Cách xếp đề tài chỉ là DIRECT hoặc PREFERENCE") String registrationMode) {
 
     public WorkspaceRequest {
         name = Texts.blankToNull(name);
@@ -33,7 +34,7 @@ public record WorkspaceRequest(
 
     /** Có đổi cách đăng ký (từng người / nhóm) không — chỉ được khi đợt còn ở bản nháp hoặc mở đề tài. */
     public boolean touchesTeamFields() {
-        return teamMode != null || maxTeamSize != null;
+        return teamMode != null || maxTeamSize != null || registrationMode != null;
     }
 
     /** Có sửa thông tin chỉ được đổi khi đợt còn là bản nháp không. */

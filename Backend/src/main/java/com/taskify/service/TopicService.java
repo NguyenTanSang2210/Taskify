@@ -242,6 +242,7 @@ public class TopicService {
             if (topic.getWorkspace() != null) {
                 topicMap.put("workspaceId", topic.getWorkspace().getId());
                 topicMap.put("workspaceName", topic.getWorkspace().getName());
+                topicMap.put("registrationMode", topic.getWorkspace().getRegistrationMode() == null ? null : topic.getWorkspace().getRegistrationMode().name());
                 topicMap.put("teamMode", topic.getWorkspace().getTeamMode() == null ? null : topic.getWorkspace().getTeamMode().name());
             }
             

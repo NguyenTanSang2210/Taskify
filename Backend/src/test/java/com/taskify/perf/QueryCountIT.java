@@ -59,6 +59,7 @@ class QueryCountIT extends AbstractSecurityIT {
     @Autowired private com.taskify.repository.DefenseCommitteeMemberRepository committeeMemberRepo;
     @Autowired private com.taskify.repository.DefenseTopicRepository defenseTopicRepo;
     private Long committeeId;
+    @Autowired private com.taskify.repository.TopicPreferenceRepository preferenceRepo;
 
     private Department dept;
     private Workspace workspace;
@@ -78,6 +79,7 @@ class QueryCountIT extends AbstractSecurityIT {
         AcademicClass cls = newClass(dept);
         Workspace ws = newWorkspace(dept, "IN_PROGRESS");
         ws.setTeamMode(com.taskify.entity.enums.TeamMode.TEAM);
+        ws.setRegistrationMode(com.taskify.entity.enums.RegistrationMode.PREFERENCE);
         ws = workspaceRepo.save(ws);
         workspace = ws;
         com.taskify.entity.WorkspaceClass wc = new com.taskify.entity.WorkspaceClass();
@@ -113,6 +115,17 @@ class QueryCountIT extends AbstractSecurityIT {
         inv.setStudent(students.get(3));
         inv.setCreatedAt(java.time.LocalDateTime.now());
         teamInvitationRepo.save(inv);
+        // P5-B5: nhóm QC nộp nguyện vọng 2 đề tài
+        for (int i = 0; i < 2; i++) {
+            com.taskify.entity.TopicPreference p = new com.taskify.entity.TopicPreference();
+            p.setWorkspace(ws);
+            p.setStudent(students.get(0));
+            p.setTeam(team);
+            p.setTopic(topics.get(i));
+            p.setRank(i + 1);
+            p.setSubmittedAt(java.time.LocalDateTime.now());
+            preferenceRepo.save(p);
+        }
         // P5-B4: hội đồng 3 thành viên (GV chính làm chủ tịch), đề tài 1 kèm phản biện
         com.taskify.entity.DefenseCommittee committee = new com.taskify.entity.DefenseCommittee();
         committee.setWorkspace(ws);
@@ -171,6 +184,7 @@ class QueryCountIT extends AbstractSecurityIT {
         jdbc.update("delete from progress_report where topic_id in " + tps);
         jdbc.update("delete from topic_registration where topic_id in " + tps);
         jdbc.update("delete from defense_committees where workspace_id in " + ws);
+        jdbc.update("delete from topic_preferences where workspace_id in " + ws);
         jdbc.update("delete from team_invitations where team_id in (select id from (select id from teams where workspace_id in " + ws + ") z)");
         jdbc.update("delete from team_members where workspace_id in " + ws);
         jdbc.update("delete from teams where workspace_id in " + ws);
@@ -271,7 +285,8 @@ class QueryCountIT extends AbstractSecurityIT {
                 {student, "/api/announcements"}, {student, "/api/notifications/mine?userId=" + student.getId()},
                 {student, "/api/notifications/recent?userId=" + student.getId()},
                 {student, "/api/notifications/count?userId=" + student.getId()},
-                {student, "/api/registration/mine?studentId=" + student.getId()}, {student, "/api/teams/mine"}, {student, "/api/defense/schedule"},
+                {student, "/api/registration/mine?studentId=" + student.getId()}, {student, "/api/teams/mine"}, {student, "/api/defense/schedule"}, {student, "/api/preferences/mine"},
+                {deptAdmin, "/api/preferences/summary?workspaceId=" + workspace.getId()},
                 {lec, "/api/defense/mine"}, {lec, "/api/defense/committees/" + committeeId + "/minutes"},
                 {deptAdmin, "/api/defense/committees?workspaceId=" + workspace.getId()},
                 {student, "/api/progress/student/" + student.getId()}, {student, "/api/topics?studentId=" + student.getId()},

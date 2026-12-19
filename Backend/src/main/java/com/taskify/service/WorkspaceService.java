@@ -4,6 +4,7 @@ import com.taskify.dto.WorkspaceDTO;
 import com.taskify.dto.request.WorkspaceRequest;
 import com.taskify.entity.Department;
 import com.taskify.entity.Workspace;
+import com.taskify.entity.enums.RegistrationMode;
 import com.taskify.entity.enums.TeamMode;
 import com.taskify.entity.enums.WorkspaceStatus;
 import com.taskify.exception.ApiException;
@@ -116,7 +117,7 @@ public class WorkspaceService {
         }
         
         if (body.touchesTeamFields() && !w.getStatus().allowsConfiguration()) {
-            throw ApiException.badRequest(ErrorCodes.WORKSPACE_PHASE, "Chỉ đổi cách đăng ký (từng người / theo nhóm) khi đợt còn là bản nháp hoặc đang mở đề tài.");
+            throw ApiException.badRequest(ErrorCodes.WORKSPACE_PHASE, "Chỉ đổi cách đăng ký (từng người / theo nhóm, tự đăng ký / nguyện vọng) khi đợt còn là bản nháp hoặc đang mở đề tài.");
         }
         applyTeamSettings(w, body);
         if (body.name() != null) w.setName(body.name());
@@ -180,6 +181,8 @@ public class WorkspaceService {
         TeamMode mode = TeamMode.parse(body.teamMode());
         if (mode != null) w.setTeamMode(mode);
         if (body.maxTeamSize() != null) w.setMaxTeamSize(body.maxTeamSize());
+        RegistrationMode reg = RegistrationMode.parse(body.registrationMode());
+        if (reg != null) w.setRegistrationMode(reg);
     }
 
     private static void validatePeriod(Workspace w) {

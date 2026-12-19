@@ -63,6 +63,10 @@ export default function StudentTopicPage() {
       return;
     }
     const topic = topics.find((t) => t.id === topicId);
+    if (topic?.registrationMode === "PREFERENCE") {
+      setNotice({ type: "warning", message: "Đợt này khoa xếp đề tài theo nguyện vọng. Bạn chọn nguyện vọng ở trang Đăng ký của tôi." });
+      return;
+    }
     const forTeam = topic?.teamMode === "TEAM";
     if (forTeam && !(await confirmAction({
       title: "Đăng ký đề tài cho cả nhóm?",

@@ -19,6 +19,7 @@ public class WorkspaceDTO {
     private boolean active;
     private String teamMode;
     private int maxTeamSize;
+    private String registrationMode;
 
     public WorkspaceDTO(Workspace ws) {
         if (ws == null) return;
@@ -32,6 +33,7 @@ public class WorkspaceDTO {
         this.active = ws.isActive();
         this.teamMode = ws.getTeamMode() == null ? null : ws.getTeamMode().name();
         this.maxTeamSize = ws.getMaxTeamSize();
+        this.registrationMode = ws.getRegistrationMode() == null ? null : ws.getRegistrationMode().name();
         if (ws.getDepartment() != null) {
             this.departmentId = ws.getDepartment().getId();
             this.departmentName = ws.getDepartment().getName();

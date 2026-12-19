@@ -18,6 +18,7 @@ public class TopicDTO {
     /** P5-B1: đợt đăng ký từng người (INDIVIDUAL) hay theo nhóm (TEAM). */
     private String teamMode;
     private Integer maxTeamSize;
+    private String registrationMode;
 
     public TopicDTO(Topic t) {
         if (t == null) return;
@@ -37,6 +38,7 @@ public class TopicDTO {
             this.workspaceName = t.getWorkspace().getName();
             this.teamMode = t.getWorkspace().getTeamMode() == null ? null : t.getWorkspace().getTeamMode().name();
             this.maxTeamSize = t.getWorkspace().getMaxTeamSize();
+            this.registrationMode = t.getWorkspace().getRegistrationMode() == null ? null : t.getWorkspace().getRegistrationMode().name();
         }
     }
 }

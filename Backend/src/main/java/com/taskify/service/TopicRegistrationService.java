@@ -97,6 +97,9 @@ public class TopicRegistrationService {
         if (!workspaceClassRepo.existsByWorkspace_IdAndAcademicClass_IdAndActiveTrue(topic.getWorkspace().getId(), student.getAcademicClass().getId())) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Lớp của bạn không thuộc đợt của đề tài này.");
         }
+        if (topic.getWorkspace().isPreferenceMode()) {
+            throw ApiException.badRequest(ErrorCodes.WORKSPACE_PHASE, "Đợt này xếp đề tài theo nguyện vọng. Hãy nộp nguyện vọng ở trang Đăng ký của tôi.");
+        }
         if (topic.getWorkspace().isTeamMode()) {
             return registerTeam(student, topic);
         }

@@ -22,3 +22,9 @@ export const teamPayloadOf = (option) => {
 };
 /** Chỉ đổi cách đăng ký khi đợt còn là bản nháp hoặc đang mở đề tài (khớp backend). */
 export const canChangeTeamMode = (status) => status === 'DRAFT' || status === 'OPEN_TOPIC';
+
+// P5-B5: sinh viên tự đăng ký (giảng viên duyệt) hay nộp nguyện vọng để khoa xếp
+export const REGISTRATION_MODE_OPTIONS = [
+    { value: 'DIRECT', label: 'Sinh viên đăng ký, giảng viên duyệt' },
+    { value: 'PREFERENCE', label: 'Nộp nguyện vọng, khoa xếp' },
+];
