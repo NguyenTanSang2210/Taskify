@@ -8,7 +8,7 @@ export default function Sidebar({ roleName, collapsed, onToggleCollapsed, mobile
   const section = ROLE_SECTIONS[roleName];
   return (
     <aside
-      className={`fixed left-0 top-0 h-full bg-card flex flex-col py-5 px-3 gap-4 z-[1050] border-r border-outline-variant/60 transition-[width,transform] duration-200 ease-out ${
+      className={`print:hidden fixed left-0 top-0 h-full bg-card flex flex-col py-5 px-3 gap-4 z-[1050] border-r border-outline-variant/60 transition-[width,transform] duration-200 ease-out ${
         mobileOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
       }`}
       style={{ width: collapsed ? 80 : 264 }}

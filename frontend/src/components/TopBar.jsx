@@ -4,7 +4,7 @@ import { ThemeCycleButton } from "./ThemeSwitch";
 export default function TopBar({ user, portalTitle, onOpenMobile }) {
   const initial = user?.fullName?.trim()?.charAt(0) || "U";
   return (
-    <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-outline-variant/50 flex justify-between items-center px-4 md:px-8 h-16 w-full">
+    <header className="print:hidden sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-outline-variant/50 flex justify-between items-center px-4 md:px-8 h-16 w-full">
       <div className="flex items-center gap-4 flex-1 max-w-xl">
         <button type="button" aria-label="Mở menu"
           className="p-2 rounded-xl hover:bg-surface-container-high transition-colors md:hidden text-on-surface-variant min-h-11 min-w-11"

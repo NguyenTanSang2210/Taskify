@@ -55,6 +55,10 @@ class QueryCountIT extends AbstractSecurityIT {
     @Autowired private com.taskify.repository.TeamRepository teamRepo;
     @Autowired private com.taskify.repository.TeamMemberRepository teamMemberRepo;
     @Autowired private com.taskify.repository.TeamInvitationRepository teamInvitationRepo;
+    @Autowired private com.taskify.repository.DefenseCommitteeRepository committeeRepo;
+    @Autowired private com.taskify.repository.DefenseCommitteeMemberRepository committeeMemberRepo;
+    @Autowired private com.taskify.repository.DefenseTopicRepository defenseTopicRepo;
+    private Long committeeId;
 
     private Department dept;
     private Workspace workspace;
@@ -109,6 +113,28 @@ class QueryCountIT extends AbstractSecurityIT {
         inv.setStudent(students.get(3));
         inv.setCreatedAt(java.time.LocalDateTime.now());
         teamInvitationRepo.save(inv);
+        // P5-B4: hội đồng 3 thành viên (GV chính làm chủ tịch), đề tài 1 kèm phản biện
+        com.taskify.entity.DefenseCommittee committee = new com.taskify.entity.DefenseCommittee();
+        committee.setWorkspace(ws);
+        committee.setName("HĐ QC");
+        committee.setCreatedAt(java.time.LocalDateTime.now());
+        committee = committeeRepo.save(committee);
+        committeeId = committee.getId();
+        com.taskify.entity.enums.DefenseRole[] roles = com.taskify.entity.enums.DefenseRole.values();
+        for (int i = 0; i < 3; i++) {
+            com.taskify.entity.DefenseCommitteeMember cm = new com.taskify.entity.DefenseCommitteeMember();
+            cm.setCommittee(committee);
+            cm.setLecturer(topics.get(i).getLecturer());
+            cm.setRole(roles[i]);
+            committeeMemberRepo.save(cm);
+        }
+        for (int i = 1; i < 3; i++) {
+            com.taskify.entity.DefenseTopic dt = new com.taskify.entity.DefenseTopic();
+            dt.setCommittee(committee);
+            dt.setTopic(topics.get(i));
+            dt.setReviewer(lecturer);
+            defenseTopicRepo.save(dt);
+        }
         for (int i = 0; i < 30; i++) {
             Notification n = new Notification();
             n.setUser(students.get(0).getUser());
@@ -144,6 +170,7 @@ class QueryCountIT extends AbstractSecurityIT {
         jdbc.update("delete from workspace_classes where workspace_id in " + ws);
         jdbc.update("delete from progress_report where topic_id in " + tps);
         jdbc.update("delete from topic_registration where topic_id in " + tps);
+        jdbc.update("delete from defense_committees where workspace_id in " + ws);
         jdbc.update("delete from team_invitations where team_id in (select id from (select id from teams where workspace_id in " + ws + ") z)");
         jdbc.update("delete from team_members where workspace_id in " + ws);
         jdbc.update("delete from teams where workspace_id in " + ws);
@@ -185,6 +212,10 @@ class QueryCountIT extends AbstractSecurityIT {
         report("Hàng đợi giảng viên (3 đăng ký, 10 báo cáo)", statements(get("/api/dashboard/lecturer/queue")
                 .header(AUTH, bearer(lecturer.getUser()))), 12);
         // P5-B1: số câu cố định (đợt, nhóm của tôi, lời mời nhận, thành viên, lời mời đã gửi, khóa đăng ký) + xác thực
+        // P5-B4: số câu cố định theo hội đồng (thành viên, đề tài, sinh viên, điểm) + xác thực
+        report("Việc bảo vệ của GV (1 hội đồng, 2 đề tài)", statements(get("/api/defense/mine").header(AUTH, bearer(lecturer.getUser()))), 12);
+        report("Biên bản hội đồng (2 đề tài)", statements(get("/api/defense/committees/{id}/minutes", committeeId)
+                .header(AUTH, bearer(lecturer.getUser()))), 14);
         report("Nhóm của tôi (3 thành viên, 1 lời mời)", statements(get("/api/teams/mine").header(AUTH, bearer(student))), 12);
     }
 
@@ -240,7 +271,9 @@ class QueryCountIT extends AbstractSecurityIT {
                 {student, "/api/announcements"}, {student, "/api/notifications/mine?userId=" + student.getId()},
                 {student, "/api/notifications/recent?userId=" + student.getId()},
                 {student, "/api/notifications/count?userId=" + student.getId()},
-                {student, "/api/registration/mine?studentId=" + student.getId()}, {student, "/api/teams/mine"},
+                {student, "/api/registration/mine?studentId=" + student.getId()}, {student, "/api/teams/mine"}, {student, "/api/defense/schedule"},
+                {lec, "/api/defense/mine"}, {lec, "/api/defense/committees/" + committeeId + "/minutes"},
+                {deptAdmin, "/api/defense/committees?workspaceId=" + workspace.getId()},
                 {student, "/api/progress/student/" + student.getId()}, {student, "/api/topics?studentId=" + student.getId()},
                 {student, "/api/users/" + lec.getId()},
         };

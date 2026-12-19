@@ -44,15 +44,15 @@ export default function AppLayout({ user, roleName, onLogout, children }) {
         onLogout={onLogout}
       />
 
-      <div className="flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300" style={{ marginLeft: isDesktop ? (collapsed ? 80 : 264) : 0 }}>
+      <div className="flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300 print:!ml-0" style={{ marginLeft: isDesktop ? (collapsed ? 80 : 264) : 0 }}>
         <TopBar user={user} portalTitle={PORTAL_TITLES[roleName] || "Người dùng"} onOpenMobile={() => setMobileOpen(true)} />
 
-        <main id="main-content" ref={mainRef} tabIndex={-1} className="p-4 md:p-8 flex-1 bg-surface outline-none">
+        <main id="main-content" ref={mainRef} tabIndex={-1} className="p-4 md:p-8 print:p-0 flex-1 bg-surface outline-none">
           <div className="max-w-7xl mx-auto w-full">{children}</div>
         </main>
 
         {/* Footer Shell */}
-        <footer className="w-full border-t border-outline-variant/50 py-4 px-8 mt-auto hidden md:flex justify-between items-center text-outline">
+        <footer className="print:hidden w-full border-t border-outline-variant/50 py-4 px-8 mt-auto hidden md:flex justify-between items-center text-outline">
           <p className="text-[13px]">© {new Date().getFullYear()} Taskify — Hệ thống quản lý đề tài và tiến độ đồ án</p>
         </footer>
       </div>

@@ -8,6 +8,7 @@ import WorkspaceClassesTab from './departmentAdmin/WorkspaceClassesTab';
 import AssignmentsTab from './departmentAdmin/AssignmentsTab';
 import TopicsTab from './departmentAdmin/TopicsTab';
 import StatsTab from './departmentAdmin/StatsTab';
+import DefensePanel from './departmentAdmin/DefensePanel';
 
 export default function DepartmentAdminPage() {
     const d = useDepartmentAdmin();
@@ -53,6 +54,7 @@ export default function DepartmentAdminPage() {
                     { id: 'workspaceClasses', label: 'Phân bổ Lớp', icon: 'hub' },
                     { id: 'assignments', label: 'Giảng viên & Quota', icon: 'assignment_ind' },
                     { id: 'topics', label: 'Duyệt Đề tài', icon: 'inventory_2' },
+                    { id: 'defense', label: 'Hội đồng bảo vệ', icon: 'groups' },
                     { id: 'importUsers', label: 'Nhập từ Excel', icon: 'upload_file' },
                     { id: 'gradeRevisions', label: 'Yêu cầu chấm lại', icon: 'lock_reset' },
                     { id: 'stats', label: 'Báo cáo số liệu', icon: 'bar_chart' }
@@ -74,7 +76,7 @@ export default function DepartmentAdminPage() {
 
             {/* Main Content Rendering Layer */}
             <div className="bg-card rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden min-h-[500px]">
-                {loading && activeTab !== 'stats' && activeTab !== 'gradeRevisions' && activeTab !== 'importUsers' && (
+                {loading && activeTab !== 'stats' && activeTab !== 'gradeRevisions' && activeTab !== 'importUsers' && activeTab !== 'defense' && (
                     <div className="py-32 flex flex-col items-center justify-center text-outline [&_.material-symbols-outlined]:opacity-40 select-none">
                         <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent mb-4"></div>
                         <p className="text-[13px] font-semibold ">Đang trích xuất dữ liệu...</p>
@@ -90,6 +92,8 @@ export default function DepartmentAdminPage() {
                 {activeTab === 'assignments' && !loading && <AssignmentsTab {...d} />}
 
                 {activeTab === 'topics' && !loading && <TopicsTab {...d} />}
+
+                {activeTab === 'defense' && <DefensePanel workspaces={d.workspaces} lecturers={d.lecturers} />}
 
                 {activeTab === 'importUsers' && <UserImportPanel />}
 

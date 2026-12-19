@@ -29,6 +29,10 @@ public interface TopicRepository extends JpaRepository<Topic, Long>, JpaSpecific
     Page<Topic> findAll(Specification<Topic> spec, Pageable pageable);
 
     List<Topic> findByStatus(TopicStatus status);
+
+    /** P5-B4: đề tài của một đợt (kèm giảng viên) để xếp vào hội đồng. */
+    @Query("select t from Topic t left join fetch t.lecturer l left join fetch l.user where t.workspace.id = :workspaceId order by t.title")
+    List<Topic> findByWorkspaceWithLecturer(@Param("workspaceId") Long workspaceId);
     long countByLecturer_User_Id(Long userId);
     long countByStatus(TopicStatus status);
     long countByWorkspace_Id(Long workspaceId);

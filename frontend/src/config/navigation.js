@@ -21,6 +21,7 @@ export const ROLE_SECTIONS = {
       { to: "/lecturer", icon: "rule", label: "Duyệt đăng ký" },
       { to: "/lecturer-progress", icon: "rate_review", label: "Nhận xét tiến độ" },
       { to: "/project-space", icon: "tactic", label: "Mốc và chấm điểm" },
+      { to: "/defense", icon: "groups", label: "Bảo vệ đồ án" },
       { to: "/lecturer-topics", icon: "folder_open", label: "Đề tài của tôi" },
       { to: "/calendar", icon: "calendar_month", label: "Lịch" },
       { to: "/project-chat", icon: "chat_bubble", label: "Nhắn tin với sinh viên" },

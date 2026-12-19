@@ -313,6 +313,9 @@ export function useDepartmentAdmin() {
             if (selectedWorkspaceId) loadAssignments(Number(selectedWorkspaceId));
         } else if (activeTab === 'topics') {
             loadTopics();
+        } else if (activeTab === 'defense') {
+            loadWorkspaces();
+            loadLecturers();
         } else if (activeTab === 'stats') {
             loadDeptStats();
         }

@@ -5,6 +5,7 @@ import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
 import useLoadEffect from '../hooks/useLoadEffect';
 import { confirmAction } from "../confirm";
+import DefenseScheduleCard from "../components/DefenseScheduleCard";
 
 export default function StudentMyRegistrationsPage() {
   const [items, setItems] = useState([]);
@@ -98,6 +99,8 @@ export default function StudentMyRegistrationsPage() {
           />
         </div>
       )}
+
+      {user && <DefenseScheduleCard />}
 
       {/* Main Table Layer */}
       <div className="bg-card rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden min-h-[400px] flex flex-col">

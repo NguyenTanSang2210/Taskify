@@ -27,6 +27,14 @@ public interface TopicRegistrationRepository extends JpaRepository<TopicRegistra
 
     List<TopicRegistration> findByTopic_IdAndApprovedTrue(Long topicId);
 
+    /** P5-B4: sinh viên đã được duyệt của nhiều đề tài (kèm tài khoản) trong một câu. */
+    @Query("select r from TopicRegistration r join fetch r.student s join fetch s.user where r.topic.id in :topicIds and r.approved = true order by s.studentCode")
+    List<TopicRegistration> findApprovedWithStudentsByTopicIds(@Param("topicIds") Collection<Long> topicIds);
+
+    /** P5-B4: đề tài sinh viên đã được duyệt. */
+    @Query("select r.topic.id from TopicRegistration r where r.student.id = :studentId and r.approved = true")
+    List<Long> findApprovedTopicIdsOfStudent(@Param("studentId") Long studentId);
+
     long countByTopic_Workspace_Department_IdAndApprovedTrue(Long departmentId);
 
     /** Khóa dòng đăng ký khi chấm điểm / gửi yêu cầu chấm lại để hai request đồng thời không chồng nhau. */
