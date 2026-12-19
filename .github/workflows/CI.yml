@@ -89,15 +89,6 @@ jobs:
           test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:5175/api/auth/refresh)" = "401"
           docker compose ps
 
-      - name: Upload UI screenshots
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ui-screens
-          path: e2e/screens/
-          retention-days: 14
-          if-no-files-found: ignore
-
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color --tail=200
@@ -163,6 +154,15 @@ jobs:
             smoke-report.md
             e2e/playwright-report/
             e2e/test-results/
+          if-no-files-found: ignore
+
+      - name: Upload UI screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-screens
+          path: e2e/screens/
+          retention-days: 14
           if-no-files-found: ignore
 
       - name: Logs on failure
