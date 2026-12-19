@@ -45,8 +45,8 @@ export const NOTIFICATIONS_ITEM = { to: "/notifications", icon: "notifications",
 export const PROFILE_ITEM = { to: "/profile", icon: "account_circle", label: "Hồ sơ của tôi" };
 
 export const PORTAL_TITLES = {
-  STUDENT: "Cổng học tập sinh viên",
-  LECTURER: "Cổng học thuật giảng viên",
-  DEPARTMENT_ADMIN: "Cổng điều phối khoa",
-  ADMIN: "Cổng quản trị hệ thống",
+  STUDENT: "Sinh viên",
+  LECTURER: "Giảng viên",
+  DEPARTMENT_ADMIN: "Quản trị khoa",
+  ADMIN: "Quản trị hệ thống",
 };

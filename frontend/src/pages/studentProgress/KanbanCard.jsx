@@ -29,10 +29,10 @@ export default function KanbanCard({ item, onMove, updating }) {
       }}
       onDragEnd={() => setDragging(false)}
       className={`
-        relative group rounded-2xl border p-5 cursor-grab active:cursor-grabbing
-        transition-all duration-300 select-none
-        ${cfg.bg} ${cfg.border}
-        ${dragging ? "opacity-40 scale-95 rotate-1 shadow-2xl" : "hover:shadow-md hover:-translate-y-1 shadow-sm"}
+ relative group rounded-2xl border p-5 cursor-grab active:cursor-grabbing
+ transition-all duration-300 select-none
+ ${cfg.bg} ${cfg.border}
+ ${dragging ? "opacity-40 scale-95 rotate-1 shadow-2xl" : "hover:shadow-md hover:-translate-y-1 shadow-sm"}
         ${updating ? "opacity-60 pointer-events-none" : ""}
       `}
     >
@@ -43,17 +43,17 @@ export default function KanbanCard({ item, onMove, updating }) {
           <button
             onClick={(e) => { e.stopPropagation(); setMenuOpen(!menuOpen); }}
             className={`
-              w-7 h-7 rounded-lg flex items-center justify-center transition-all
-              opacity-0 group-hover:opacity-100
-              bg-transparent hover:bg-black/5
-            `}
+ w-7 h-7 rounded-lg flex items-center justify-center transition-all
+ opacity-0 group-hover:opacity-100
+ bg-transparent hover:bg-black/5
+ `}
             title="Đổi trạng thái"
           >
             <span className="material-symbols-outlined text-[18px] text-on-surface-variant">arrow_forward</span>
           </button>
           {menuOpen && (
-            <div className="absolute right-0 top-8 z-50 bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-outline-variant/10 overflow-hidden min-w-[180px] animate-in fade-in duration-200">
-              <p className="text-[9px] font-black uppercase tracking-widest text-outline px-4 pt-3 pb-1">Chuyển sang</p>
+            <div className="absolute right-0 top-8 z-50 bg-card rounded-2xl shadow-2xl border border-outline-variant/10 overflow-hidden min-w-[180px] animate-in fade-in duration-200">
+              <p className="text-[13px] font-semibold text-outline px-4 pt-3 pb-1">Chuyển sang</p>
               {nextStatuses.map((s) => {
                 const c = STATUS_CONFIG[s];
                 return (
@@ -73,18 +73,18 @@ export default function KanbanCard({ item, onMove, updating }) {
       </div>
 
       {/* Content */}
-      <h3 className="text-sm font-black text-on-surface leading-snug uppercase tracking-tight line-clamp-2">
+      <h3 className="text-sm font-semibold text-on-surface leading-snug tracking-tight line-clamp-2">
         {item.title}
       </h3>
       {item.content && (
-        <p className="text-[11px] text-on-surface-variant mt-2 leading-relaxed line-clamp-3">
+        <p className="text-[13px] text-on-surface-variant mt-2 leading-relaxed line-clamp-3">
           {item.content}
         </p>
       )}
 
       {/* Footer */}
       <div className="flex items-center justify-between mt-4 pt-3 border-t border-outline-variant/10">
-        <span className="text-[10px] font-bold text-outline">{fmtDate(item.createdAt)}</span>
+        <span className="text-[13px] font-bold text-outline">{fmtDate(item.createdAt)}</span>
         <div className="flex items-center gap-2">
           {item.fileUrl && (
             <FileDownloadButton
@@ -109,8 +109,8 @@ export default function KanbanCard({ item, onMove, updating }) {
       {/* Lecturer comment preview */}
       {item.lecturerComment && (
         <div className="mt-3 p-3 bg-surface-container-low rounded-xl border border-outline-variant/10">
-          <p className="text-[10px] font-black text-secondary uppercase tracking-widest mb-1">Phản hồi GV</p>
-          <p className="text-[11px] text-on-surface-variant line-clamp-2 leading-relaxed">{item.lecturerComment}</p>
+          <p className="text-[13px] font-semibold text-secondary mb-1">Phản hồi GV</p>
+          <p className="text-[13px] text-on-surface-variant line-clamp-2 leading-relaxed">{item.lecturerComment}</p>
         </div>
       )}
     </div>

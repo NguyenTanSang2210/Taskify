@@ -35,10 +35,10 @@ export default function ThreadList({ threads, selectedId, onSelect, onCreate, cr
               <li key={t.id}>
                 <button type="button" onClick={() => onSelect(t.id)} aria-current={active ? "true" : undefined}
                   className={`w-full text-left rounded-2xl px-4 py-3 transition-colors ${
-                    active ? "bg-white dark:bg-slate-800 shadow-sm ring-1 ring-primary/20" : "hover:bg-white/60 dark:hover:bg-slate-800/60"
+ active ? "bg-card shadow-sm ring-1 ring-primary/20" : "hover:bg-card/60"
                   }`}>
                   <span className={`block text-sm font-bold break-words ${active ? "text-primary" : "text-on-surface"}`}>{t.title}</span>
-                  <span className="block text-[11px] text-outline mt-0.5">
+                  <span className="block text-[13px] text-outline mt-0.5">
                     {t.createdBy?.fullName || "—"} · {fmt(t.createdAt)}
                   </span>
                 </button>

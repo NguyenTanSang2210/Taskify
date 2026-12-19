@@ -16,8 +16,8 @@ export default function AdminPage() {
             {/* Header / Hero Section */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 shrink-0">
                 <div>
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-2 block">Cấu hình hạ tầng</span>
-                  <h1 className="text-3xl font-black text-on-surface tracking-tight font-headline uppercase leading-none">Quản trị hệ thống</h1>
+                  <span className="text-[13px] font-semibold text-primary mb-2 block">Cấu hình hạ tầng</span>
+                  <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">Quản trị hệ thống</h1>
                   <p className="text-sm text-outline mt-2 font-medium max-w-2xl">
                     Trung tâm điều phối người dùng, quản lý khoa ngành và kiểm soát phân quyền toàn diện trên nền tảng.
                   </p>
@@ -26,12 +26,12 @@ export default function AdminPage() {
                 <div className="flex items-center gap-3">
                    <Link 
                      to="/roles"
-                     className="px-6 py-2.5 bg-primary/10 text-primary border border-primary/20 rounded-xl shadow-sm text-[10px] font-black uppercase tracking-widest flex items-center gap-2 hover:bg-primary hover:text-on-primary transition-all"
+                     className="px-6 py-2.5 bg-primary/10 text-primary border border-primary/20 rounded-xl shadow-sm text-[13px] font-semibold flex items-center gap-2 hover:bg-primary hover:text-on-primary transition-all"
                    >
                       <span className="material-symbols-outlined text-sm">key</span>
                       Quản lý Quyền hạn
                    </Link>
-                   <div className="px-4 py-2 bg-white dark:bg-slate-900 border border-outline-variant/10 rounded-xl shadow-sm text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
+                   <div className="px-4 py-2 bg-card border border-outline-variant/10 rounded-xl shadow-sm text-[13px] font-semibold flex items-center gap-2">
                       <span className="material-symbols-outlined text-sm">shield_person</span>
                       {roles.length} VAI TRÒ
                    </div>
@@ -50,7 +50,7 @@ export default function AdminPage() {
             )}
 
             {/* Navigation Tabs Layer */}
-            <div className="bg-white dark:bg-slate-900 p-2 rounded-[2rem] border border-outline-variant/10 shadow-sm flex flex-wrap gap-1">
+            <div className="bg-card p-2 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-wrap gap-1">
                 {[
                     { id: 'createUser', label: 'Khởi tạo tài khoản', icon: 'person_add' },
                     { id: 'userList', label: 'Danh bạ thành viên', icon: 'group_work' },
@@ -61,9 +61,9 @@ export default function AdminPage() {
                     <button 
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-3 px-8 py-3.5 rounded-[1.5rem] text-[10px] font-black uppercase tracking-widest transition-all duration-300 ${
-                            activeTab === tab.id 
-                            ? "bg-primary text-on-primary shadow-lg shadow-primary/20" 
+                        className={`flex items-center gap-3 px-8 py-3.5 rounded-2xl text-[13px] font-semibold transition-all duration-300 ${
+ activeTab === tab.id 
+ ? "bg-primary text-on-primary shadow-lg shadow-primary/20" 
                             : "hover:bg-surface-container text-outline hover:text-on-surface"
                         }`}
                     >
@@ -74,11 +74,11 @@ export default function AdminPage() {
             </div>
 
             {/* Content Area Rendering */}
-            <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-outline-variant/10 shadow-sm overflow-hidden min-h-[500px]">
+            <div className="bg-card rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden min-h-[500px]">
                 {loading && activeTab !== 'userList' && (
                     <div className="py-32 flex flex-col items-center justify-center text-outline [&_.material-symbols-outlined]:opacity-40 select-none">
                         <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent mb-4"></div>
-                        <p className="text-[10px] font-black uppercase tracking-widest">Đang tải dữ liệu cấu hình...</p>
+                        <p className="text-[13px] font-semibold ">Đang tải dữ liệu cấu hình...</p>
                     </div>
                 )}
 
@@ -94,12 +94,12 @@ export default function AdminPage() {
             </div>
             
             {/* System Tip */}
-            <div className="bg-primary/5 p-6 rounded-[2rem] border border-primary/10 flex items-center gap-4">
+            <div className="bg-primary/5 p-6 rounded-2xl border border-primary/10 flex items-center gap-4">
                <div className="w-10 h-10 rounded-xl bg-primary text-on-primary flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined">analytics</span>
                </div>
                <p className="text-xs font-bold text-on-surface-variant leading-relaxed">
-                  <span className="font-black text-primary mr-2 uppercase tracking-widest">Thông số quản trị:</span>
+                  <span className="font-semibold text-primary mr-2 ">Thông số quản trị:</span>
                   Để trống mật khẩu khi tạo tài khoản: người dùng nhận mã kích hoạt qua email và tự đặt mật khẩu. Nếu đặt mật khẩu tạm, người dùng bắt buộc đổi ở lần đăng nhập đầu tiên. Nhập hàng loạt: tab "Nhập từ Excel".
                </p>
             </div>

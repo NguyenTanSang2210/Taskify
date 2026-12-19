@@ -17,7 +17,7 @@ export default function EventDialog({ events, canEdit, deletingId, onDelete, onC
             <li key={`${ev.type}-${ev.id ?? ev.milestoneId}`} className={`rounded-2xl border-l-4 p-4 ${typeOf(ev).chip}`}>
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
-                  <span className="text-[10px] font-black uppercase tracking-widest opacity-80">{typeOf(ev).label}</span>
+                  <span className="text-[13px] font-semibold opacity-80">{typeOf(ev).label}</span>
                   <h3 className="text-base font-bold break-words">{ev.title}</h3>
                 </div>
                 {canEdit && ev.id != null && (
@@ -41,7 +41,7 @@ export default function EventDialog({ events, canEdit, deletingId, onDelete, onC
               </dl>
               {ev.description && <p className="mt-2 text-sm whitespace-pre-line break-words">{ev.description}</p>}
               {ev.milestoneId != null && (
-                <p className="mt-2 text-[11px] opacity-80">Mốc đồ án — xem nộp bài và chấm điểm ở Không gian làm việc.</p>
+                <p className="mt-2 text-[13px] opacity-80">Mốc đồ án — xem nộp bài và chấm điểm ở Không gian làm việc.</p>
               )}
             </li>
           );

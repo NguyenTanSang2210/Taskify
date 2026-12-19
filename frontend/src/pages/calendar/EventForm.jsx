@@ -2,7 +2,7 @@ import { useState } from "react";
 import Modal from "../../components/Modal";
 
 const field = "w-full px-4 py-3 bg-surface-container-low rounded-xl text-sm font-medium outline-none border border-transparent focus:border-primary";
-const label = "block text-[10px] font-black uppercase tracking-widest text-outline mb-1.5";
+const label = "block text-[13px] font-semibold   text-outline mb-1.5";
 
 const TYPES = [
   { value: "MEETING", label: "Họp & sự kiện" },

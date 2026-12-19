@@ -147,13 +147,13 @@ export default function LecturerProgressPage() {
       {/* Header / Hero */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-secondary mb-2 block">Theo dõi học thuật</span>
-          <h1 className="text-3xl font-black text-on-surface tracking-tight font-headline uppercase leading-none">Nhận xét tiến độ</h1>
+          <span className="text-[13px] font-semibold text-secondary mb-2 block">Theo dõi học thuật</span>
+          <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">Nhận xét tiến độ</h1>
           <p className="text-sm text-outline mt-2 font-medium">Theo dõi các báo cáo từ sinh viên, phản hồi trực tuyến và kiểm soát thời gian hoàn thành.</p>
         </div>
         
         <div className="flex items-center gap-3">
-           <div className="px-4 py-2 bg-surface-container text-on-surface-variant rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 border border-outline-variant/10">
+           <div className="px-4 py-2 bg-surface-container text-on-surface-variant rounded-xl text-[13px] font-semibold flex items-center gap-2 border border-outline-variant/10">
               <span className="material-symbols-outlined text-sm">update</span>
               Realtime Sync
            </div>
@@ -175,12 +175,12 @@ export default function LecturerProgressPage() {
       )}
 
       {/* Control Bar */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-outline-variant/10 shadow-sm">
+      <div className="bg-card p-6 rounded-2xl border border-outline-variant/10 shadow-sm">
          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-4 space-y-1.5">
-               <label htmlFor="lecturerprogresspage-select-182" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Chọn đề tài đang xem</label>
+               <label htmlFor="lecturerprogresspage-select-182" className="text-[13px] font-semibold text-outline ml-1">Chọn đề tài đang xem</label>
                <select id="lecturerprogresspage-select-182" 
-                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-black transition-all duration-300 outline-none cursor-pointer" 
+                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-semibold transition-all duration-300 outline-none cursor-pointer" 
                  value={topicId} 
                  onChange={e => setTopicId(e.target.value)}
                 >
@@ -194,7 +194,7 @@ export default function LecturerProgressPage() {
                <span className="material-symbols-outlined">chevron_right</span>
             </div>
             <div className="lg:col-span-4 space-y-1.5">
-               <label htmlFor="lecturerprogresspage-input-200" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Tìm kiếm nội dung</label>
+               <label htmlFor="lecturerprogresspage-input-200" className="text-[13px] font-semibold text-outline ml-1">Tìm kiếm nội dung</label>
                <div className="relative group">
                  <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
                  <input id="lecturerprogresspage-input-200"
@@ -206,9 +206,9 @@ export default function LecturerProgressPage() {
                </div>
             </div>
             <div className="lg:col-span-3 space-y-1.5">
-               <label htmlFor="lecturerprogresspage-select-210" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Lọc trạng thái</label>
+               <label htmlFor="lecturerprogresspage-select-210" className="text-[13px] font-semibold text-outline ml-1">Lọc trạng thái</label>
                <select id="lecturerprogresspage-select-210" 
-                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300 cursor-pointer outline-none" 
+                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer outline-none" 
                  value={statusFilter} 
                  onChange={e => setStatusFilter(e.target.value)}
                >
@@ -222,14 +222,14 @@ export default function LecturerProgressPage() {
       </div>
 
       {/* Main Content Area */}
-      <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-outline-variant/10 shadow-sm overflow-hidden min-h-[400px]">
+      <div className="bg-card rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden min-h-[400px]">
         <div className="px-8 py-6 border-b border-outline-variant/5 bg-surface-container-low/30 flex justify-between items-center">
            <div>
-              <h2 className="text-xl font-black text-on-surface uppercase tracking-tight font-headline">Danh sách báo cáo</h2>
-              <p className="text-[10px] text-outline font-bold mt-1 uppercase tracking-widest">Hiển thị các cập nhật tiến độ từ học viên</p>
+              <h2 className="text-xl font-semibold text-on-surface tracking-tight font-headline">Danh sách báo cáo</h2>
+              <p className="text-[13px] text-outline font-bold mt-1 ">Hiển thị các cập nhật tiến độ từ học viên</p>
            </div>
            <div className="flex items-center gap-2">
-              <span className="text-xs font-black text-outline mr-2">{filteredItems.length} BÁO CÁO</span>
+              <span className="text-xs font-semibold text-outline mr-2">{filteredItems.length} BÁO CÁO</span>
               <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center">
                  <span className="material-symbols-outlined text-outline">history</span>
               </div>
@@ -240,12 +240,12 @@ export default function LecturerProgressPage() {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="bg-surface-container-low/20">
-                <th className="px-8 py-4 text-[10px] uppercase tracking-widest font-black text-outline" style={{ width: "15%" }}>Mốc thời gian</th>
-                <th className="px-8 py-4 text-[10px] uppercase tracking-widest font-black text-outline" style={{ width: "20%" }}>Sinh viên</th>
-                <th className="px-8 py-4 text-[10px] uppercase tracking-widest font-black text-outline" style={{ width: "20%" }}>Tiêu đề & Nội dung</th>
-                <th className="px-8 py-4 text-[10px] uppercase tracking-widest font-black text-outline" style={{ width: "15%" }}>Tiến độ / Hạn</th>
-                <th className="px-8 py-4 text-[10px] uppercase tracking-widest font-black text-outline" style={{ width: "20%" }}>Nhận xét từ GV</th>
-                <th className="px-8 py-4 text-[10px] uppercase tracking-widest font-black text-outline text-right" style={{ width: "10%" }}>Thao tác</th>
+                <th className="px-8 py-4 text-[13px] font-semibold text-outline" style={{ width: "15%" }}>Mốc thời gian</th>
+                <th className="px-8 py-4 text-[13px] font-semibold text-outline" style={{ width: "20%" }}>Sinh viên</th>
+                <th className="px-8 py-4 text-[13px] font-semibold text-outline" style={{ width: "20%" }}>Tiêu đề & Nội dung</th>
+                <th className="px-8 py-4 text-[13px] font-semibold text-outline" style={{ width: "15%" }}>Tiến độ / Hạn</th>
+                <th className="px-8 py-4 text-[13px] font-semibold text-outline" style={{ width: "20%" }}>Nhận xét từ GV</th>
+                <th className="px-8 py-4 text-[13px] font-semibold text-outline text-right" style={{ width: "10%" }}>Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-outline-variant/5">
@@ -253,14 +253,14 @@ export default function LecturerProgressPage() {
                 <tr>
                    <td colSpan="6" className="py-20 text-center text-outline [&_.material-symbols-outlined]:opacity-40">
                       <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent mx-auto mb-4"></div>
-                      <p className="text-[10px] font-black uppercase tracking-widest">Đang tải dữ liệu tiến độ...</p>
+                      <p className="text-[13px] font-semibold ">Đang tải dữ liệu tiến độ...</p>
                    </td>
                 </tr>
               ) : filteredItems.length === 0 ? (
                 <tr>
                    <td colSpan="6" className="py-32 text-center text-outline [&_.material-symbols-outlined]:opacity-40">
                       <span className="material-symbols-outlined text-6xl mb-4">checklist</span>
-                      <h3 className="text-lg font-black uppercase tracking-widest">Không có dữ liệu</h3>
+                      <h3 className="text-lg font-semibold ">Không có dữ liệu</h3>
                       <p className="text-xs font-bold mt-2">Chưa có báo cáo nào khớp với tiêu chí tìm kiếm.</p>
                    </td>
                 </tr>
@@ -283,7 +283,7 @@ export default function LecturerProgressPage() {
               type="button"
               onClick={loadMore}
               disabled={loadingMore}
-              className="px-8 py-3 bg-surface-container text-on-surface-variant rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-surface-container-high transition-all border border-outline-variant/10 disabled:opacity-50"
+              className="px-8 py-3 bg-surface-container text-on-surface-variant rounded-xl font-semibold text-[13px] hover:bg-surface-container-high transition-all border border-outline-variant/10 disabled:opacity-50"
             >
               {loadingMore ? "Đang tải…" : `Tải báo cáo cũ hơn (${items.length}/${pageInfo.totalElements})`}
             </button>

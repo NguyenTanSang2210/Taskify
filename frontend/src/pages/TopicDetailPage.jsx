@@ -22,7 +22,7 @@ const MY_STATUS = {
   TU_CHOI: { text: "Đăng ký của bạn đã bị từ chối", cls: "bg-error-container text-on-error-container", icon: "cancel" },
 };
 
-const card = "bg-white dark:bg-slate-900 rounded-[2rem] border border-outline-variant/10 shadow-sm";
+const card = "bg-card rounded-2xl border border-outline-variant/10 shadow-sm";
 
 /** P4-11 — chi tiết đề tài (mockup "chi tiết đề tài"): mô tả, giảng viên, chỉ tiêu, đăng ký, thành viên. */
 export default function TopicDetailPage() {
@@ -83,22 +83,22 @@ export default function TopicDetailPage() {
         <div className="space-y-6 min-w-0">
           <header>
             {topic.workspace?.name && (
-              <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-[10px] font-black uppercase tracking-widest">
+              <span className="inline-block px-3 py-1 rounded-full bg-primary/10 text-primary text-[13px] font-semibold ">
                 {topic.workspace.name}
               </span>
             )}
-            <h1 className="mt-3 text-3xl md:text-4xl font-black font-headline tracking-tight text-on-surface break-words">{topic.title}</h1>
+            <h1 className="mt-3 text-3xl md:text-4xl font-bold font-headline tracking-tight text-on-surface break-words">{topic.title}</h1>
           </header>
 
           <section className={`${card} p-6 md:p-8`} aria-labelledby="topic-desc">
-            <h2 id="topic-desc" className="text-[11px] font-black uppercase tracking-widest text-primary mb-3">Mô tả đề tài</h2>
+            <h2 id="topic-desc" className="text-[13px] font-semibold text-primary mb-3">Mô tả đề tài</h2>
             {topic.description
               ? <p className="text-base leading-relaxed text-on-surface-variant whitespace-pre-line break-words">{topic.description}</p>
               : <p className="text-sm text-outline">Giảng viên chưa thêm mô tả.</p>}
           </section>
 
           <section className={`${card} p-6 md:p-8`} aria-labelledby="topic-info">
-            <h2 id="topic-info" className="text-[11px] font-black uppercase tracking-widest text-primary mb-4">Thông tin đợt đồ án</h2>
+            <h2 id="topic-info" className="text-[13px] font-semibold text-primary mb-4">Thông tin đợt đồ án</h2>
             <dl className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
               {[
                 ["Đợt", topic.workspace?.name || "—"],
@@ -107,7 +107,7 @@ export default function TopicDetailPage() {
                 ["Thời gian", period(topic.workspace)],
               ].map(([k, v]) => (
                 <div key={k}>
-                  <dt className="text-[10px] font-black uppercase tracking-widest text-outline">{k}</dt>
+                  <dt className="text-[13px] font-semibold text-outline">{k}</dt>
                   <dd className="mt-1 text-sm font-bold text-on-surface break-words">{v}</dd>
                 </div>
               ))}
@@ -116,7 +116,7 @@ export default function TopicDetailPage() {
 
           {topic.members && (
             <section className={`${card} p-6 md:p-8`} aria-labelledby="topic-members">
-              <h2 id="topic-members" className="text-[11px] font-black uppercase tracking-widest text-primary mb-4">
+              <h2 id="topic-members" className="text-[13px] font-semibold text-primary mb-4">
                 Sinh viên thực hiện ({topic.members.length})
               </h2>
               {topic.members.length === 0 ? (
@@ -125,7 +125,7 @@ export default function TopicDetailPage() {
                 <ul className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {topic.members.map((s) => (
                     <li key={s.id} className="flex items-center gap-3 rounded-2xl bg-surface-container-low p-4">
-                      <span className="h-10 w-10 shrink-0 rounded-xl bg-primary text-on-primary flex items-center justify-center font-black" aria-hidden="true">
+                      <span className="h-10 w-10 shrink-0 rounded-xl bg-primary text-on-primary flex items-center justify-center font-semibold" aria-hidden="true">
                         {s.user?.fullName?.charAt(0) || "S"}
                       </span>
                       <span className="min-w-0">
@@ -158,11 +158,11 @@ export default function TopicDetailPage() {
         <aside className={`${card} p-6 space-y-5 xl:sticky xl:top-24`} aria-label="Giảng viên và đăng ký">
           {topic.lecturer && (
             <div className="flex items-start gap-4 pb-5 border-b border-outline-variant/10">
-              <span className="h-14 w-14 shrink-0 rounded-2xl bg-primary text-on-primary flex items-center justify-center text-xl font-black" aria-hidden="true">
+              <span className="h-14 w-14 shrink-0 rounded-2xl bg-primary text-on-primary flex items-center justify-center text-xl font-semibold" aria-hidden="true">
                 {topic.lecturer.fullName?.charAt(0) || "G"}
               </span>
               <div className="min-w-0">
-                <p className="text-base font-black text-on-surface break-words">
+                <p className="text-base font-semibold text-on-surface break-words">
                   {withDegree(topic.lecturer)}
                 </p>
                 {topic.lecturer.departmentName && <p className="text-sm text-on-surface-variant">{topic.lecturer.departmentName}</p>}
@@ -180,12 +180,12 @@ export default function TopicDetailPage() {
           <dl className="space-y-3 text-sm">
             <div className="flex justify-between gap-3">
               <dt className="text-on-surface-variant">Trạng thái</dt>
-              <dd className="font-black text-right">{statusLabel(TOPIC_STATUS, topic.status)}</dd>
+              <dd className="font-semibold text-right">{statusLabel(TOPIC_STATUS, topic.status)}</dd>
             </div>
             <div>
               <div className="flex justify-between gap-3">
                 <dt className="text-on-surface-variant">Chỉ tiêu</dt>
-                <dd className="font-black">{topic.approvedCount} / {topic.capacity} sinh viên</dd>
+                <dd className="font-semibold">{topic.approvedCount} / {topic.capacity} sinh viên</dd>
               </div>
               <div className="mt-2 h-1.5 rounded-full bg-surface-container overflow-hidden" role="progressbar"
                 aria-valuenow={topic.approvedCount} aria-valuemin={0} aria-valuemax={topic.capacity} aria-label="Số sinh viên đã được duyệt">
@@ -195,12 +195,12 @@ export default function TopicDetailPage() {
             {topic.owner && (
               <div className="flex justify-between gap-3">
                 <dt className="text-on-surface-variant">Chờ duyệt</dt>
-                <dd className="font-black">{topic.pendingCount}</dd>
+                <dd className="font-semibold">{topic.pendingCount}</dd>
               </div>
             )}
             <div className="flex justify-between gap-3">
               <dt className="text-on-surface-variant">Kết thúc đợt</dt>
-              <dd className="font-black">{fmtDate(topic.workspace?.endAt)}</dd>
+              <dd className="font-semibold">{fmtDate(topic.workspace?.endAt)}</dd>
             </div>
           </dl>
 

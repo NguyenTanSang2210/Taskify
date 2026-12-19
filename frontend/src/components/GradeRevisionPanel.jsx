@@ -4,8 +4,8 @@ import GradeHistoryModal, { fmtDateTime, fmtScore } from "./GradeHistoryModal";
 import InlineNotice from "./InlineNotice";
 
 const STATUS = {
-  PENDING: ["Chờ duyệt", "bg-amber-500/10 text-amber-700"],
-  APPROVED: ["Đã mở khóa", "bg-green-500/10 text-green-700"],
+  PENDING: ["Chờ duyệt", "bg-warning-container text-warning"],
+  APPROVED: ["Đã mở khóa", "bg-success-container text-success"],
   REJECTED: ["Từ chối", "bg-error/10 text-error"],
   USED: ["Đã sửa điểm", "bg-primary/10 text-primary"],
   EXPIRED: ["Hết hạn", "bg-surface-container text-outline"],
@@ -79,13 +79,13 @@ export default function GradeRevisionPanel() {
     <div className="space-y-6 p-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h3 className="text-xl font-black uppercase tracking-tight text-on-surface">Yêu cầu chấm lại điểm</h3>
+          <h3 className="text-xl font-semibold tracking-tight text-on-surface">Yêu cầu chấm lại điểm</h3>
           <p className="mt-1 text-xs font-medium text-outline">
             Đợt đã kết thúc thì điểm bị khóa. Duyệt yêu cầu sẽ cho giảng viên sửa điểm một lần trong thời gian mở khóa.
           </p>
         </div>
         <select aria-label="Lọc theo trạng thái yêu cầu"
-          className="rounded-xl bg-surface-container-low px-4 py-3 text-xs font-black uppercase tracking-widest outline-none"
+          className="rounded-xl bg-surface-container-low px-4 py-3 text-xs font-semibold outline-none"
           value={status}
           onChange={(e) => {
             const next = e.target.value;
@@ -108,7 +108,7 @@ export default function GradeRevisionPanel() {
 
       <div className="overflow-x-auto rounded-2xl border border-outline-variant/10">
         <table className="w-full min-w-[900px] text-left text-sm">
-          <thead className="bg-surface-container-low/40 text-[10px] font-black uppercase tracking-widest text-outline">
+          <thead className="bg-surface-container-low/40 text-[13px] font-semibold text-outline">
             <tr>
               <th className="px-4 py-3">Gửi lúc</th>
               <th className="px-4 py-3">Sinh viên / Đề tài</th>
@@ -132,32 +132,32 @@ export default function GradeRevisionPanel() {
                 <tr key={it.id}>
                   <td className="px-4 py-3 whitespace-nowrap">{fmtDateTime(it.createdAt)}</td>
                   <td className="px-4 py-3">
-                    <div className="font-black">{it.studentName} <span className="font-bold text-outline">({it.studentCode})</span></div>
+                    <div className="font-semibold">{it.studentName} <span className="font-bold text-outline">({it.studentCode})</span></div>
                     <div className="text-xs text-outline">{it.topicTitle}{it.workspaceName ? ` · ${it.workspaceName}` : ""}</div>
                   </td>
                   <td className="px-4 py-3">{it.requestedByName}</td>
-                  <td className="px-4 py-3 font-black">{fmtScore(it.currentScore)}</td>
+                  <td className="px-4 py-3 font-semibold">{fmtScore(it.currentScore)}</td>
                   <td className="px-4 py-3 max-w-xs">
                     <p className="line-clamp-3">{it.reason}</p>
                     {it.reviewNote && <p className="mt-1 text-xs text-outline">Ghi chú duyệt: {it.reviewNote}</p>}
                   </td>
                   <td className="px-4 py-3">
-                    <span className={`rounded-full px-2 py-1 text-[10px] font-black ${cls}`}>{label}</span>
+                    <span className={`rounded-full px-2 py-1 text-[13px] font-semibold ${cls}`}>{label}</span>
                     {it.status === "APPROVED" && it.unlockUntil && (
-                      <div className="mt-1 text-[10px] text-outline">đến {fmtDateTime(it.unlockUntil)}</div>
+                      <div className="mt-1 text-[13px] text-outline">đến {fmtDateTime(it.unlockUntil)}</div>
                     )}
                   </td>
                   <td className="px-4 py-3">
                     <div className="flex justify-end gap-2">
-                      <button className="rounded-xl bg-surface-container px-3 py-2 text-[10px] font-black uppercase" onClick={() => setHistoryItem(it)}>
+                      <button className="rounded-xl bg-surface-container px-3 py-2 text-[13px] font-semibold " onClick={() => setHistoryItem(it)}>
                         Lịch sử
                       </button>
                       {it.status === "PENDING" && (
                         <>
-                          <button className="rounded-xl bg-primary px-3 py-2 text-[10px] font-black uppercase text-on-primary" onClick={() => openReview(it, "approve")}>
+                          <button className="rounded-xl bg-primary px-3 py-2 text-[13px] font-semibold text-on-primary" onClick={() => openReview(it, "approve")}>
                             Duyệt
                           </button>
-                          <button className="rounded-xl bg-error/10 px-3 py-2 text-[10px] font-black uppercase text-error" onClick={() => openReview(it, "reject")}>
+                          <button className="rounded-xl bg-error/10 px-3 py-2 text-[13px] font-semibold text-error" onClick={() => openReview(it, "reject")}>
                             Từ chối
                           </button>
                         </>
@@ -172,7 +172,7 @@ export default function GradeRevisionPanel() {
       </div>
 
       {data.totalPages > 1 && (
-        <div className="flex items-center justify-end gap-2 text-xs font-black">
+        <div className="flex items-center justify-end gap-2 text-xs font-semibold">
           <button className="rounded-xl bg-surface-container px-3 py-2 disabled:opacity-40" disabled={page === 0} onClick={() => reload(() => setPage((p) => p - 1))}>Trước</button>
           <span>Trang {page + 1}/{data.totalPages}</span>
           <button className="rounded-xl bg-surface-container px-3 py-2 disabled:opacity-40" disabled={page + 1 >= data.totalPages} onClick={() => reload(() => setPage((p) => p + 1))}>Sau</button>
@@ -182,8 +182,8 @@ export default function GradeRevisionPanel() {
       {review && (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
           <div className="absolute inset-0 bg-primary/40 backdrop-blur-sm" onClick={() => !submitting && setReview(null)}></div>
-          <div className="relative z-10 w-full max-w-lg space-y-5 rounded-3xl bg-white p-8 shadow-2xl dark:bg-slate-900">
-            <h3 className="text-lg font-black uppercase">
+          <div className="relative z-10 w-full max-w-lg space-y-5 rounded-2xl bg-card p-8 shadow-2xl ">
+            <h3 className="text-lg font-semibold ">
               {review.action === "approve" ? "Duyệt yêu cầu chấm lại" : "Từ chối yêu cầu chấm lại"}
             </h3>
             <p className="text-sm text-on-surface-variant">
@@ -191,13 +191,13 @@ export default function GradeRevisionPanel() {
             </p>
             {review.action === "approve" && (
               <label className="block space-y-1.5">
-                <span className="text-[10px] font-black uppercase tracking-widest text-outline">Mở khóa trong (giờ, tối đa {MAX_HOURS})</span>
+                <span className="text-[13px] font-semibold text-outline">Mở khóa trong (giờ, tối đa {MAX_HOURS})</span>
                 <input type="number" min={1} max={MAX_HOURS} step={1} value={hours} onChange={(e) => setHours(e.target.value)}
-                  className="w-full rounded-xl bg-surface-container-low px-4 py-3 font-black outline-none" />
+                  className="w-full rounded-xl bg-surface-container-low px-4 py-3 font-semibold outline-none" />
               </label>
             )}
             <label className="block space-y-1.5">
-              <span className="text-[10px] font-black uppercase tracking-widest text-outline">
+              <span className="text-[13px] font-semibold text-outline">
                 {review.action === "approve" ? "Ghi chú (không bắt buộc)" : "Lý do từ chối *"}
               </span>
               <textarea value={note} maxLength={1000} onChange={(e) => setNote(e.target.value)}
@@ -205,9 +205,9 @@ export default function GradeRevisionPanel() {
             </label>
             {reviewError && <p className="rounded-xl bg-error/10 px-4 py-3 text-xs font-bold text-error" role="alert">{reviewError}</p>}
             <div className="flex justify-end gap-3">
-              <button className="rounded-xl px-5 py-3 text-xs font-black uppercase" disabled={submitting} onClick={() => setReview(null)}>Hủy</button>
+              <button className="rounded-xl px-5 py-3 text-xs font-semibold " disabled={submitting} onClick={() => setReview(null)}>Hủy</button>
               <button
-                className={`rounded-xl px-6 py-3 text-xs font-black uppercase text-on-primary ${review.action === "approve" ? "bg-primary" : "bg-error"} disabled:opacity-50`}
+                className={`rounded-xl px-6 py-3 text-xs font-semibold text-on-primary ${review.action === "approve" ? "bg-primary" : "bg-error"} disabled:opacity-50`}
                 disabled={submitting}
                 onClick={submitReview}
               >

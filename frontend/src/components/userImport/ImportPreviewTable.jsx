@@ -5,7 +5,7 @@ export default function ImportPreviewTable({ report, kind, onlyErrors }) {
     return (
         <div className="overflow-x-auto rounded-2xl border border-outline-variant/10">
             <table className="w-full text-left text-sm">
-                <thead className="bg-surface-container-low text-[10px] font-black uppercase tracking-widest text-outline">
+                <thead className="bg-surface-container-low text-[13px] font-semibold text-outline">
                     <tr>
                         <th className="px-4 py-3">Dòng</th>
                         <th className="px-4 py-3">{isStudent ? "MSSV" : "Mã giảng viên"}</th>
@@ -25,7 +25,7 @@ export default function ImportPreviewTable({ report, kind, onlyErrors }) {
                             {isStudent && <td className="px-4 py-3">{r.classCode || "—"}</td>}
                             <td className="px-4 py-3">
                                 {r.errors.length === 0 ? (
-                                    <span className="inline-flex items-center gap-1 text-xs font-bold text-green-700">
+                                    <span className="inline-flex items-center gap-1 text-xs font-bold text-success">
                                         <span className="material-symbols-outlined text-base" aria-hidden="true">check_circle</span>
                                         Hợp lệ
                                     </span>

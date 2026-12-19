@@ -45,15 +45,15 @@ export default function NotificationSettingsTab() {
     return (
         <form onSubmit={save} className="space-y-8">
             <div>
-                <h3 className="text-xl font-black text-on-surface uppercase tracking-tight font-headline">Thông báo qua email</h3>
-                <p className="text-[11px] text-outline font-bold mt-1">
+                <h3 className="text-xl font-semibold text-on-surface tracking-tight font-headline">Thông báo qua email</h3>
+                <p className="text-[13px] text-outline font-bold mt-1">
                     Thông báo trong ứng dụng (chuông) luôn được giữ. Email bảo mật — mã OTP, kích hoạt, đặt lại mật khẩu — luôn được gửi ngay.
                 </p>
             </div>
             {notice && <InlineNotice type={notice.type} message={notice.message} onClose={() => setNotice(null)} autoHideMs={notice.type === "success" ? 3000 : undefined} />}
 
             <fieldset className="space-y-3">
-                <legend className="text-[10px] font-black uppercase tracking-[0.2em] text-outline mb-3">Nhóm email muốn nhận</legend>
+                <legend className="text-[13px] font-semibold text-outline mb-3">Nhóm email muốn nhận</legend>
                 {CATEGORIES.map((c) => (
                     <label key={c.key} className="flex items-start gap-4 p-4 rounded-2xl bg-surface-container-low cursor-pointer">
                         <input type="checkbox" checked={!!settings[c.key]} onChange={() => toggle(c.key)} className="mt-1 h-4 w-4 accent-primary" />
@@ -66,7 +66,7 @@ export default function NotificationSettingsTab() {
             </fieldset>
 
             <fieldset className="space-y-3">
-                <legend className="text-[10px] font-black uppercase tracking-[0.2em] text-outline mb-3">Cách gửi</legend>
+                <legend className="text-[13px] font-semibold text-outline mb-3">Cách gửi</legend>
                 {[{ value: false, label: "Gửi ngay", hint: "Mỗi sự kiện một email" },
                   { value: true, label: "Tổng hợp mỗi sáng (07:30)", hint: "Gom mọi thông báo trong ngày thành một email" }].map((o) => (
                     <label key={String(o.value)} className="flex items-start gap-4 p-4 rounded-2xl bg-surface-container-low cursor-pointer">
@@ -83,7 +83,7 @@ export default function NotificationSettingsTab() {
                 )}
             </fieldset>
 
-            <button type="submit" disabled={saving} className="px-10 py-4 bg-primary text-on-primary rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-primary/20 disabled:opacity-50">
+            <button type="submit" disabled={saving} className="px-10 py-4 bg-primary text-on-primary rounded-2xl font-semibold text-xs shadow-xl shadow-primary/20 disabled:opacity-50">
                 {saving ? "Đang lưu..." : "Lưu cài đặt"}
             </button>
         </form>

@@ -2,14 +2,14 @@
 export default function Pagination({ page = 0, totalPages = 0, totalElements, onChange, disabled = false }) {
   if (!totalPages || totalPages <= 1) {
     return totalElements != null ? (
-      <p className="text-[10px] font-black uppercase tracking-widest text-outline text-right px-2">{totalElements} mục</p>
+      <p className="text-[13px] font-semibold text-outline text-right px-2">{totalElements} mục</p>
     ) : null;
   }
   const btn =
-    "w-9 h-9 rounded-xl border border-outline-variant/20 bg-white dark:bg-slate-900 flex items-center justify-center hover:bg-surface-container disabled:opacity-30 disabled:cursor-not-allowed transition-all";
+    "w-9 h-9 rounded-xl border border-outline-variant/20 bg-card flex items-center justify-center hover:bg-surface-container disabled:opacity-30 disabled:cursor-not-allowed transition-all";
   return (
     <nav className="flex items-center justify-end gap-3 px-2" aria-label="Phân trang">
-      <span className="text-[10px] font-black uppercase tracking-widest text-outline">
+      <span className="text-[13px] font-semibold text-outline">
         Trang {page + 1}/{totalPages}
         {totalElements != null && ` · ${totalElements} mục`}
       </span>

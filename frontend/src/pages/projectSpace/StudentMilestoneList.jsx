@@ -15,12 +15,12 @@ export default function StudentMilestoneList({ board }) {
                         <div>
                             <p className="font-bold">{m.title} <span className="text-xs font-medium text-outline">· hạn {fmtDeadline(m.deadline)}{m.weight != null ? ` · ${m.weight}% điểm` : ""}</span></p>
                             {m.description && <p className="text-xs text-on-surface-variant mt-1 whitespace-pre-wrap">{m.description}</p>}
-                            {c.feedback && <p className="text-xs mt-1"><span className="font-black text-outline">Nhận xét:</span> {c.feedback}</p>}
+                            {c.feedback && <p className="text-xs mt-1"><span className="font-semibold text-outline">Nhận xét:</span> {c.feedback}</p>}
                         </div>
                         <div className="flex items-center gap-3 shrink-0">
-                            <span className={`px-2 py-0.5 rounded-md text-[11px] font-bold ${st.tone}`}>{st.label}</span>
-                            <span className="text-lg font-black tabular-nums w-10 text-right" aria-label="Điểm">{c.score ?? "—"}</span>
-                            <Link to={`/progress-detail?milestoneId=${m.id}`} className="px-4 py-2 rounded-xl bg-primary text-on-primary text-[10px] font-black uppercase tracking-widest">
+                            <span className={`px-2 py-0.5 rounded-md text-[13px] font-bold ${st.tone}`}>{st.label}</span>
+                            <span className="text-lg font-semibold tabular-nums w-10 text-right" aria-label="Điểm">{c.score ?? "—"}</span>
+                            <Link to={`/progress-detail?milestoneId=${m.id}`} className="px-4 py-2 rounded-xl bg-primary text-on-primary text-[13px] font-semibold ">
                                 {c.submittedAt ? "Nộp lại" : "Nộp bài"}
                             </Link>
                         </div>
@@ -28,7 +28,7 @@ export default function StudentMilestoneList({ board }) {
                 );
             })}
             {row.weightedScore != null && (
-                <li className="py-4 flex justify-between text-sm font-black">
+                <li className="py-4 flex justify-between text-sm font-semibold">
                     <span>Điểm theo mốc (tạm tính){!row.complete && " — chưa chấm đủ"}</span>
                     <span className="tabular-nums">{row.weightedScore}</span>
                 </li>

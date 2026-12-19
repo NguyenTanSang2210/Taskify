@@ -36,7 +36,7 @@ export default function LecturerTopicsPage() {
     if (s === "OPEN") return { label: "Mở đăng ký", color: "text-primary", bg: "bg-primary/10", icon: "door_open" };
     if (s === "CLOSED") return { label: "Đã đóng", color: "text-outline", bg: "bg-surface-container", icon: "lock" };
     if (s === "FULL") return { label: "Đã đủ sinh viên", color: "text-secondary", bg: "bg-secondary/10", icon: "group" };
-    if (s === "COMPLETED") return { label: "Hoàn thành", color: "text-green-700", bg: "bg-green-500/10", icon: "task_alt" };
+    if (s === "COMPLETED") return { label: "Hoàn thành", color: "text-success", bg: "bg-success-container", icon: "task_alt" };
     return { label: s || "N/A", color: "text-outline", bg: "bg-surface-container", icon: "help" };
   };
 
@@ -168,13 +168,13 @@ export default function LecturerTopicsPage() {
       {/* Header / Hero */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-2 block">Quản lý nội dung</span>
-          <h1 className="text-3xl font-black text-on-surface tracking-tight font-headline uppercase leading-none">Đề tài của tôi</h1>
+          <span className="text-[13px] font-semibold text-primary mb-2 block">Quản lý nội dung</span>
+          <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">Đề tài của tôi</h1>
           <p className="text-sm text-outline mt-2 font-medium">Tạo mới, chỉnh sửa và điều phối trạng thái các đề tài nghiên cứu bạn đang phụ trách.</p>
         </div>
         <button 
           onClick={openCreate}
-          className="px-8 py-3.5 bg-primary text-on-primary rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 group"
+          className="px-8 py-3.5 bg-primary text-on-primary rounded-2xl font-semibold text-xs shadow-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-2 group"
         >
           <span className="material-symbols-outlined text-lg group-hover:rotate-90 transition-transform">add</span>
           Tạo đề tài mới
@@ -193,10 +193,10 @@ export default function LecturerTopicsPage() {
       )}
 
       {/* Control Bar */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-outline-variant/10 shadow-sm">
+      <div className="bg-card p-6 rounded-2xl border border-outline-variant/10 shadow-sm">
          <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
             <div className="md:col-span-5 space-y-1.5">
-               <label htmlFor="lecturertopicspage-input-199" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Tìm kiếm đề tài</label>
+               <label htmlFor="lecturertopicspage-input-199" className="text-[13px] font-semibold text-outline ml-1">Tìm kiếm đề tài</label>
                <div className="relative group">
                  <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
                  <input id="lecturertopicspage-input-199"
@@ -211,9 +211,9 @@ export default function LecturerTopicsPage() {
                </div>
             </div>
             <div className="md:col-span-3 space-y-1.5">
-               <label htmlFor="lecturertopicspage-select-212" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Trạng thái hệ thống</label>
+               <label htmlFor="lecturertopicspage-select-212" className="text-[13px] font-semibold text-outline ml-1">Trạng thái hệ thống</label>
                <select id="lecturertopicspage-select-212"
-                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300 cursor-pointer outline-none"
+                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer outline-none"
                  value={status}
                  onChange={(e) => {
                    setPage(0);
@@ -227,9 +227,9 @@ export default function LecturerTopicsPage() {
                </select>
             </div>
             <div className="md:col-span-2 space-y-1.5">
-               <label htmlFor="lecturertopicspage-select-228" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Hiển thị</label>
+               <label htmlFor="lecturertopicspage-select-228" className="text-[13px] font-semibold text-outline ml-1">Hiển thị</label>
                <select id="lecturertopicspage-select-228"
-                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300 cursor-pointer outline-none"
+                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer outline-none"
                  value={size}
                  onChange={(e) => {
                    setPage(0);

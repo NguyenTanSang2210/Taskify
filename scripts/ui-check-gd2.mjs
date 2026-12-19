@@ -177,7 +177,7 @@ check(await page.getByText(lec.fullName).first().isVisible(), "Tab Duyệt đề
 await page.getByRole("button", { name: /Báo cáo số liệu/ }).click();
 await page.waitForTimeout(1200);
 const statsText = await page.locator("body").textContent();
-check(!statsText.includes("84.2%") && /TỈ LỆ LẤP ĐẦY/.test(statsText) && /GIẢNG VIÊN CHƯA ĐƯỢC PHÂN CÔNG/.test(statsText),
+check(!statsText.includes("84.2%") && /TỈ LỆ LẤP ĐẦY/i.test(statsText) && /GIẢNG VIÊN CHƯA ĐƯỢC PHÂN CÔNG/i.test(statsText),
   "Báo cáo số liệu khoa: số liệu thật, không còn 84.2% / '06' cố định");
 await page.screenshot({ path: path.join(SHOTS, "ui-gd2-dept-stats.png") });
 await page.context().close();

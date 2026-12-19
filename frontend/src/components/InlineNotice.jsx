@@ -35,13 +35,13 @@ export default function InlineNotice({ type = "success", message, onClose, autoH
 
   return (
     <div 
-      className={`flex items-center gap-3 px-4 py-3 rounded-2xl ${current.bg} ${current.text} shadow-sm border border-black/5 animate-in fade-in slide-in-from-top-2 duration-300`}
+      className={`flex items-center gap-3 px-4 py-3 rounded-xl ${current.bg} ${current.text}`}
       role="alert"
     >
-      <span className={`material-symbols-outlined ${current.iconColor} text-xl`} style={{ fontVariationSettings: "'FILL' 1" }}>
+      <span className={`material-symbols-outlined ${current.iconColor} text-xl`} aria-hidden="true" style={{ fontVariationSettings: "'FILL' 1" }}>
         {current.icon}
       </span>
-      <span className="text-xs font-black uppercase tracking-widest flex-1">
+      <span className="text-[15px] font-medium flex-1">
         {message}
       </span>
       {onClose && (
@@ -49,9 +49,9 @@ export default function InlineNotice({ type = "success", message, onClose, autoH
           type="button" 
           className="p-1 hover:bg-black/10 rounded-lg transition-colors" 
           onClick={onClose}
-          aria-label="Close"
+          aria-label="Đóng thông báo"
         >
-          <span className="material-symbols-outlined text-lg">close</span>
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">close</span>
         </button>
       )}
     </div>

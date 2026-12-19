@@ -16,7 +16,7 @@ export default function ThreadView({ thread, posts, myUserId, hasMore, loadingMo
   return (
     <div className="flex flex-col h-full min-h-[24rem]">
       <div className="px-6 py-4 border-b border-outline-variant/10">
-        <h2 className="text-lg font-black break-words">{thread.title}</h2>
+        <h2 className="text-lg font-semibold break-words">{thread.title}</h2>
         <p className="text-xs text-outline">Mở bởi {thread.createdBy?.fullName || "—"} · {fmt(thread.createdAt)}</p>
       </div>
 
@@ -26,11 +26,11 @@ export default function ThreadView({ thread, posts, myUserId, hasMore, loadingMo
           const mine = p.author?.id === myUserId;
           return (
             <article key={p.id} className={`flex flex-col ${mine ? "items-end" : "items-start"}`}>
-              <header className="text-[11px] text-outline mb-1">
+              <header className="text-[13px] text-outline mb-1">
                 <span className="font-bold text-on-surface">{mine ? "Bạn" : p.author?.fullName || "—"}</span> · <time dateTime={p.createdAt}>{fmt(p.createdAt)}</time>
               </header>
               <p className={`max-w-[85%] px-4 py-3 rounded-2xl text-sm whitespace-pre-line break-words ${
-                mine ? "bg-primary text-on-primary rounded-tr-sm" : "bg-surface-container-low text-on-surface rounded-tl-sm"
+ mine ? "bg-primary text-on-primary rounded-tr-sm" : "bg-surface-container-low text-on-surface rounded-tl-sm"
               }`}>
                 {p.content}
               </p>

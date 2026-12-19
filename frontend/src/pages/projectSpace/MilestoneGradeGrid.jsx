@@ -12,7 +12,7 @@ export default function MilestoneGradeGrid({ board, onGrade, onEdit, onDelete, b
     return (
         <div className="overflow-x-auto rounded-2xl border border-outline-variant/10">
             <table className="w-full text-left text-sm">
-                <thead className="bg-surface-container-low text-[10px] font-black uppercase tracking-widest text-outline">
+                <thead className="bg-surface-container-low text-[13px] font-semibold text-outline">
                     <tr>
                         <th className="px-4 py-3">Sinh viên</th>
                         {ms.map((m) => (
@@ -38,7 +38,7 @@ export default function MilestoneGradeGrid({ board, onGrade, onEdit, onDelete, b
                                 const open = editing && editing.milestoneId === c.milestoneId && editing.studentId === s.studentId;
                                 return (
                                     <td key={c.milestoneId} className="px-4 py-3 align-top">
-                                        <span className={`inline-block px-2 py-0.5 rounded-md text-[11px] font-bold ${st.tone}`}>{st.label}</span>
+                                        <span className={`inline-block px-2 py-0.5 rounded-md text-[13px] font-bold ${st.tone}`}>{st.label}</span>
                                         {open ? (
                                             <form onSubmit={save} className="mt-2 space-y-2" aria-label={`Chấm ${ms[i].title} cho ${s.fullName}`}>
                                                 <input type="number" min="0" max="10" step="0.25" required autoFocus value={editing.score}
@@ -47,24 +47,24 @@ export default function MilestoneGradeGrid({ board, onGrade, onEdit, onDelete, b
                                                 <textarea rows={2} value={editing.feedback} onChange={(e) => setEditing({ ...editing, feedback: e.target.value })}
                                                     placeholder="Nhận xét" aria-label="Nhận xét" className="w-full px-2 py-1.5 bg-surface-container-low rounded-lg text-xs" />
                                                 <div className="flex gap-2">
-                                                    <button type="submit" disabled={busy} className="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[10px] font-black uppercase">Lưu</button>
-                                                    <button type="button" onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg bg-surface-container text-[10px] font-black uppercase">Hủy</button>
+                                                    <button type="submit" disabled={busy} className="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold ">Lưu</button>
+                                                    <button type="button" onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg bg-surface-container text-[13px] font-semibold ">Hủy</button>
                                                 </div>
                                             </form>
                                         ) : (
                                             <button type="button" disabled={!board.canGrade}
                                                 onClick={() => setEditing({ milestoneId: c.milestoneId, studentId: s.studentId, score: c.score ?? "", feedback: c.feedback ?? "" })}
                                                 className="block mt-1.5 text-left disabled:cursor-default" title={board.canGrade ? "Bấm để chấm điểm" : "Chỉ chấm khi đợt đang thực hiện"}>
-                                                <span className="text-lg font-black tabular-nums">{c.score ?? "—"}</span>
-                                                {board.canGrade && <span className="ml-1 text-[10px] font-bold text-primary">{c.score == null ? "Chấm" : "Sửa"}</span>}
+                                                <span className="text-lg font-semibold tabular-nums">{c.score ?? "—"}</span>
+                                                {board.canGrade && <span className="ml-1 text-[13px] font-bold text-primary">{c.score == null ? "Chấm" : "Sửa"}</span>}
                                             </button>
                                         )}
                                     </td>
                                 );
                             })}
                             <td className="px-4 py-3 align-top">
-                                <span className="text-lg font-black tabular-nums">{s.weightedScore ?? "—"}</span>
-                                {s.weightedScore != null && !s.complete && <span className="block text-[11px] font-bold text-outline">chưa chấm đủ các mốc</span>}
+                                <span className="text-lg font-semibold tabular-nums">{s.weightedScore ?? "—"}</span>
+                                {s.weightedScore != null && !s.complete && <span className="block text-[13px] font-bold text-outline">chưa chấm đủ các mốc</span>}
                             </td>
                         </tr>
                     ))}

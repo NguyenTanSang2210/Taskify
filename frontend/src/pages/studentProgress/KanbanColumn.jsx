@@ -27,9 +27,9 @@ export default function KanbanColumn({ status, cards, onMove, updatingId }) {
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
       className={`
-        flex flex-col rounded-[1.75rem] border-2 transition-all duration-200 min-h-[400px]
-        ${dragOver
-          ? `${cfg.border} bg-primary/5 shadow-lg shadow-primary/10 scale-[1.01]`
+ flex flex-col rounded-2xl border-2 transition-all duration-200 min-h-[400px]
+ ${dragOver
+ ? `${cfg.border} bg-primary/5 shadow-lg shadow-primary/10 scale-[1.01]`
           : "border-transparent bg-surface-container-low/50"
         }
       `}
@@ -38,11 +38,11 @@ export default function KanbanColumn({ status, cards, onMove, updatingId }) {
       <div className={`flex items-center justify-between px-5 py-4 rounded-2xl mb-3 ${cfg.headerBg}`}>
         <div className="flex items-center gap-3">
           <div className={`w-2.5 h-2.5 rounded-full ${cfg.dot}`} />
-          <span className={`text-[11px] font-black uppercase tracking-widest ${cfg.color}`}>
+          <span className={`text-[13px] font-semibold ${cfg.color}`}>
             {cfg.label}
           </span>
         </div>
-        <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full ${cfg.badge}`}>
+        <span className={`text-[13px] font-semibold px-2.5 py-0.5 rounded-full ${cfg.badge}`}>
           {cards.length}
         </span>
       </div>
@@ -50,7 +50,7 @@ export default function KanbanColumn({ status, cards, onMove, updatingId }) {
       {/* Drop zone visual */}
       {dragOver && (
         <div className={`mx-2 mb-3 rounded-xl border-2 border-dashed ${cfg.border} h-20 flex items-center justify-center`}>
-          <span className={`text-[10px] font-black uppercase tracking-widest ${cfg.color}`}>
+          <span className={`text-[13px] font-semibold ${cfg.color}`}>
             Thả vào đây
           </span>
         </div>
@@ -61,7 +61,7 @@ export default function KanbanColumn({ status, cards, onMove, updatingId }) {
         {cards.length === 0 && !dragOver ? (
           <div className="flex flex-col items-center justify-center h-40 text-outline [&_.material-symbols-outlined]:opacity-40">
             <span className={`material-symbols-outlined text-4xl ${cfg.color}`}>{cfg.icon}</span>
-            <p className="text-[10px] font-black uppercase tracking-widest text-outline mt-2">Trống</p>
+            <p className="text-[13px] font-semibold text-outline mt-2">Trống</p>
           </div>
         ) : (
           cards.map((item) => (

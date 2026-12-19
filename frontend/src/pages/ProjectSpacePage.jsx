@@ -191,9 +191,9 @@ export default function ProjectSpacePage() {
   }, [items, search, statusFilter, isLecturer]);
 
   if (!role) return (
-     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-8 bg-white dark:bg-slate-900 rounded-[2.5rem] border border-outline-variant/10 shadow-sm animate-in fade-in">
+     <div className="flex flex-col items-center justify-center min-h-[60vh] text-center p-8 bg-card rounded-2xl border border-outline-variant/10 shadow-sm animate-in fade-in">
         <span className="material-symbols-outlined text-outline text-6xl mb-4">lock</span>
-        <h2 className="text-2xl font-black text-on-surface uppercase tracking-widest">Truy cập bị hạn chế</h2>
+        <h2 className="text-2xl font-semibold text-on-surface ">Truy cập bị hạn chế</h2>
         <p className="text-outline font-bold mt-2">Vui lòng đăng nhập để vào Không gian làm việc.</p>
      </div>
   );
@@ -207,8 +207,8 @@ export default function ProjectSpacePage() {
       {/* Header Area */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-2 block">Collaborative Workspace</span>
-          <h1 className="text-3xl font-black text-on-surface tracking-tight font-headline uppercase leading-none">Không gian làm việc</h1>
+          <span className="text-[13px] font-semibold text-primary mb-2 block">Collaborative Workspace</span>
+          <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">Không gian làm việc</h1>
           <p className="text-sm text-outline mt-2 font-medium max-w-2xl">
             {isStudent
               ? "Gửi báo cáo tiến độ định kỳ, nhận phản hồi trực tiếp từ giảng viên và quản lý tài liệu nghiên cứu."
@@ -217,11 +217,11 @@ export default function ProjectSpacePage() {
         </div>
         
         <div className="flex items-center gap-3">
-           <div className={`px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2 border ${isStudent ? 'bg-primary-container text-on-primary-container border-primary/10' : 'bg-secondary-container text-on-secondary-container border-secondary/10'}`}>
+           <div className={`px-4 py-2 rounded-xl text-[13px] font-semibold flex items-center gap-2 border ${isStudent ? 'bg-primary-container text-on-primary-container border-primary/10' : 'bg-secondary-container text-on-secondary-container border-secondary/10'}`}>
               <span className="material-symbols-outlined text-sm">{isStudent ? 'person' : 'school'}</span>
               VAI TRÒ: {isStudent ? "SINH VIÊN" : "GIẢNG VIÊN"}
            </div>
-           <button aria-label="Làm mới" onClick={loadProgress} className="p-2.5 bg-white dark:bg-slate-900 border border-outline-variant/20 rounded-xl hover:bg-surface-container transition-all">
+           <button aria-label="Làm mới" onClick={loadProgress} className="p-2.5 bg-card border border-outline-variant/20 rounded-xl hover:bg-surface-container transition-all">
               <span className="material-symbols-outlined">refresh</span>
            </button>
         </div>
@@ -240,12 +240,12 @@ export default function ProjectSpacePage() {
 
       {/* Role-Specific Control / Info Layer */}
       {isLecturer && (
-        <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-outline-variant/10 shadow-sm">
+        <div className="bg-card p-6 rounded-2xl border border-outline-variant/10 shadow-sm">
            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
               <div className="lg:col-span-4 space-y-1.5">
-                 <label htmlFor="projectspacepage-select-248" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Chọn đề tài nghiên cứu</label>
+                 <label htmlFor="projectspacepage-select-248" className="text-[13px] font-semibold text-outline ml-1">Chọn đề tài nghiên cứu</label>
                  <select id="projectspacepage-select-248" 
-                   className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-black transition-all duration-300 outline-none cursor-pointer" 
+                   className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-semibold transition-all duration-300 outline-none cursor-pointer" 
                    value={topicId} 
                    onChange={(e) => setTopicId(e.target.value)}
                  >
@@ -259,7 +259,7 @@ export default function ProjectSpacePage() {
                  <span className="material-symbols-outlined">arrow_forward</span>
               </div>
               <div className="lg:col-span-4 space-y-1.5">
-                 <label htmlFor="projectspacepage-input-266" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Tìm kiếm nội dung / Sinh viên</label>
+                 <label htmlFor="projectspacepage-input-266" className="text-[13px] font-semibold text-outline ml-1">Tìm kiếm nội dung / Sinh viên</label>
                  <div className="relative group">
                    <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
                    <input id="projectspacepage-input-266"
@@ -271,9 +271,9 @@ export default function ProjectSpacePage() {
                  </div>
               </div>
               <div className="lg:col-span-3 space-y-1.5">
-                 <label htmlFor="projectspacepage-select-276" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Phân loại trạng thái</label>
+                 <label htmlFor="projectspacepage-select-276" className="text-[13px] font-semibold text-outline ml-1">Phân loại trạng thái</label>
                  <select id="projectspacepage-select-276" 
-                    className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300 cursor-pointer outline-none" 
+                    className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer outline-none" 
                     value={statusFilter} 
                     onChange={(e) => setStatusFilter(e.target.value)}
                  >

@@ -11,8 +11,8 @@ const KINDS = [
     { id: "LECTURER", label: "Giảng viên", icon: "co_present" },
 ];
 
-const label = "block text-[10px] font-black uppercase tracking-[0.2em] text-outline mb-2";
-const button = "inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-[10px] font-black uppercase tracking-widest transition-all disabled:opacity-40 disabled:cursor-not-allowed";
+const label = "block text-[13px] font-semibold   text-outline mb-2";
+const button = "inline-flex items-center gap-2 px-6 py-3 rounded-2xl text-[13px] font-semibold   transition-all disabled:opacity-40 disabled:cursor-not-allowed";
 
 /**
  * P4-03 — nhập hàng loạt tài khoản từ Excel: tải file mẫu → chọn file → kiểm tra (báo lỗi từng dòng) → nhập các dòng
@@ -87,7 +87,7 @@ export default function UserImportPanel({ departments = null }) {
     return (
         <div className="p-8 md:p-10 space-y-8">
             <div>
-                <h3 className="text-sm font-black text-outline uppercase tracking-[0.2em]">Nhập tài khoản từ Excel</h3>
+                <h3 className="text-sm font-semibold text-outline ">Nhập tài khoản từ Excel</h3>
                 <p className="mt-2 text-xs font-bold text-on-surface-variant leading-relaxed max-w-3xl">
                     Tài khoản được tạo ở trạng thái <b>chưa kích hoạt</b>; mỗi người nhận mã kích hoạt qua email và tự đặt mật khẩu.
                     Hệ thống kiểm tra toàn bộ file và báo lỗi từng dòng trước khi nhập — chỉ các dòng hợp lệ được tạo.
@@ -127,7 +127,7 @@ export default function UserImportPanel({ departments = null }) {
                             className="mt-0.5 h-4 w-4 accent-primary" />
                         <span className="text-xs font-bold text-on-surface-variant">
                             Tự tạo lớp chưa có trong khoa
-                            <span className="block text-[11px] font-medium text-outline">Không chọn: dòng có mã lớp lạ bị báo lỗi.</span>
+                            <span className="block text-[13px] font-medium text-outline">Không chọn: dòng có mã lớp lạ bị báo lỗi.</span>
                         </span>
                     </label>
                 )}
@@ -138,7 +138,7 @@ export default function UserImportPanel({ departments = null }) {
                     <label htmlFor="import-file" className={label}>File Excel (.xlsx, tối đa 2000 dòng)</label>
                     <input id="import-file" ref={fileInput} type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                         onChange={(e) => changeFile(e.target.files?.[0] || null)}
-                        className="block w-full text-sm file:mr-4 file:px-5 file:py-2.5 file:rounded-xl file:border-0 file:bg-surface-container file:text-xs file:font-black file:uppercase file:tracking-widest" />
+                        className="block w-full text-sm file:mr-4 file:px-5 file:py-2.5 file:rounded-xl file:border-0 file:bg-surface-container file:text-xs file:font-semibold file:uppercase file:tracking-widest" />
                 </div>
                 <button type="button" onClick={downloadTemplate} disabled={busy} className={`${button} bg-surface-container-low text-on-surface hover:bg-surface-container`}>
                     <span className="material-symbols-outlined text-lg" aria-hidden="true">download</span>
@@ -149,17 +149,17 @@ export default function UserImportPanel({ departments = null }) {
                     {busy && !report ? "Đang kiểm tra..." : "Kiểm tra file"}
                 </button>
             </div>
-            {needsDepartment && file && <p className="text-xs font-bold text-amber-700">Chọn khoa trước khi kiểm tra file.</p>}
+            {needsDepartment && file && <p className="text-xs font-bold text-warning">Chọn khoa trước khi kiểm tra file.</p>}
 
             {report && (
                 <section aria-label="Kết quả kiểm tra" className="space-y-5">
                     <div className="flex flex-wrap items-center gap-3">
-                        <span className="px-4 py-2 rounded-xl bg-surface-container-low text-xs font-black">Khoa: {report.departmentName}</span>
-                        <span className="px-4 py-2 rounded-xl bg-surface-container-low text-xs font-black">Tổng: {report.total}</span>
-                        <span className="px-4 py-2 rounded-xl bg-green-500/10 text-green-700 text-xs font-black">Hợp lệ: {report.valid}</span>
-                        <span className={`px-4 py-2 rounded-xl text-xs font-black ${report.invalid ? "bg-error/10 text-error" : "bg-surface-container-low text-outline"}`}>Lỗi: {report.invalid}</span>
+                        <span className="px-4 py-2 rounded-xl bg-surface-container-low text-xs font-semibold">Khoa: {report.departmentName}</span>
+                        <span className="px-4 py-2 rounded-xl bg-surface-container-low text-xs font-semibold">Tổng: {report.total}</span>
+                        <span className="px-4 py-2 rounded-xl bg-success-container text-success text-xs font-semibold">Hợp lệ: {report.valid}</span>
+                        <span className={`px-4 py-2 rounded-xl text-xs font-semibold ${report.invalid ? "bg-error/10 text-error" : "bg-surface-container-low text-outline"}`}>Lỗi: {report.invalid}</span>
                         {report.newClasses?.length > 0 && (
-                            <span className="px-4 py-2 rounded-xl bg-amber-500/10 text-amber-700 text-xs font-black">Lớp sẽ tạo mới: {report.newClasses.join(", ")}</span>
+                            <span className="px-4 py-2 rounded-xl bg-warning-container text-warning text-xs font-semibold">Lớp sẽ tạo mới: {report.newClasses.join(", ")}</span>
                         )}
                     </div>
 

@@ -27,7 +27,7 @@ export default function AppLayout({ user, roleName, onLogout, children }) {
   return (
     <div className="flex min-h-screen bg-surface font-body">
       <a href="#main-content"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[2000] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-primary focus:text-on-primary focus:font-bold">
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[2000] focus:px-4 focus:py-2 focus:rounded-xl focus:bg-primary focus:text-on-primary focus:font-semibold">
         Bỏ qua tới nội dung chính
       </a>
       {/* MOBILE BACKDROP */}
@@ -44,16 +44,16 @@ export default function AppLayout({ user, roleName, onLogout, children }) {
         onLogout={onLogout}
       />
 
-      <div className="flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300" style={{ marginLeft: isDesktop ? (collapsed ? 80 : 280) : 0 }}>
-        <TopBar user={user} portalTitle={PORTAL_TITLES[roleName] || "Cổng học thuật"} onOpenMobile={() => setMobileOpen(true)} />
+      <div className="flex-1 flex flex-col min-h-screen min-w-0 transition-all duration-300" style={{ marginLeft: isDesktop ? (collapsed ? 80 : 264) : 0 }}>
+        <TopBar user={user} portalTitle={PORTAL_TITLES[roleName] || "Người dùng"} onOpenMobile={() => setMobileOpen(true)} />
 
-        <main id="main-content" ref={mainRef} tabIndex={-1} className="p-4 md:p-8 flex-1 bg-surface-container-lowest outline-none">
+        <main id="main-content" ref={mainRef} tabIndex={-1} className="p-4 md:p-8 flex-1 bg-surface outline-none">
           <div className="max-w-7xl mx-auto w-full">{children}</div>
         </main>
 
         {/* Footer Shell */}
-        <footer className="w-full bg-surface-container-low border-t border-outline-variant/10 py-4 px-8 mt-auto hidden md:flex justify-between items-center text-outline">
-          <p className="text-[10px] font-bold uppercase tracking-widest">© {new Date().getFullYear()} Taskify — Hệ thống quản lý đề tài và tiến độ đồ án</p>
+        <footer className="w-full border-t border-outline-variant/50 py-4 px-8 mt-auto hidden md:flex justify-between items-center text-outline">
+          <p className="text-[13px]">© {new Date().getFullYear()} Taskify — Hệ thống quản lý đề tài và tiến độ đồ án</p>
         </footer>
       </div>
     </div>

@@ -219,36 +219,36 @@ export default function LecturerRegistrationPage() {
   return (
     <div className="space-y-8 animate-in fade-in duration-500 pb-12">
       {/* Header / Hero */}
-      <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-8 md:p-10 border border-outline-variant/10 shadow-sm flex flex-col md:flex-row justify-between items-center gap-8 relative overflow-hidden">
+      <div className="bg-card rounded-2xl p-8 md:p-10 border border-outline-variant/10 shadow-sm flex flex-col md:flex-row justify-between items-center gap-8 relative overflow-hidden">
          <div className="relative z-10 flex-1">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-2 block">Duyệt đăng ký</span>
-            <h1 className="text-3xl font-black text-on-surface tracking-tight font-headline uppercase leading-none">Quản lý Đăng ký</h1>
+            <span className="text-[13px] font-semibold text-primary mb-2 block">Duyệt đăng ký</span>
+            <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">Quản lý Đăng ký</h1>
             <p className="text-sm text-outline mt-3 font-medium max-w-xl">
                Theo dõi danh sách sinh viên đăng ký đề tài của bạn. Kiểm tra thông tin, thực hiện phê duyệt hoặc từ chối và tổng kết điểm số.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
                <div className="px-5 py-2 bg-surface-container rounded-xl flex items-center gap-2">
                   <span className="material-symbols-outlined text-lg text-primary">topic</span>
-                  <span className="text-[11px] font-black uppercase tracking-widest text-on-surface truncate max-w-[300px]">{topicTitle}</span>
+                  <span className="text-[13px] font-semibold text-on-surface truncate max-w-[300px]">{topicTitle}</span>
                </div>
             </div>
          </div>
          <div className="grid grid-cols-2 gap-4 w-full md:w-auto shrink-0 relative z-10">
             <div className="bg-surface-container-low p-4 rounded-2xl border border-outline-variant/10 text-center">
-               <p className="text-[9px] font-black text-outline uppercase tracking-widest mb-1">Tổng cộng</p>
-               <h3 className="text-2xl font-black text-on-surface">{stats.total}</h3>
+               <p className="text-[13px] font-semibold text-outline mb-1">Tổng cộng</p>
+               <h3 className="text-2xl font-semibold text-on-surface">{stats.total}</h3>
             </div>
             <div className="bg-secondary-container p-4 rounded-2xl border border-secondary/10 text-center">
-               <p className="text-[9px] font-black text-on-secondary-container uppercase tracking-widest mb-1">Chờ duyệt</p>
-               <h3 className="text-2xl font-black text-on-secondary-container">{stats.pending}</h3>
+               <p className="text-[13px] font-semibold text-on-secondary-container mb-1">Chờ duyệt</p>
+               <h3 className="text-2xl font-semibold text-on-secondary-container">{stats.pending}</h3>
             </div>
             <div className="bg-primary-container p-4 rounded-2xl border border-primary/10 text-center">
-               <p className="text-[9px] font-black text-on-primary-container uppercase tracking-widest mb-1">Đã duyệt</p>
-               <h3 className="text-2xl font-black text-on-primary-container">{stats.approved}</h3>
+               <p className="text-[13px] font-semibold text-on-primary-container mb-1">Đã duyệt</p>
+               <h3 className="text-2xl font-semibold text-on-primary-container">{stats.approved}</h3>
             </div>
             <div className="bg-error-container p-4 rounded-2xl border border-error/10 text-center">
-               <p className="text-[9px] font-black text-on-error-container uppercase tracking-widest mb-1">Từ chối</p>
-               <h3 className="text-2xl font-black text-on-error-container">{stats.rejected}</h3>
+               <p className="text-[13px] font-semibold text-on-error-container mb-1">Từ chối</p>
+               <h3 className="text-2xl font-semibold text-on-error-container">{stats.rejected}</h3>
             </div>
          </div>
          {/* Decoration */}
@@ -267,12 +267,12 @@ export default function LecturerRegistrationPage() {
       )}
 
       {/* Control Bar */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-outline-variant/10 shadow-sm">
+      <div className="bg-card p-6 rounded-2xl border border-outline-variant/10 shadow-sm">
          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
             <div className="lg:col-span-4 space-y-1.5">
-               <label htmlFor="lecturerregistrationpage-select-274" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Đề tài</label>
+               <label htmlFor="lecturerregistrationpage-select-274" className="text-[13px] font-semibold text-outline ml-1">Đề tài</label>
                <select id="lecturerregistrationpage-select-274"
-                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-black transition-all duration-300 outline-none"
+                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-semibold transition-all duration-300 outline-none"
                  value={topicId}
                  onChange={(e) => setTopicId(e.target.value)}
                  aria-label="Chọn đề tài"
@@ -285,9 +285,9 @@ export default function LecturerRegistrationPage() {
                </select>
             </div>
             <div className="lg:col-span-3 space-y-1.5">
-               <label htmlFor="lecturerregistrationpage-select-289" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Sắp xếp theo</label>
+               <label htmlFor="lecturerregistrationpage-select-289" className="text-[13px] font-semibold text-outline ml-1">Sắp xếp theo</label>
                <select id="lecturerregistrationpage-select-289"
-                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300 cursor-pointer outline-none"
+                 className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer outline-none"
                  value={sortBy}
                  onChange={(e) => setSortBy(e.target.value)}
                >
@@ -298,7 +298,7 @@ export default function LecturerRegistrationPage() {
                </select>
             </div>
             <div className="lg:col-span-2 space-y-1.5">
-               <label htmlFor="lecturerregistrationpage-input-304" className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Tìm kiếm sinh viên</label>
+               <label htmlFor="lecturerregistrationpage-input-304" className="text-[13px] font-semibold text-outline ml-1">Tìm kiếm sinh viên</label>
                <div className="relative group">
                  <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
                  <input id="lecturerregistrationpage-input-304"
@@ -310,10 +310,10 @@ export default function LecturerRegistrationPage() {
                </div>
             </div>
             <div className="lg:col-span-3 flex gap-2">
-               <button onClick={load} className="flex-1 px-4 py-3 bg-primary text-on-primary rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
+               <button onClick={load} className="flex-1 px-4 py-3 bg-primary text-on-primary rounded-xl font-semibold text-[13px] shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">
                   Làm mới
                </button>
-               <button onClick={handleExportExcel} className="flex-1 px-4 py-3 bg-surface-container text-on-surface-variant rounded-xl font-black text-[10px] uppercase tracking-widest hover:bg-surface-container-high transition-all border border-outline-variant/10">
+               <button onClick={handleExportExcel} className="flex-1 px-4 py-3 bg-surface-container text-on-surface-variant rounded-xl font-semibold text-[13px] hover:bg-surface-container-high transition-all border border-outline-variant/10">
                   Xuất Excel
                </button>
             </div>
@@ -321,7 +321,7 @@ export default function LecturerRegistrationPage() {
       </div>
 
       {/* Main Table Container */}
-      <div className="bg-white dark:bg-slate-900 rounded-[2rem] border border-outline-variant/10 shadow-sm overflow-hidden">
+      <div className="bg-card rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden">
         <div className="p-1">
           <RegistrationTable
             data={filteredData}

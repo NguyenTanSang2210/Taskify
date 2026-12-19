@@ -8,6 +8,7 @@ import ChangePasswordStep from "./login/ChangePasswordStep";
 import ForgotStep from "./login/ForgotStep";
 import ResetStep from "./login/ResetStep";
 import ActivateStep from "./login/ActivateStep";
+import BrandMark from "../components/BrandMark";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
@@ -229,25 +230,21 @@ export default function LoginPage() {
 
   const renderLoginForm = () => (
     <div className="w-full max-w-md z-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
-      <div className="bg-surface p-8 md:p-10 rounded-2xl shadow-[0_20px_50px_-12px_rgba(0,21,42,0.12)] border border-outline-variant/10">
+      <div className="bg-card p-8 md:p-10 rounded-2xl border border-outline-variant/60">
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 bg-primary rounded-xl mb-4 shadow-xl shadow-primary/20">
-            <span className="material-symbols-outlined text-white text-3xl" style={{ fontVariationSettings: "'FILL' 1" }}>
-              school
-            </span>
-          </div>
-          <h1 className="text-3xl font-black font-headline tracking-tight text-primary mb-2">Chào mừng trở lại</h1>
+          <div className="inline-flex mb-4"><BrandMark size={48} /></div>
+          <h1 className="text-3xl font-bold font-headline tracking-tight text-on-surface mb-2">Chào mừng trở lại</h1>
           <p className="text-on-surface-variant text-sm font-medium">Truy cập không gian làm việc học thuật của bạn</p>
         </div>
 
         {successMsg && (
-          <div className="mb-6 p-4 bg-secondary-container text-on-secondary-container rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2">
+          <div className="mb-6 p-4 bg-secondary-container text-on-secondary-container rounded-xl text-xs font-semibold flex items-center gap-2">
             <span className="material-symbols-outlined text-lg">check_circle</span>
             {successMsg}
           </div>
         )}
         {error && (
-          <div className="mb-6 p-4 bg-error-container text-on-error-container rounded-xl text-xs font-black uppercase tracking-widest flex items-center gap-2">
+          <div className="mb-6 p-4 bg-error-container text-on-error-container rounded-xl text-xs font-semibold flex items-center gap-2">
             <span className="material-symbols-outlined text-lg">error</span>
             {error}
           </div>
@@ -278,50 +275,27 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen flex flex-col bg-surface font-body overflow-x-hidden">
       {/* Header Overlay */}
-      <header className="fixed top-0 w-full z-50 bg-white/60 dark:bg-slate-950/60 backdrop-blur-xl border-b border-outline-variant/5">
+      <header className="fixed top-0 w-full z-50 bg-surface/70 backdrop-blur-xl border-b border-outline-variant/5">
         <div className="flex justify-between items-center w-full px-6 md:px-12 py-4 max-w-7xl mx-auto">
           <div className="flex items-center gap-3">
-             <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
-                <span className="material-symbols-outlined text-white text-xl">school</span>
-             </div>
-             <span className="text-xl font-black font-headline text-primary tracking-tighter uppercase">Taskify</span>
-          </div>
-          <div className="hidden lg:flex items-center gap-8">
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-outline cursor-pointer hover:text-primary transition-colors">Workspace</span>
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-outline cursor-pointer hover:text-primary transition-colors">Resources</span>
-            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-outline cursor-pointer hover:text-primary transition-colors">Help Center</span>
+             <BrandMark size={32} />
+             <span className="text-xl font-semibold font-headline text-primary tracking-tight ">Taskify</span>
           </div>
         </div>
       </header>
 
       {/* Main Content Area */}
       <main className="flex-grow flex items-center justify-center pt-24 pb-12 px-4 relative">
-        {/* Animated Background Gradients */}
-        <div className="absolute top-20 left-10 w-96 h-96 bg-primary/5 rounded-full blur-[100px] animate-pulse"></div>
-        <div className="absolute bottom-20 right-10 w-[500px] h-[500px] bg-secondary/5 rounded-full blur-[120px] animate-pulse delay-700"></div>
         
         {renderLoginForm()}
-
-        {/* Floating Academic Icons - Hidden on Small Screens */}
-        <div className="hidden xl:block absolute top-[25%] left-[10%] opacity-10 animate-bounce duration-[5000ms]">
-           <span className="material-symbols-outlined text-8xl text-primary" style={{ fontVariationSettings: "'FILL' 1" }}>menu_book</span>
-        </div>
-        <div className="hidden xl:block absolute bottom-[20%] right-[10%] opacity-10 animate-bounce duration-[6000ms] delay-1000">
-           <span className="material-symbols-outlined text-9xl text-secondary" style={{ fontVariationSettings: "'FILL' 1" }}>history_edu</span>
-        </div>
       </main>
 
       {/* Footer Area */}
       <footer className="w-full py-10 bg-surface-container-low/50 border-t border-outline-variant/10">
         <div className="flex flex-col md:flex-row justify-between items-center px-12 gap-6 max-w-7xl mx-auto text-outline">
           <div className="flex flex-col items-center md:items-start gap-1">
-             <p className="text-[10px] font-black uppercase tracking-[0.2em]">© {new Date().getFullYear()} Taskify: Academic Management System</p>
-             <p className="text-[9px] font-bold uppercase tracking-widest">Hệ thống quản lý đề tài và nghiên cứu khoa học</p>
-          </div>
-          <div className="flex gap-8 text-[10px] font-black uppercase tracking-widest">
-            <a href="#" className="hover:text-primary transition-colors">Hỗ trợ</a>
-            <a href="#" className="hover:text-primary transition-colors">Bảo mật</a>
-            <a href="#" className="hover:text-primary transition-colors">Điều khoản</a>
+             <p className="text-[13px] font-semibold ">© {new Date().getFullYear()} Taskify</p>
+             <p className="text-[13px] font-bold ">Hệ thống quản lý đề tài và nghiên cứu khoa học</p>
           </div>
         </div>
       </footer>

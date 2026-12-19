@@ -8,7 +8,7 @@ export default function AuditTable({ items, loading, expandedId, onToggle }) {
     return (
         <div className="overflow-x-auto rounded-2xl border border-outline-variant/10">
             <table className="w-full text-left text-sm">
-                <thead className="bg-surface-container-low text-[10px] font-black uppercase tracking-widest text-outline">
+                <thead className="bg-surface-container-low text-[13px] font-semibold text-outline">
                     <tr>
                         <th className="px-4 py-3">Thời gian</th>
                         <th className="px-4 py-3">Người thực hiện</th>
@@ -45,11 +45,11 @@ export default function AuditTable({ items, loading, expandedId, onToggle }) {
                                     <tr className="bg-surface-container-low">
                                         <td colSpan={6} className="px-6 pb-5 pt-1">
                                             <dl className="grid gap-3 md:grid-cols-[10rem_1fr] text-xs">
-                                                <dt className="font-black uppercase tracking-widest text-outline">Mã hành động</dt>
+                                                <dt className="font-semibold text-outline">Mã hành động</dt>
                                                 <dd className="font-mono">{a.action}</dd>
-                                                <dt className="font-black uppercase tracking-widest text-outline">Chi tiết</dt>
+                                                <dt className="font-semibold text-outline">Chi tiết</dt>
                                                 <dd className="whitespace-pre-wrap break-words font-bold">{a.details || "—"}</dd>
-                                                <dt className="font-black uppercase tracking-widest text-outline">Trình duyệt</dt>
+                                                <dt className="font-semibold text-outline">Trình duyệt</dt>
                                                 <dd className="break-words text-outline">{a.userAgent || "—"}</dd>
                                             </dl>
                                         </td>

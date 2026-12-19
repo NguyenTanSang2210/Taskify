@@ -5,7 +5,7 @@ import useLoadEffect from "../../hooks/useLoadEffect";
 import { BarList, Histogram, RateBar, StatTile, panel, panelTitle } from "./charts";
 
 const TOPIC_LABELS = { OPEN: "Đang mở", FULL: "Đã đủ sinh viên", CLOSED: "Đã đóng", COMPLETED: "Hoàn thành" };
-const select = "px-4 py-3 bg-white dark:bg-slate-900 border border-outline-variant/20 rounded-2xl text-sm font-bold outline-none focus:ring-2 focus:ring-primary/30";
+const select = "px-4 py-3 bg-card border border-outline-variant/20 rounded-2xl text-sm font-bold outline-none focus:ring-2 focus:ring-primary/30";
 
 const hours = (h) => (h == null ? "—" : h < 48 ? `${Math.round(h * 10) / 10} giờ` : `${Math.round((h / 24) * 10) / 10} ngày`);
 
@@ -39,7 +39,7 @@ export default function OverviewSection({ isAdmin }) {
     };
 
     if (error && !data) return <InlineNotice type="danger" message={error} onClose={() => setError(null)} />;
-    if (!data) return <p className="text-center text-xs font-bold uppercase tracking-widest text-outline animate-pulse">Đang tải số liệu thống kê...</p>;
+    if (!data) return <p className="text-center text-xs font-bold text-outline animate-pulse">Đang tải số liệu thống kê...</p>;
 
     const topicItems = Object.entries(TOPIC_LABELS).map(([k, label]) => ({ label, value: data.topicsByStatus?.[k] ?? 0 }));
     const reg = data.registrations || {};
@@ -56,7 +56,7 @@ export default function OverviewSection({ isAdmin }) {
             <div className="flex flex-wrap items-end gap-3">
                 {isAdmin && (
                     <label className="flex flex-col gap-1">
-                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-outline">Khoa</span>
+                        <span className="text-[13px] font-semibold text-outline">Khoa</span>
                         <select className={select} value={departmentId} onChange={(e) => { setDepartmentId(e.target.value); setWorkspaceId(""); }}>
                             <option value="">Toàn hệ thống</option>
                             {(data.departments || []).map((d) => <option key={d.id} value={String(d.id)}>{d.name}</option>)}
@@ -64,14 +64,14 @@ export default function OverviewSection({ isAdmin }) {
                     </label>
                 )}
                 <label className="flex flex-col gap-1">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-outline">Đợt đồ án</span>
+                    <span className="text-[13px] font-semibold text-outline">Đợt đồ án</span>
                     <select className={select} value={workspaceId} onChange={(e) => setWorkspaceId(e.target.value)}>
                         <option value="">Tất cả các đợt</option>
                         {(data.workspaces || []).map((w) => <option key={w.id} value={String(w.id)}>{w.name}</option>)}
                     </select>
                 </label>
                 <button type="button" onClick={exportExcel} disabled={exporting}
-                    className="ml-auto inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-outline-variant/20 text-[10px] font-black uppercase tracking-widest shadow-sm hover:bg-surface-container disabled:opacity-50">
+                    className="ml-auto inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-card border border-outline-variant/20 text-[13px] font-semibold shadow-sm hover:bg-surface-container disabled:opacity-50">
                     <span className="material-symbols-outlined text-lg" aria-hidden="true">download</span>
                     {exporting ? "Đang xuất..." : "Xuất Excel"}
                 </button>

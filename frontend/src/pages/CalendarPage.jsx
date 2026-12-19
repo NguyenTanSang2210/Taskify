@@ -15,7 +15,7 @@ import { confirmAction } from "../confirm";
 
 const navBtn = "rounded-xl p-2 hover:bg-surface-container text-on-surface";
 const tabBtn = (active) =>
-  `px-4 py-2 rounded-xl text-sm font-bold transition-colors ${active ? "bg-white dark:bg-slate-800 text-primary shadow-sm" : "text-outline hover:text-on-surface"}`;
+  `px-4 py-2 rounded-xl text-sm font-bold transition-colors ${active ? "bg-card text-primary shadow-sm" : "text-outline hover:text-on-surface"}`;
 
 /** P4-11 — Lịch học thuật: sự kiện + mốc của đề tài, dạng tháng hoặc danh sách; GV thêm/xóa sự kiện. */
 export default function CalendarPage() {
@@ -117,8 +117,8 @@ export default function CalendarPage() {
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-1 block">Kế hoạch đồ án</span>
-          <h1 className="text-3xl md:text-4xl font-black font-headline tracking-tighter uppercase">Lịch học thuật</h1>
+          <span className="text-[13px] font-semibold text-primary mb-1 block">Kế hoạch đồ án</span>
+          <h1 className="text-3xl md:text-4xl font-bold font-headline tracking-tight ">Lịch học thuật</h1>
           {topicTitle && topics.length === 1 && <p className="text-sm text-on-surface-variant mt-2">{topicTitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -147,7 +147,7 @@ export default function CalendarPage() {
             <button type="button" className={navBtn} onClick={() => shift(-1)} aria-label="Tháng trước">
               <span className="material-symbols-outlined" aria-hidden="true">chevron_left</span>
             </button>
-            <h2 className="min-w-[10rem] text-center text-lg font-black" aria-live="polite">{monthTitle(cursor.year, cursor.month)}</h2>
+            <h2 className="min-w-[10rem] text-center text-lg font-semibold" aria-live="polite">{monthTitle(cursor.year, cursor.month)}</h2>
             <button type="button" className={navBtn} onClick={() => shift(1)} aria-label="Tháng sau">
               <span className="material-symbols-outlined" aria-hidden="true">chevron_right</span>
             </button>
@@ -162,8 +162,8 @@ export default function CalendarPage() {
 
       {topics.length > 0 && !error && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <section className="lg:col-span-2 bg-surface-container-low rounded-[2rem] p-6" aria-labelledby="cal-upcoming">
-            <h2 id="cal-upcoming" className="text-lg font-black mb-4">Sắp tới</h2>
+          <section className="lg:col-span-2 bg-surface-container-low rounded-2xl p-6" aria-labelledby="cal-upcoming">
+            <h2 id="cal-upcoming" className="text-lg font-semibold mb-4">Sắp tới</h2>
             {soon.length === 0 ? (
               <p className="text-sm text-outline">Không có sự kiện sắp tới.</p>
             ) : (
@@ -171,7 +171,7 @@ export default function CalendarPage() {
                 {soon.map((ev) => (
                   <li key={`${ev.type}-${ev.id ?? ev.milestoneId}`}>
                     <button type="button" onClick={() => select(ev)}
-                      className="w-full text-left flex items-center gap-3 bg-white dark:bg-slate-900 rounded-2xl p-4 hover:shadow-md transition-shadow">
+                      className="w-full text-left flex items-center gap-3 bg-card rounded-2xl p-4 hover:shadow-md transition-shadow">
                       <span className={`h-10 w-1.5 rounded-full shrink-0 ${typeOf(ev).dot}`} aria-hidden="true"></span>
                       <span className="min-w-0">
                         <span className="block text-sm font-bold truncate">{ev.title}</span>
@@ -183,8 +183,8 @@ export default function CalendarPage() {
               </ul>
             )}
           </section>
-          <section className="bg-surface-container-low rounded-[2rem] p-6" aria-labelledby="cal-legend">
-            <h2 id="cal-legend" className="text-[11px] font-black uppercase tracking-widest text-outline mb-4">Chú thích</h2>
+          <section className="bg-surface-container-low rounded-2xl p-6" aria-labelledby="cal-legend">
+            <h2 id="cal-legend" className="text-[13px] font-semibold text-outline mb-4">Chú thích</h2>
             <ul className="space-y-3">
               {Object.entries(EVENT_TYPES).map(([k, t]) => (
                 <li key={k} className="flex items-center gap-3 text-sm font-medium">

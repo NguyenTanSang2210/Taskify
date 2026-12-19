@@ -81,12 +81,12 @@ export default function AuditLogPage() {
         <div className="space-y-8 animate-in fade-in duration-500">
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-1 block">Kiểm toán hệ thống</span>
-                    <h1 className="text-3xl md:text-4xl font-black font-headline tracking-tighter uppercase">Nhật ký hệ thống</h1>
+                    <span className="text-[13px] font-semibold text-primary mb-1 block">Kiểm toán hệ thống</span>
+                    <h1 className="text-3xl md:text-4xl font-bold font-headline tracking-tight ">Nhật ký hệ thống</h1>
                     <p className="text-sm text-on-surface-variant mt-2">Ai đã làm gì, lúc nào, từ đâu. Nhật ký giữ 12 tháng; nhật ký điểm số được giữ lâu dài.</p>
                 </div>
                 <button type="button" onClick={exportCsv} disabled={exporting}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-white dark:bg-slate-900 border border-outline-variant/20 text-[10px] font-black uppercase tracking-widest shadow-sm hover:bg-surface-container disabled:opacity-50">
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-card border border-outline-variant/20 text-[13px] font-semibold shadow-sm hover:bg-surface-container disabled:opacity-50">
                     <span className="material-symbols-outlined text-lg" aria-hidden="true">download</span>
                     {exporting ? "Đang xuất..." : "Xuất CSV"}
                 </button>
@@ -94,7 +94,7 @@ export default function AuditLogPage() {
 
             {notice && <InlineNotice type={notice.type} message={notice.message} onClose={() => setNotice(null)} />}
 
-            <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-outline-variant/10 shadow-sm p-6 md:p-8 space-y-6">
+            <div className="bg-card rounded-2xl border border-outline-variant/10 shadow-sm p-6 md:p-8 space-y-6">
                 <AuditFilters draft={draft} setDraft={setDraft} options={options} onApply={() => apply(draft)} onReset={reset} onCategory={onCategory} />
                 <AuditTable items={data.items || []} loading={loading} expandedId={expandedId}
                     onToggle={(id) => setExpandedId((cur) => (cur === id ? null : id))} />

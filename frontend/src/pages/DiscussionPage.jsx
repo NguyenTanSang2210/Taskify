@@ -127,10 +127,10 @@ export default function DiscussionPage() {
   else
     body = (
       <div className="grid grid-cols-1 lg:grid-cols-[20rem_1fr] gap-6">
-        <aside className="bg-surface-container-low rounded-[2rem] p-4" aria-label="Chủ đề">
+        <aside className="bg-surface-container-low rounded-2xl p-4" aria-label="Chủ đề">
           <ThreadList threads={threads} selectedId={threadId} onSelect={setPicked} onCreate={createThread} creating={creating} />
         </aside>
-        <section className="bg-white dark:bg-slate-900 rounded-[2rem] border border-outline-variant/10 shadow-sm overflow-hidden">
+        <section className="bg-card rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden">
           {thread ? (
             <ThreadView key={thread.id} thread={thread} posts={posts} myUserId={userId}
               hasMore={page.number + 1 < page.totalPages} loadingMore={postsLoading} onLoadMore={loadMore}
@@ -146,8 +146,8 @@ export default function DiscussionPage() {
     <div className="space-y-6 animate-in fade-in duration-500">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-1 block">Làm việc nhóm</span>
-          <h1 className="text-3xl md:text-4xl font-black font-headline tracking-tighter uppercase">Kênh thảo luận</h1>
+          <span className="text-[13px] font-semibold text-primary mb-1 block">Làm việc nhóm</span>
+          <h1 className="text-3xl md:text-4xl font-bold font-headline tracking-tight ">Kênh thảo luận</h1>
           <p className="text-sm text-on-surface-variant mt-2">
             Thảo luận theo chủ đề giữa giảng viên và các sinh viên cùng đề tài. Trao đổi riêng: dùng mục Trao đổi học thuật.
           </p>

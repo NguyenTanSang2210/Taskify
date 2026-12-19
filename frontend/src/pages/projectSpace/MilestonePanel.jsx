@@ -57,10 +57,10 @@ export default function MilestonePanel({ topicId, isLecturer }) {
     const weightWarning = isLecturer && board.weightTotal > 0 && board.weightTotal !== 100;
 
     return (
-        <section className="bg-white dark:bg-slate-900 p-6 md:p-8 rounded-[2rem] border border-outline-variant/10 shadow-sm space-y-5" aria-label="Mốc và chấm điểm">
+        <section className="bg-card p-6 md:p-8 rounded-2xl border border-outline-variant/10 shadow-sm space-y-5" aria-label="Mốc và chấm điểm">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-sm font-black uppercase tracking-[0.2em] text-on-surface">Mốc tiến độ{isLecturer ? " & chấm điểm" : ""}</h2>
+                    <h2 className="text-sm font-semibold text-on-surface">Mốc tiến độ{isLecturer ? " & chấm điểm" : ""}</h2>
                     <p className="text-xs text-outline font-bold mt-1">
                         {isLecturer
                             ? "Mỗi mốc có hạn nộp và trọng số; điểm đề xuất = trung bình có trọng số của các mốc đã chấm. Điểm tổng kết vẫn nhập ở trang Duyệt đăng ký."
@@ -68,7 +68,7 @@ export default function MilestonePanel({ topicId, isLecturer }) {
                     </p>
                 </div>
                 {isLecturer && editing !== "new" && (
-                    <button type="button" onClick={() => setEditing("new")} className="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-[10px] font-black uppercase tracking-widest shadow-lg shadow-primary/20">
+                    <button type="button" onClick={() => setEditing("new")} className="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-[13px] font-semibold shadow-lg shadow-primary/20">
                         Thêm mốc
                     </button>
                 )}

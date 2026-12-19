@@ -11,9 +11,9 @@ export default function StudentSection({ stats }) {
     if (!reg) {
         return (
             <section className={`${panel} text-center md:text-left`} aria-label="Đề tài của tôi">
-                <h2 className="text-2xl font-black text-on-surface uppercase tracking-tight font-headline">Bạn chưa đăng ký đề tài</h2>
+                <h2 className="text-2xl font-semibold text-on-surface tracking-tight font-headline">Bạn chưa đăng ký đề tài</h2>
                 <p className="text-sm text-on-surface-variant font-medium mt-2">Khám phá danh sách đề tài của các đợt mà lớp bạn tham gia để bắt đầu.</p>
-                <Link to="/topics" className="inline-block mt-5 px-8 py-3 bg-primary text-on-primary rounded-xl font-black text-xs uppercase tracking-widest shadow-xl shadow-primary/20">Xem danh sách đề tài</Link>
+                <Link to="/topics" className="inline-block mt-5 px-8 py-3 bg-primary text-on-primary rounded-xl font-semibold text-xs shadow-xl shadow-primary/20">Xem danh sách đề tài</Link>
             </section>
         );
     }
@@ -22,9 +22,9 @@ export default function StudentSection({ stats }) {
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div className={`${panel} md:col-span-2`}>
                     <h3 className={panelTitle}>Đề tài của tôi</h3>
-                    <p className="text-xl font-black text-on-surface">{reg.topicTitle}</p>
+                    <p className="text-xl font-semibold text-on-surface">{reg.topicTitle}</p>
                     <p className="text-xs font-bold text-outline mt-1">GV hướng dẫn: {reg.lecturerName || "—"} · {reg.workspaceName || ""}</p>
-                    <p className="mt-3 inline-block px-3 py-1 rounded-lg bg-surface-container text-xs font-black">{STATUS[reg.status] || reg.status}</p>
+                    <p className="mt-3 inline-block px-3 py-1 rounded-lg bg-surface-container text-xs font-semibold">{STATUS[reg.status] || reg.status}</p>
                     {reg.status === "APPROVED" && (
                         <div className="mt-5">
                             <RateBar label="Tiến độ (báo cáo đã hoàn thành)" rate={p.percent}
@@ -48,8 +48,8 @@ export default function StudentSection({ stats }) {
                 )}
             </section>
             <div className="flex flex-wrap gap-3">
-                <Link to="/progress" className="px-6 py-2.5 bg-primary text-on-primary rounded-xl font-black text-[10px] uppercase tracking-widest shadow-lg shadow-primary/20">Theo dõi tiến độ</Link>
-                <Link to="/project-chat" className="px-6 py-2.5 bg-surface-container text-on-surface-variant rounded-xl font-black text-[10px] uppercase tracking-widest">Trao đổi với giảng viên</Link>
+                <Link to="/progress" className="px-6 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-[13px] shadow-lg shadow-primary/20">Theo dõi tiến độ</Link>
+                <Link to="/project-chat" className="px-6 py-2.5 bg-surface-container text-on-surface-variant rounded-xl font-semibold text-[13px] ">Trao đổi với giảng viên</Link>
             </div>
         </section>
     );

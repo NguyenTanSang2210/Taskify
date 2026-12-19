@@ -146,10 +146,10 @@ export default function StudentProgressPage() {
       {/* ── Header ── */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-2 block">
+          <span className="text-[13px] font-semibold text-primary mb-2 block">
             Nhật ký nghiên cứu
           </span>
-          <h1 className="text-3xl font-black text-on-surface tracking-tight font-headline uppercase leading-none">
+          <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">
             Theo dõi tiến độ
           </h1>
           <p className="text-sm text-outline mt-2 font-medium">
@@ -162,8 +162,8 @@ export default function StudentProgressPage() {
           <div className="bg-surface-container-high p-1 rounded-xl flex items-center gap-1">
             <button
               onClick={() => setViewMode("kanban")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all duration-200 ${
-                viewMode === "kanban"
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+ viewMode === "kanban"
                   ? "bg-primary text-on-primary shadow-lg shadow-primary/20"
                   : "text-outline hover:text-on-surface"
               }`}
@@ -173,8 +173,8 @@ export default function StudentProgressPage() {
             </button>
             <button
               onClick={() => setViewMode("list")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[11px] font-black uppercase tracking-widest transition-all duration-200 ${
-                viewMode === "list"
+              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
+ viewMode === "list"
                   ? "bg-primary text-on-primary shadow-lg shadow-primary/20"
                   : "text-outline hover:text-on-surface"
               }`}
@@ -206,14 +206,14 @@ export default function StudentProgressPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
         {/* ── Sidebar: Create Form ── */}
         <aside className="lg:col-span-4 space-y-6">
-          <div className="bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-outline-variant/10 shadow-sm">
+          <div className="bg-card p-8 rounded-2xl border border-outline-variant/10 shadow-sm">
             <div className="flex items-center gap-4 mb-8">
               <div className="w-12 h-12 rounded-2xl bg-primary/5 text-primary flex items-center justify-center">
                 <span className="material-symbols-outlined text-2xl">add_task</span>
               </div>
               <div>
-                <h2 className="text-sm font-black text-on-surface uppercase tracking-widest">Tạo báo cáo mới</h2>
-                <p className="text-[10px] text-outline font-bold mt-0.5 uppercase tracking-tight">Cập nhật tiến độ của bạn</p>
+                <h2 className="text-sm font-semibold text-on-surface ">Tạo báo cáo mới</h2>
+                <p className="text-[13px] text-outline font-bold mt-0.5 tracking-tight">Cập nhật tiến độ của bạn</p>
               </div>
             </div>
 
@@ -222,7 +222,7 @@ export default function StudentProgressPage() {
                 <div className="w-16 h-16 bg-surface-container rounded-full mx-auto flex items-center justify-center text-outline">
                   <span className="material-symbols-outlined text-3xl">lock</span>
                 </div>
-                <p className="text-xs font-bold text-outline leading-relaxed uppercase tracking-widest">
+                <p className="text-xs font-bold text-outline leading-relaxed ">
                   Bạn chưa tham gia đề tài nghiên cứu nào được phê duyệt.
                 </p>
               </div>
@@ -233,10 +233,10 @@ export default function StudentProgressPage() {
 
           {/* Progress stats mini */}
           {items.length > 0 && (
-            <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-outline-variant/10 shadow-sm space-y-4">
-              <p className="text-[10px] font-black uppercase tracking-widest text-outline">Tổng tiến độ đề tài</p>
+            <div className="bg-card p-6 rounded-2xl border border-outline-variant/10 shadow-sm space-y-4">
+              <p className="text-[13px] font-semibold text-outline">Tổng tiến độ đề tài</p>
               <div className="flex items-end gap-3">
-                <span className="text-3xl font-black text-primary">{donePercent}%</span>
+                <span className="text-3xl font-semibold text-primary">{donePercent}%</span>
                 <span className="text-xs font-bold text-outline mb-1">hoàn thành</span>
               </div>
               <div className="w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">
@@ -250,8 +250,8 @@ export default function StudentProgressPage() {
                   const c = STATUS_CONFIG[s];
                   return (
                     <div key={s} className={`rounded-xl p-3 text-center ${c.headerBg}`}>
-                      <p className={`text-xl font-black ${c.color}`}>{kanbanData[s].length}</p>
-                      <p className="text-[9px] font-black uppercase tracking-widest text-outline mt-0.5">{c.label}</p>
+                      <p className={`text-xl font-semibold ${c.color}`}>{kanbanData[s].length}</p>
+                      <p className="text-[13px] font-semibold text-outline mt-0.5">{c.label}</p>
                     </div>
                   );
                 })}
@@ -259,12 +259,12 @@ export default function StudentProgressPage() {
             </div>
           )}
 
-          <div className="bg-secondary/5 p-6 rounded-[2rem] border border-secondary/10 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-secondary text-white flex items-center justify-center shrink-0">
+          <div className="bg-secondary/5 p-6 rounded-2xl border border-secondary/10 flex items-center gap-4">
+            <div className="w-10 h-10 rounded-xl bg-secondary text-on-secondary flex items-center justify-center shrink-0">
               <span className="material-symbols-outlined">lightbulb</span>
             </div>
             <div>
-              <p className="text-[10px] font-black uppercase tracking-[0.1em] text-secondary">Mẹo học thuật</p>
+              <p className="text-[13px] font-semibold text-secondary">Mẹo học thuật</p>
               <p className="text-xs font-bold text-on-surface-variant mt-0.5 leading-relaxed">
                 Kéo thả Card để cập nhật trạng thái nhanh trong chế độ Kanban.
               </p>
@@ -275,26 +275,26 @@ export default function StudentProgressPage() {
         {/* ── Main Content ── */}
         <section className="lg:col-span-8">
           {loading ? (
-            <div className="flex flex-col items-center justify-center min-h-[400px] bg-white dark:bg-slate-900 rounded-[2.5rem] border border-outline-variant/10">
+            <div className="flex flex-col items-center justify-center min-h-[400px] bg-card rounded-2xl border border-outline-variant/10">
               <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent mb-4" />
-              <p className="text-[10px] font-black uppercase tracking-widest text-outline">Đang tải dữ liệu...</p>
+              <p className="text-[13px] font-semibold text-outline">Đang tải dữ liệu...</p>
             </div>
           ) : viewMode === "kanban" ? (
             /* ─── KANBAN VIEW ─── */
             <div className="space-y-4">
               <div className="flex items-center justify-between px-1">
-                <h2 className="text-lg font-black text-on-surface uppercase tracking-tight">
+                <h2 className="text-lg font-semibold text-on-surface tracking-tight">
                   Bảng Kanban
                 </h2>
-                <span className="text-[10px] font-bold text-outline uppercase tracking-widest flex items-center gap-1.5">
+                <span className="text-[13px] font-bold text-outline flex items-center gap-1.5">
                   <span className="material-symbols-outlined text-[14px]">open_with</span>
                   Kéo thả để cập nhật trạng thái
                 </span>
               </div>
               {items.length === 0 ? (
-                <div className="flex flex-col items-center justify-center min-h-[400px] bg-white dark:bg-slate-900 rounded-[2.5rem] border border-outline-variant/10 opacity-50">
+                <div className="flex flex-col items-center justify-center min-h-[400px] bg-card rounded-2xl border border-outline-variant/10 opacity-50">
                   <span className="material-symbols-outlined text-6xl mb-4">view_kanban</span>
-                  <h3 className="text-lg font-black uppercase tracking-widest">Bảng trống</h3>
+                  <h3 className="text-lg font-semibold ">Bảng trống</h3>
                   <p className="text-xs font-bold mt-2 text-outline">Tạo báo cáo đầu tiên để bắt đầu.</p>
                 </div>
               ) : (
@@ -313,15 +313,15 @@ export default function StudentProgressPage() {
             </div>
           ) : (
             /* ─── LIST VIEW ─── */
-            <div className="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-outline-variant/10 shadow-sm overflow-hidden min-h-[500px] flex flex-col">
+            <div className="bg-card rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden min-h-[500px] flex flex-col">
               <div className="px-8 py-6 border-b border-outline-variant/5 bg-surface-container-low/30 flex justify-between items-center">
                 <div>
-                  <h2 className="text-xl font-black text-on-surface uppercase tracking-tight font-headline">Lịch sử báo cáo</h2>
-                  <p className="text-[10px] text-outline font-bold mt-1 uppercase tracking-widest">
+                  <h2 className="text-xl font-semibold text-on-surface tracking-tight font-headline">Lịch sử báo cáo</h2>
+                  <p className="text-[13px] text-outline font-bold mt-1 ">
                     Danh sách các cập nhật và phản hồi từ giảng viên
                   </p>
                 </div>
-                <span className="text-xs font-black text-outline">{items.length} BÁO CÁO</span>
+                <span className="text-xs font-semibold text-outline">{items.length} BÁO CÁO</span>
               </div>
               <div className="overflow-x-auto flex-grow">
                 <ProgressTable items={items} />

@@ -29,7 +29,7 @@ export default function GradeHistoryModal({ registrationId, title, onClose }) {
           {items?.length === 0 && <p className="text-sm text-outline">Chưa có lần chấm điểm nào.</p>}
           {items?.length > 0 && (
             <table className="w-full text-left text-sm">
-              <thead className="text-[10px] font-black uppercase tracking-widest text-outline">
+              <thead className="text-[13px] font-semibold text-outline">
                 <tr>
                   <th className="py-2 pr-4">Thời gian</th>
                   <th className="py-2 pr-4">Người chấm</th>
@@ -42,14 +42,14 @@ export default function GradeHistoryModal({ registrationId, title, onClose }) {
                   <tr key={h.id}>
                     <td className="py-3 pr-4 whitespace-nowrap">{fmtDateTime(h.changedAt)}</td>
                     <td className="py-3 pr-4">{h.changedByName || "—"}</td>
-                    <td className="py-3 pr-4 whitespace-nowrap font-black">
+                    <td className="py-3 pr-4 whitespace-nowrap font-semibold">
                       {h.oldScore === null ? <span className="text-outline">Chấm lần đầu: </span> : `${fmtScore(h.oldScore)} → `}
                       <span className="text-primary">{fmtScore(h.newScore)}</span>
                     </td>
                     <td className="py-3">
                       {h.reason || <span className="text-outline">—</span>}
                       {h.revisionRequestId && (
-                        <span className="ml-2 rounded-full bg-secondary/10 px-2 py-0.5 text-[10px] font-black text-secondary">
+                        <span className="ml-2 rounded-full bg-secondary/10 px-2 py-0.5 text-[13px] font-semibold text-secondary">
                           Theo yêu cầu #{h.revisionRequestId}
                         </span>
                       )}

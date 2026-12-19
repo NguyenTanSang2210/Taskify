@@ -235,16 +235,16 @@ export default function ProjectChatPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 shrink-0">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-1 block">Communication Hub</span>
-          <h1 className="text-3xl font-black text-on-surface tracking-tight font-headline uppercase leading-none">Trao đổi học thuật</h1>
-          <p className="text-xs text-outline mt-2 font-bold uppercase tracking-tight">Kênh liên lạc trực tiếp giữa Giảng viên và Sinh viên theo đề tài.</p>
+          <span className="text-[13px] font-semibold text-primary mb-1 block">Communication Hub</span>
+          <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">Trao đổi học thuật</h1>
+          <p className="text-xs text-outline mt-2 font-bold tracking-tight">Kênh liên lạc trực tiếp giữa Giảng viên và Sinh viên theo đề tài.</p>
         </div>
         
         {isLecturer && (
-           <div className="flex items-center gap-3 bg-white dark:bg-slate-900 px-4 py-2 rounded-2xl border border-outline-variant/10 shadow-sm">
-              <label htmlFor="chat-topic" className="text-[10px] font-black text-outline uppercase tracking-widest shrink-0">Đề tài:</label>
+           <div className="flex items-center gap-3 bg-card px-4 py-2 rounded-2xl border border-outline-variant/10 shadow-sm">
+              <label htmlFor="chat-topic" className="text-[13px] font-semibold text-outline shrink-0">Đề tài:</label>
               <select id="chat-topic"
-                className="bg-transparent border-none focus:ring-0 text-xs font-black uppercase tracking-widest text-primary cursor-pointer outline-none max-w-[200px]" 
+                className="bg-transparent border-none focus:ring-0 text-xs font-semibold text-primary cursor-pointer outline-none max-w-[200px]" 
                 value={topicId} 
                 onChange={(e) => setTopicId(e.target.value)}
               >
@@ -269,7 +269,7 @@ export default function ProjectChatPage() {
       )}
 
       {/* Chat Container */}
-      <div className="flex-grow flex bg-white dark:bg-slate-900 rounded-[2.5rem] border border-outline-variant/10 shadow-sm overflow-hidden min-h-0">
+      <div className="flex-grow flex bg-card rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden min-h-0">
         
         {/* Sidebar: People */}
         <ChatPeopleSidebar loadChatInbox={loadChatInbox} recipientCandidates={recipientCandidates} selectedRecipientId={selectedRecipientId} setSelectedRecipientId={setSelectedRecipientId} />

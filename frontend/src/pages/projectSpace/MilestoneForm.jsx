@@ -2,7 +2,7 @@ import { useState } from "react";
 import { toLocalInput } from "./milestoneUtils";
 
 const input = "w-full px-4 py-3 bg-surface-container-low rounded-xl text-sm font-bold outline-none focus:ring-2 focus:ring-primary/30";
-const label = "block text-[10px] font-black uppercase tracking-[0.2em] text-outline mb-1.5";
+const label = "block text-[13px] font-semibold   text-outline mb-1.5";
 
 /** Tạo / sửa một mốc: tên, hạn chót, trọng số (%), mô tả. */
 export default function MilestoneForm({ initial, onSubmit, onCancel, busy }) {
@@ -37,10 +37,10 @@ export default function MilestoneForm({ initial, onSubmit, onCancel, busy }) {
                 <input id="ms-weight" type="number" min="0" max="100" value={form.weight} onChange={set("weight")} placeholder="Không tính điểm" className={input} />
             </div>
             <div className="md:col-span-3 flex gap-2">
-                <button type="submit" disabled={busy} className="flex-1 px-5 py-3 rounded-xl bg-primary text-on-primary text-[10px] font-black uppercase tracking-widest shadow-lg shadow-primary/20 disabled:opacity-50">
+                <button type="submit" disabled={busy} className="flex-1 px-5 py-3 rounded-xl bg-primary text-on-primary text-[13px] font-semibold shadow-lg shadow-primary/20 disabled:opacity-50">
                     {initial ? "Lưu" : "Thêm mốc"}
                 </button>
-                {onCancel && <button type="button" onClick={onCancel} className="px-4 py-3 rounded-xl bg-surface-container text-[10px] font-black uppercase tracking-widest">Hủy</button>}
+                {onCancel && <button type="button" onClick={onCancel} className="px-4 py-3 rounded-xl bg-surface-container text-[13px] font-semibold ">Hủy</button>}
             </div>
             <div className="md:col-span-12">
                 <label htmlFor="ms-desc" className={label}>Yêu cầu nộp (mô tả)</label>

@@ -3,7 +3,7 @@ export default function LoginStep({ loading, password, setError, setPassword, se
   return (
     <>
       <div className="space-y-1.5">
-        <label htmlFor="loginstep-input-9" className="block text-xs font-black tracking-[0.2em] text-outline uppercase ml-2 mb-1">Tên đăng nhập / MSSV</label>
+        <label htmlFor="loginstep-input-9" className="block text-xs font-semibold text-outline ml-2 mb-1">Tên đăng nhập / MSSV</label>
         <div className="relative group">
           <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">person</span>
           <input id="loginstep-input-9"
@@ -17,7 +17,7 @@ export default function LoginStep({ loading, password, setError, setPassword, se
       </div>
     
       <div className="space-y-1.5">
-        <label htmlFor="loginstep-input-23" className="block text-xs font-black tracking-[0.2em] text-outline uppercase ml-2 mb-1">Mật khẩu</label>
+        <label htmlFor="loginstep-input-23" className="block text-xs font-semibold text-outline ml-2 mb-1">Mật khẩu</label>
         <div className="relative group">
           <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">lock</span>
           <input id="loginstep-input-23"
@@ -34,11 +34,11 @@ export default function LoginStep({ loading, password, setError, setPassword, se
       <div className="flex items-center justify-between text-xs">
         <label className="flex items-center gap-2 cursor-pointer group">
           <input className="w-4 h-4 rounded border-outline-variant text-primary focus:ring-primary/20 cursor-pointer" type="checkbox" />
-          <span className="text-outline font-bold group-hover:text-on-surface transition-colors uppercase tracking-tighter">Ghi nhớ tôi</span>
+          <span className="text-outline font-bold group-hover:text-on-surface transition-colors tracking-tight">Ghi nhớ tôi</span>
         </label>
         <button
           type="button"
-          className="text-primary font-black uppercase tracking-widest hover:underline decoration-2 underline-offset-4"
+          className="text-primary font-semibold hover:underline decoration-2 underline-offset-4"
           onClick={() => { setError(""); setSuccessMsg(""); setStep("forgot"); }}
         >
           Quên mật khẩu?
@@ -46,7 +46,7 @@ export default function LoginStep({ loading, password, setError, setPassword, se
       </div>
     
       <button 
-        className="w-full py-4 bg-gradient-to-br from-primary to-primary-container text-white rounded-xl font-black text-sm uppercase tracking-[0.2em] shadow-xl shadow-primary/20 active:scale-[0.98] transition-all duration-300 disabled:opacity-50" 
+        className="w-full py-4 bg-primary text-on-primary rounded-xl font-semibold text-sm shadow-xl shadow-primary/20 active:scale-[0.98] transition-all duration-300 disabled:opacity-50" 
         disabled={loading} 
         type="submit"
       >
@@ -54,10 +54,10 @@ export default function LoginStep({ loading, password, setError, setPassword, se
       </button>
     
       <div className="mt-10 text-center">
-        <p className="text-on-surface-variant text-xs font-bold uppercase tracking-widest">
+        <p className="text-on-surface-variant text-xs font-bold ">
           Tài khoản do quản trị viên cấp.
           <button
-            className="text-primary font-black ml-2 hover:underline decoration-2 underline-offset-4 transition-all"
+            className="text-primary font-semibold ml-2 hover:underline decoration-2 underline-offset-4 transition-all"
             type="button"
             onClick={() => { setError(""); setSuccessMsg(""); setStep("activate"); }}
           >

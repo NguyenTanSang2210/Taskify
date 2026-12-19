@@ -1947,7 +1947,7 @@ team_invitations(id, team_id, student_id, status PENDING/ACCEPTED/DECLINED, crea
 |---|---|---|
 | P5-A2 | Điều hướng: menu thêm Tiến độ (SV), Nhận xét tiến độ (GV), Thông báo; trang đầu mọi vai trò là Tổng quan, danh sách đề tài ở `/topics`; đổi tên mục trao đổi cho rõ | ✅ |
 | P5-A6 | Sửa lỗi nhỏ: tìm kiếm có debounce, bỏ học kỳ/năm viết cứng, hộp xác nhận riêng thay 10 chỗ `window.confirm` | ✅ |
-| P5-A1 | Hệ giao diện Sổ đồ án: biến màu, phông Be Vietnam Pro, chữ ≥ 13px viết thường, bo góc 6/10/14, thành phần dùng chung | ⬜ |
+| P5-A1 | Hệ giao diện Sổ đồ án: biến màu, phông Be Vietnam Pro, chữ ≥ 13px viết thường, bo góc 6/10/14, thành phần dùng chung | ✅ |
 | P5-A3 | Tổng quan sinh viên: lộ trình mốc, việc trong tuần, nhận xét mới nhất | ⬜ |
 | P5-A4 | Bảng tiến độ dùng được bằng phím và cảm ứng, bộ lọc, khung chi tiết | ⬜ |
 | P5-A5 | Chấm điểm theo mốc: khung chấm bên cạnh, điểm nhanh, lưu và sang bài tiếp | ⬜ |
@@ -2134,6 +2134,7 @@ git tag -a v0.2.0-security -m "Hoàn thành Giai đoạn 1"; git push --tags
 | 24/10/2026 | P4-10 | Chạy nhiều instance: relay STOMP sang RabbitMQ, đích dạng chấm, kênh riêng theo id người dùng, ShedLock (V11), bộ đếm giới hạn tần suất dùng chung qua CSDL, `docker-compose.scale.yml` | xem `git log` | 369 test · `RealtimeRelayIT`, `SchedulerLockIT`, `JdbcRateLimitStoreIT`; thử thật 2 instance |
 | 24/10/2026 | P4-11 | Lịch học thuật, Kênh thảo luận nhóm, Chi tiết đề tài; a11y WCAG 2.1 AA (axe 0 vi phạm cả sáng/tối); sửa chế độ tối (xóa `App.css` cũ); gỡ 7 nút không có chức năng | xem `git log` | 361 test · `TopicDetailIT`, `a11y-check.mjs` 0 vi phạm, ui-check-gd4 44/44 |
 | 19/12/2026 | P5-A2, P5-A6 | Menu đủ lối vào (Tiến độ, Nhận xét tiến độ, Thông báo), trang đầu = Tổng quan, đề tài ở `/topics`; debounce tìm kiếm; hộp xác nhận `confirmAction` thay `window.confirm`; bỏ học kỳ/năm viết cứng | xem `git log` | 49 test Vitest; E2E chạy trên CI |
+| 19/12/2026 | P5-A1 | Hệ giao diện Sổ đồ án: bảng màu mới (sáng/tối) đạt AA, Be Vietnam Pro, bỏ chữ 9–11px và in hoa ở 80 file, bo góc 3 cấp, `bg-card` thay `bg-white dark:bg-slate-900`; Button, StatusChip, Skeleton, BrandMark; menu/thanh trên/đăng nhập theo hệ mới | xem `git log` | 53 test Vitest |
 | | | | | |
 
 ---
