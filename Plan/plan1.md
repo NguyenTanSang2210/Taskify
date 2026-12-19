@@ -51,8 +51,8 @@
 
 | Viết tắt | Đường dẫn đầy đủ |
 |---|---|
-| `BE/` | `Backend/src/main/java/com/doanltmmt/Backend/` |
-| `BE-TEST/` | `Backend/src/test/java/com/doanltmmt/Backend/` |
+| `BE/` | `Backend/src/main/java/com/taskify/` |
+| `BE-TEST/` | `Backend/src/test/java/com/taskify/` |
 | `BE-RES/` | `Backend/src/main/resources/` |
 | `FE/` | `frontend/src/` |
 

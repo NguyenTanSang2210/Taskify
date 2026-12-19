@@ -2,7 +2,7 @@
 
 [← Mục lục](README.md)
 
-Gói gốc: `Backend/src/main/java/com/doanltmmt/Backend`.
+Gói gốc: `Backend/src/main/java/com/taskify`.
 
 ## 2.1 Phân tầng
 

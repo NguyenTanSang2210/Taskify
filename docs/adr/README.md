@@ -15,3 +15,4 @@ Mỗi file ghi một quyết định: bối cảnh, lựa chọn và hệ quả.
 | [ADR-0009](0009-flyway-quan-ly-schema.md) | Flyway quản lý schema thay cho ddl-auto | P3-01 | Đã chấp nhận |
 | [ADR-0010](0010-dinh-dang-loi-api-chung.md) | Một định dạng lỗi cho toàn bộ API | P3-03 | Đã chấp nhận |
 | [ADR-0011](0011-chay-nhieu-instance.md) | Chạy nhiều instance: RabbitMQ cho realtime, kênh riêng theo id, ShedLock, bộ đếm dùng chung | P4-10 | Đã chấp nhận |
+| [ADR-0012](0012-doi-package-java-sang-com-taskify.md) | Đổi package Java sang `com.taskify` (giữ tên DB) | — | Đã chấp nhận |

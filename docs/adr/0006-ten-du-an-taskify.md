@@ -12,7 +12,7 @@ Repo dùng ba tên: "KTPM" (README, container), "DoAn_LTMMT" (pom, DB, package J
 
 **Taskify** cho mọi thứ người dùng và người vận hành nhìn thấy: README, tài liệu, container `taskify-*`, `artifactId`, tiêu đề Swagger.
 
-Giữ nguyên tên DB `doan_ltmmt`, user MySQL `ktpm` và package Java `com.doanltmmt.Backend`: đổi chúng phải di chuyển dữ liệu/volume đang chạy và sửa toàn bộ mã, rủi ro cao mà lợi ích thấp.
+Giữ nguyên tên DB `doan_ltmmt`, user MySQL `ktpm` và package Java `com.doanltmmt.Backend` (package đã đổi sang `com.taskify` ở [ADR-0012](0012-doi-package-java-sang-com-taskify.md)): đổi chúng phải di chuyển dữ liệu/volume đang chạy và sửa toàn bộ mã, rủi ro cao mà lợi ích thấp.
 
 ## Hệ quả
 

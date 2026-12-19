@@ -8,7 +8,7 @@
 		<version>4.2.1</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
-	<groupId>com.doanltmmt</groupId>
+	<groupId>com.taskify</groupId>
 	<artifactId>taskify-backend</artifactId>
 	<version>0.4.0-SNAPSHOT</version>
 	<name>Taskify Backend</name>
@@ -208,7 +208,7 @@
 								<rule>
 									<element>PACKAGE</element>
 									<includes>
-										<include>com.doanltmmt.Backend.service</include>
+										<include>com.taskify.service</include>
 									</includes>
 									<limits>
 										<limit>
