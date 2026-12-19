@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Biến thể dark: theo cùng lựa chọn chế độ tối của người dùng */
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
 /*
  * P5-A1 — hệ giao diện "Sổ đồ án".
  * Nền giấy lạnh, chữ mực, một màu xanh lam cho hành động chính, ba màu trạng thái theo hạn nộp:
@@ -58,8 +61,9 @@
   --color-outline-variant: #c9d1de;     /* viền */
 }
 
+/* P5-A7: chế độ tối theo hệ điều hành, trừ khi người dùng chọn Sáng hoặc Tối (thuộc tính data-theme trên <html>) */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     color-scheme: dark;
 
     --color-primary: #8fb0ff;
@@ -110,6 +114,58 @@
     --color-outline: #a7b1c2;
     --color-outline-variant: #3a465c;
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --color-primary: #8fb0ff;
+  --color-on-primary: #0d1a3d;
+  --color-primary-container: #22336a;
+  --color-on-primary-container: #d6e2ff;
+
+  --color-ink: #e8edf5;
+  --color-on-ink: #111827;
+
+  --color-secondary: #5fd3ae;
+  --color-on-secondary: #062a20;
+  --color-secondary-container: #12392f;
+  --color-on-secondary-container: #b7efdc;
+  --color-secondary-fixed: #12392f;
+
+  --color-success: #5fd3ae;
+  --color-success-container: #12392f;
+  --color-on-success-container: #b7efdc;
+
+  --color-tertiary: #f2b453;
+  --color-tertiary-container: #3d2a07;
+  --color-on-tertiary-container: #ffe1ad;
+  --color-warning: #f2b453;
+  --color-warning-container: #3d2a07;
+  --color-on-warning-container: #ffe1ad;
+
+  --color-error: #ff8a80;
+  --color-on-error: #3d0603;
+  --color-error-container: #4a1410;
+  --color-on-error-container: #ffd9d4;
+  --color-error-dim: #ffb4ab;
+
+  --color-background: #0f1420;
+  --color-on-background: #e8edf5;
+  --color-surface: #0f1420;
+  --color-on-surface: #e8edf5;
+  --color-surface-variant: #232c3d;
+  --color-on-surface-variant: #c3cbd9;
+
+  --color-card: #161d2b;
+  --color-surface-container-lowest: #161d2b;
+  --color-surface-container-low: #131a27;
+  --color-surface-container: #1d2535;
+  --color-surface-container-high: #253047;
+  --color-surface-container-highest: #2d3952;
+
+  --color-outline: #a7b1c2;
+  --color-outline-variant: #3a465c;
 }
 
 @theme {

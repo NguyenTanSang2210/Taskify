@@ -98,7 +98,7 @@ export default function NotificationsBell() {
       >
         <span className="material-symbols-outlined text-xl group-hover:scale-110 transition-transform">notifications</span>
         {unread > 0 && (
-          <span className="absolute -top-1 -right-1 w-4 h-4 bg-error text-[8px] font-semibold text-on-error rounded-full flex items-center justify-center border-2 border-white dark:border-slate-900 shadow-sm animate-bounce">
+          <span className="absolute -top-1 -right-1 w-4 h-4 bg-error text-[8px] font-semibold text-on-error rounded-full flex items-center justify-center border-2 border-white border-card shadow-sm animate-bounce">
              {unread > 9 ? '9+' : unread}
           </span>
         )}

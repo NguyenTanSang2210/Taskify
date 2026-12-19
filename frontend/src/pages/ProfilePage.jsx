@@ -5,6 +5,7 @@ import useLoadEffect from '../hooks/useLoadEffect';
 import NotificationSettingsTab from './profile/NotificationSettingsTab';
 import InlineNotice from '../components/InlineNotice';
 import PasswordChecklist, { isPasswordValid } from '../components/PasswordChecklist';
+import ThemeSwitch from '../components/ThemeSwitch';
 
 export default function ProfilePage() {
     const { user, updateUser, updateToken } = useAuth();
@@ -185,10 +186,8 @@ export default function ProfilePage() {
                             <span className="text-[13px] font-semibold ">Thông báo</span>
                         </button>
                     </div>
-
-                    <div className="p-6 bg-secondary/5 rounded-2xl border border-secondary/10">
-                       <p className="text-[13px] font-semibold text-secondary block mb-2">Lời khuyên</p>
-                       <p className="text-[13px] font-bold text-on-surface-variant leading-relaxed">Luôn sử dụng mật khẩu mạnh kết hợp chữ cái, chữ số và ký tự đặc biệt để bảo vệ tài sản học thuật của bạn.</p>
+                    <div className="bg-card p-5 rounded-2xl border border-outline-variant/60">
+                        <ThemeSwitch userId={user?.id} />
                     </div>
                 </aside>
 

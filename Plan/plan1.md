@@ -1951,7 +1951,7 @@ team_invitations(id, team_id, student_id, status PENDING/ACCEPTED/DECLINED, crea
 | P5-A3 | Tổng quan sinh viên: lộ trình mốc, việc trong tuần, nhận xét mới nhất | ✅ |
 | P5-A4 | Bảng tiến độ dùng được bằng phím và cảm ứng, bộ lọc, khung chi tiết | ✅ |
 | P5-A5 | Chấm điểm theo mốc: khung chấm bên cạnh, điểm nhanh, lưu và sang bài tiếp | ✅ |
-| P5-A7 | Chế độ tối có nút chuyển | ⬜ |
+| P5-A7 | Chế độ tối có nút chuyển | ✅ |
 | P5-B1…B5 | Nhóm sinh viên (P4-04), hàng đợi giảng viên, tiêu chí chấm, hội đồng & phản biện, đăng ký theo nguyện vọng | ⬜ |
 | P5-C1…C5 | PWA, lịch iCal, đăng nhập tài khoản trường, xuất hồ sơ PDF, trợ lý AI | ⬜ |
 
@@ -2138,6 +2138,7 @@ git tag -a v0.2.0-security -m "Hoàn thành Giai đoạn 1"; git push --tags
 | 19/12/2026 | P5-A3 | Tổng quan mở bằng câu "việc cần làm tiếp" (bỏ khối chào navy và 3 thẻ lối tắt lặp menu); sinh viên: MilestoneTrack (lộ trình mốc, bấm xem yêu cầu/nhận xét, nút Nộp bài), việc chưa xong theo hạn, nhận xét mới nhất, điểm tạm tính | xem `git log` | 60 test Vitest; thử API với dữ liệu smoke + 4 mốc |
 | 19/12/2026 | P5-A4 | Bảng tiến độ: nút chuyển cột luôn hiện (bàn phím, cảm ứng; vẫn kéo thả bằng chuột), lọc Tất cả/Có nhận xét/Quá hạn, khung chi tiết có nhận xét GV, hạn chót hiện trên thẻ, "Thêm việc" trong hộp thoại, trạng thái rỗng có hướng dẫn | xem `git log` | 63 test Vitest |
 | 19/12/2026 | P5-A5 | Chấm theo mốc: khung chấm bên cạnh bảng (điểm nhanh, kiểm tra 0–10, "Lưu và sang bài tiếp" nhảy tới bài chờ chấm kế), số bài chờ chấm, Sửa/Xóa mốc tách khỏi tiêu đề cột; trang Mốc và chấm điểm bỏ nhãn tiếng Anh/in hoa, chọn đề tài bằng nút | xem `git log` | 66 test Vitest |
+| 19/12/2026 | P5-A7 | Chế độ giao diện Theo máy/Sáng/Tối: nút trên thanh trên + lựa chọn trong Hồ sơ, lưu theo tài khoản trên máy, `data-theme` trên `<html>`, biến thể `dark:` theo cùng lựa chọn | xem `git log` | 70 test Vitest · **xong nhóm A** |
 | | | | | |
 
 ---

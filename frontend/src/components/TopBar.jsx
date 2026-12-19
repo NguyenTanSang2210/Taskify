@@ -1,4 +1,5 @@
 import NotificationsBell from "./NotificationsBell";
+import { ThemeCycleButton } from "./ThemeSwitch";
 
 export default function TopBar({ user, portalTitle, onOpenMobile }) {
   const initial = user?.fullName?.trim()?.charAt(0) || "U";
@@ -14,6 +15,7 @@ export default function TopBar({ user, portalTitle, onOpenMobile }) {
       </div>
 
       <div className="flex items-center gap-2 md:gap-4">
+        <ThemeCycleButton userId={user?.id} />
         <NotificationsBell />
         <div className="h-8 w-px bg-outline-variant/60 mx-1" aria-hidden="true"></div>
         <div className="flex items-center gap-3 pl-1">
