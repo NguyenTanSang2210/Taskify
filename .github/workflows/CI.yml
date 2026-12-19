@@ -96,3 +96,70 @@ jobs:
       - name: Stop the stack
         if: always()
         run: docker compose down -v
+
+  # Job 4: Kiểm thử đầu-cuối trên stack Docker profile dev + dữ liệu demo:
+  #   - smoke test toàn luồng nghiệp vụ qua API (scripts/smoke-test.mjs)
+  #   - Playwright: đăng nhập theo vai trò (kể cả OTP) và mở các trang chính trên trình duyệt thật (e2e/)
+  e2e:
+    needs: [backend-test-and-build, frontend-build]
+    runs-on: ubuntu-latest
+    env:
+      API_URL: http://localhost:8080/api
+      WEB_URL: http://localhost:5175
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v7
+
+      - name: Prepare .env (profile dev + tài khoản demo)
+        run: |
+          {
+            echo "SPRING_PROFILES_ACTIVE=dev"
+            echo "APP_SEED_ENABLED=true"
+            echo "APP_AUTH_REFRESH_COOKIE_SECURE=false"
+            echo "MYSQL_PASSWORD=$(openssl rand -hex 16)"
+            echo "MYSQL_ROOT_PASSWORD=$(openssl rand -hex 16)"
+            echo "JWT_SECRET=$(openssl rand -base64 48 | tr -d '\n')"
+          } > .env
+
+      - name: Start the stack (waits for healthchecks)
+        run: docker compose up -d --build --wait --wait-timeout 300
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: e2e/package-lock.json
+
+      - name: Smoke test (API)
+        run: REPORT_FILE=smoke-report.md node scripts/smoke-test.mjs
+
+      - name: Install Playwright + Chromium
+        run: |
+          cd e2e
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Playwright E2E
+        run: |
+          cd e2e
+          npm test
+
+      - name: Upload E2E reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-report
+          path: |
+            smoke-report.md
+            e2e/playwright-report/
+            e2e/test-results/
+          if-no-files-found: ignore
+
+      - name: Logs on failure
+        if: failure()
+        run: docker compose logs --no-color --tail=300
+
+      - name: Stop the stack
+        if: always()
+        run: docker compose down -v

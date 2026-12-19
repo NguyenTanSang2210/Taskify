@@ -121,11 +121,12 @@ Schema do **Flyway** quản lý (`Backend/src/main/resources/db/migration`, `ddl
 | `cd Backend; .\mvnw.cmd verify` | 369 test (unit + tích hợp trên MySQL thật qua **Testcontainers** — cần Docker; hoặc dùng MySQL có sẵn qua `DB_URL`) + kiểm tra ngưỡng JaCoCo. Báo cáo: `Backend/target/site/jacoco/index.html` |
 | `cd frontend; npm run check` | `lint` (0 cảnh báo) → `test` (Vitest + Testing Library) → `build` |
 | `node scripts/smoke-test.mjs` | Smoke test toàn luồng nghiệp vụ trên stack Docker profile dev |
+| `cd e2e; npm ci; npx playwright install chromium; npm test` | E2E bằng Playwright: đăng nhập 4 vai trò (kể cả OTP đọc từ CSDL), mở các trang chính, kiểm tra không lỗi JavaScript/CSP. Chạy trên stack Docker profile dev |
 | `node scripts/ui-check*.mjs` | Kiểm thử giao diện bằng Playwright (đăng nhập theo vai trò, phân trang, realtime, quét mọi trang/tab) |
 | `node scripts/a11y-check.mjs` | Kiểm tra accessibility WCAG 2.1 AA bằng axe-core trên 21 trang, chế độ sáng và tối (cần `axe-core`, xem đầu file) |
 | `.\scripts\pre-demo-check.ps1` | Kiểm tra nhanh trước buổi demo |
 
-CI (GitHub Actions, mỗi push/PR vào `develop`, `main`): backend `verify` + upload báo cáo JaCoCo; frontend lint/test/build; dựng cả stack bằng `docker compose up --wait` rồi gọi thử health, đăng nhập và trang chủ qua nginx. CodeQL chạy mỗi tuần.
+CI (GitHub Actions, mỗi push/PR vào `develop`, `main`): backend `verify` + upload báo cáo JaCoCo; frontend lint/test/build; dựng cả stack bằng `docker compose up --wait` rồi gọi thử health, đăng nhập và trang chủ qua nginx. Job `e2e` dựng stack profile dev + dữ liệu demo, chạy smoke test và bộ Playwright, đính kèm báo cáo khi lỗi. CodeQL chạy mỗi tuần.
 
 ## 7. Đóng góp
 
