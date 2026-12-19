@@ -24,22 +24,18 @@ async function capture(page, label, routes) {
       await page.waitForTimeout(300);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (overflow > 1) {
-        // phần tử thủ phạm: phần tử sâu nhất vượt mép phải mà phần tử cha không có thanh cuộn ngang riêng
+        // phần tử thủ phạm: phần tử vượt mép phải mà phần tử cha của nó vẫn nằm trong khung (chỗ bắt đầu tràn)
         const culprits = await page.evaluate(() => {
           const out = [];
-          const scrolls = (el) => {
-            for (let p = el.parentElement; p; p = p.parentElement) {
-              const ox = getComputedStyle(p).overflowX;
-              if (ox === "auto" || ox === "scroll" || ox === "hidden") return true;
-            }
-            return false;
-          };
+          const w = window.innerWidth + 1;
           for (const el of document.querySelectorAll("body *")) {
             const r = el.getBoundingClientRect();
-            if (r.right > window.innerWidth + 1 && r.width > 0 && !scrolls(el) && ![...el.children].some((c) => c.getBoundingClientRect().right > window.innerWidth + 1)) {
-              out.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 80)} "${(el.textContent || "").trim().slice(0, 30)}" right=${Math.round(r.right)}`);
+            const p = el.parentElement?.getBoundingClientRect();
+            if (r.width > 0 && r.right > w && p && p.right <= w) {
+              const cls = String(el.className && el.className.baseVal !== undefined ? el.className.baseVal : el.className).slice(0, 90);
+              out.push(`${el.tagName.toLowerCase()}.${cls} "${(el.textContent || "").trim().slice(0, 30)}" w=${Math.round(r.width)} right=${Math.round(r.right)}`);
             }
-            if (out.length >= 3) break;
+            if (out.length >= 4) break;
           }
           return out;
         });
