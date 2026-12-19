@@ -4,6 +4,7 @@ import { saveBlob } from "../../api/download";
 import InlineNotice from "../InlineNotice";
 import ImportPreviewTable from "./ImportPreviewTable";
 import { errorsCsv } from "./errorsCsv";
+import { confirmAction } from "../../confirm";
 
 const KINDS = [
     { id: "STUDENT", label: "Sinh viên", icon: "school" },
@@ -62,9 +63,9 @@ export default function UserImportPanel({ departments = null }) {
         setOnlyErrors(r.invalid > 0);
     });
 
-    const commit = () => {
+    const commit = async () => {
         const skipped = report.invalid ? ` (bỏ qua ${report.invalid} dòng lỗi)` : "";
-        if (!window.confirm(`Tạo ${report.valid} tài khoản${skipped} cho khoa ${report.departmentName}?`)) return;
+        if (!(await confirmAction({ title: `Tạo ${report.valid} tài khoản?`, message: `Tạo ${report.valid} tài khoản${skipped} cho khoa ${report.departmentName}. Mỗi tài khoản sẽ nhận mã kích hoạt qua email.`, confirmLabel: "Tạo tài khoản" }))) return;
         run(() => importApi.commit(input), (r) => {
             setReport(null);
             setFile(null);

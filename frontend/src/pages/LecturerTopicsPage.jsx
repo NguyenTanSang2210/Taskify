@@ -7,6 +7,8 @@ import { EMPTY_FORM, MAX_CAPACITY, MIN_CAPACITY } from "./lecturerTopics/topicFo
 import TopicTable from "./lecturerTopics/TopicTable";
 import TopicFormModal from "./lecturerTopics/TopicFormModal";
 import useLoadEffect from '../hooks/useLoadEffect';
+import { confirmAction } from "../confirm";
+import useDebouncedValue from "../hooks/useDebouncedValue";
 
 
 export default function LecturerTopicsPage() {
@@ -18,6 +20,7 @@ export default function LecturerTopicsPage() {
   const [size, setSize] = useState(6);
   const [totalPages, setTotalPages] = useState(0);
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query.trim());
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -43,7 +46,7 @@ export default function LecturerTopicsPage() {
     try {
       const params = {
         lecturerId,
-        query,
+        query: debouncedQuery,
         status: status || undefined,
         page,
         size,
@@ -60,7 +63,7 @@ export default function LecturerTopicsPage() {
     } finally {
       setLoading(false);
     }
-  }, [lecturerId, query, status, page, size]);
+  }, [lecturerId, debouncedQuery, status, page, size]);
 
   useLoadEffect(load);
 
@@ -116,7 +119,7 @@ export default function LecturerTopicsPage() {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm("Bạn có chắc muốn xóa đề tài này?")) return;
+    if (!(await confirmAction({ title: "Xóa đề tài?", message: "Thao tác này không thể hoàn tác.", confirmLabel: "Xóa đề tài", danger: true }))) return;
     setActionLoadingId(id);
     try {
       await topicApi.remove(id, lecturerId);
@@ -145,7 +148,7 @@ export default function LecturerTopicsPage() {
   const handleClose = async (id) => {
     const t = items.find((it) => it.id === id);
     if (t && (t.pendingCount ?? 0) > 0) {
-      if (!window.confirm(`Đề tài hiện còn ${t.pendingCount} đăng ký đang CHỜ DUYỆT. Bạn có chắc muốn ĐÓNG đề tài?`)) return;
+      if (!(await confirmAction({ title: "Đóng đề tài?", message: `Đề tài còn ${t.pendingCount} đăng ký đang chờ duyệt. Sinh viên sẽ không đăng ký thêm được.`, confirmLabel: "Đóng đề tài" }))) return;
     }
 
     setActionLoadingId(id);

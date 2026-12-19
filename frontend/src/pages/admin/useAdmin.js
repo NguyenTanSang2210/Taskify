@@ -4,6 +4,7 @@ import useLoadEffect from '../../hooks/useLoadEffect';
 import userApi from '../../api/userApi';
 import { isPasswordValid } from '../../components/PasswordChecklist';
 import { normalizeKey } from './helpers';
+import { confirmAction } from "../../confirm";
 
 /** Trạng thái + xử lý của AdminPage (tách ở P3-11). */
 export function useAdmin() {
@@ -142,7 +143,7 @@ export function useAdmin() {
     }, [selectedDepartmentId, selectedUserRole, userPage, userQuery]);
 
     const toggleUserStatus = async (u) => {
-        if (!window.confirm(`Bạn có chắc muốn ${u.active ? 'khóa' : 'mở khóa'} tài khoản ${u.username}?`)) return;
+        if (!(await confirmAction({ title: `${u.active ? 'Khóa' : 'Mở khóa'} tài khoản ${u.username}?`, message: u.active ? 'Người dùng sẽ bị đăng xuất và không đăng nhập được cho tới khi mở khóa.' : 'Người dùng sẽ đăng nhập lại được.', confirmLabel: u.active ? 'Khóa tài khoản' : 'Mở khóa', danger: u.active }))) return;
         try {
             await userApi.updateStatus(u.id, !u.active);
             setNotice({ type: 'success', message: `Đã cập nhật trạng thái tài khoản ${u.username}.` });
@@ -153,7 +154,7 @@ export function useAdmin() {
     };
 
     const changeUserRole = async (u, newRoleId) => {
-        if (!window.confirm(`Xác nhận thay đổi vai trò của ${u.username}?`)) return;
+        if (!(await confirmAction({ title: `Đổi vai trò của ${u.username}?`, message: 'Quyền truy cập của người dùng thay đổi ngay sau khi lưu.', confirmLabel: 'Đổi vai trò' }))) return;
         try {
             await userApi.updateRole(u.id, newRoleId);
             setNotice({ type: 'success', message: `Đã cập nhật vai trò mới cho ${u.username}.` });

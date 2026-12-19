@@ -5,6 +5,7 @@ import useLoadEffect from "../../hooks/useLoadEffect";
 import MilestoneForm from "./MilestoneForm";
 import MilestoneGradeGrid from "./MilestoneGradeGrid";
 import StudentMilestoneList from "./StudentMilestoneList";
+import { confirmAction } from "../../confirm";
 
 /**
  * P4-05 — mốc của đề tài: giảng viên tạo/sửa/xóa mốc (có trọng số) và chấm từng mốc; sinh viên xem hạn, trạng thái
@@ -47,8 +48,8 @@ export default function MilestonePanel({ topicId, isLecturer }) {
             : await act(() => milestoneApi.update(editing.id, payload), "Đã lưu mốc.");
         if (ok) setEditing(null);
     };
-    const deleteMilestone = (m) => {
-        if (window.confirm(`Xóa mốc "${m.title}"?`)) act(() => milestoneApi.delete(m.id), "Đã xóa mốc.");
+    const deleteMilestone = async (m) => {
+        if (await confirmAction({ title: `Xóa mốc "${m.title}"?`, message: "Chỉ xóa được mốc chưa có bài nộp. Thao tác này không thể hoàn tác.", confirmLabel: "Xóa mốc", danger: true })) act(() => milestoneApi.delete(m.id), "Đã xóa mốc.");
     };
     const grade = (g) => act(() => milestoneApi.grade(g.milestoneId, g.studentId, { score: Number(g.score), feedback: g.feedback }), "Đã lưu điểm.");
 

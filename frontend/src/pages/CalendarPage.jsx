@@ -11,6 +11,7 @@ import AgendaList from "./calendar/AgendaList";
 import EventDialog from "./calendar/EventDialog";
 import EventForm from "./calendar/EventForm";
 import { EVENT_TYPES, dayKey, eventDate, eventsInMonth, fmtDay, groupByDay, monthTitle, typeOf, upcoming } from "./calendar/calendarUtils";
+import { confirmAction } from "../confirm";
 
 const navBtn = "rounded-xl p-2 hover:bg-surface-container text-on-surface";
 const tabBtn = (active) =>
@@ -83,7 +84,7 @@ export default function CalendarPage() {
   };
 
   const remove = async (ev) => {
-    if (!window.confirm(`Xóa sự kiện "${ev.title}"?`)) return;
+    if (!(await confirmAction({ title: "Xóa sự kiện?", message: `Sự kiện "${ev.title}" sẽ bị xóa. Thao tác này không thể hoàn tác.`, confirmLabel: "Xóa sự kiện", danger: true }))) return;
     setDeletingId(ev.id);
     try {
       await calendarApi.delete(ev.id);

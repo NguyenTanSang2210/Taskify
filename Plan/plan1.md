@@ -1939,6 +1939,24 @@ team_invitations(id, team_id, student_id, status PENDING/ACCEPTED/DECLINED, crea
 
 ---
 
+## 8.1 GIAI ĐOẠN 5 — Thiết kế lại giao diện "Sổ đồ án" & chức năng mới
+
+> Bắt đầu 19/12/2026. Đánh giá UI/UX, hệ thiết kế và danh sách chức năng: Claude Doc "Taskify: đánh giá giao diện, hướng thiết kế mới và chức năng ưu tiên"; bản mẫu tương tác "Taskify: bản mẫu giao diện mới". Làm lần lượt A → B → C, kiểm thử (lint, Vitest, build, CI gồm E2E) sau mỗi phần.
+
+| Mã | Nội dung | Trạng thái |
+|---|---|---|
+| P5-A2 | Điều hướng: menu thêm Tiến độ (SV), Nhận xét tiến độ (GV), Thông báo; trang đầu mọi vai trò là Tổng quan, danh sách đề tài ở `/topics`; đổi tên mục trao đổi cho rõ | ✅ |
+| P5-A6 | Sửa lỗi nhỏ: tìm kiếm có debounce, bỏ học kỳ/năm viết cứng, hộp xác nhận riêng thay 10 chỗ `window.confirm` | ✅ |
+| P5-A1 | Hệ giao diện Sổ đồ án: biến màu, phông Be Vietnam Pro, chữ ≥ 13px viết thường, bo góc 6/10/14, thành phần dùng chung | ⬜ |
+| P5-A3 | Tổng quan sinh viên: lộ trình mốc, việc trong tuần, nhận xét mới nhất | ⬜ |
+| P5-A4 | Bảng tiến độ dùng được bằng phím và cảm ứng, bộ lọc, khung chi tiết | ⬜ |
+| P5-A5 | Chấm điểm theo mốc: khung chấm bên cạnh, điểm nhanh, lưu và sang bài tiếp | ⬜ |
+| P5-A7 | Chế độ tối có nút chuyển | ⬜ |
+| P5-B1…B5 | Nhóm sinh viên (P4-04), hàng đợi giảng viên, tiêu chí chấm, hội đồng & phản biện, đăng ký theo nguyện vọng | ⬜ |
+| P5-C1…C5 | PWA, lịch iCal, đăng nhập tài khoản trường, xuất hồ sơ PDF, trợ lý AI | ⬜ |
+
+---
+
 ## 9. Các quyết định cần chốt (Decision Log)
 
 > **Đã chốt toàn bộ ngày 25/09/2026.** Các task liên quan đã được cập nhật theo kết luận bên dưới.
@@ -2115,6 +2133,7 @@ git tag -a v0.2.0-security -m "Hoàn thành Giai đoạn 1"; git push --tags
 | 24/10/2026 | P4-08 | Prometheus + Grafana (profile `monitoring`), `/actuator/prometheus` bảo vệ bằng `X-Metrics-Token`, 5 cảnh báo | `1dd91c6` | `MetricsEndpointIT` · 356 test |
 | 24/10/2026 | P4-10 | Chạy nhiều instance: relay STOMP sang RabbitMQ, đích dạng chấm, kênh riêng theo id người dùng, ShedLock (V11), bộ đếm giới hạn tần suất dùng chung qua CSDL, `docker-compose.scale.yml` | xem `git log` | 369 test · `RealtimeRelayIT`, `SchedulerLockIT`, `JdbcRateLimitStoreIT`; thử thật 2 instance |
 | 24/10/2026 | P4-11 | Lịch học thuật, Kênh thảo luận nhóm, Chi tiết đề tài; a11y WCAG 2.1 AA (axe 0 vi phạm cả sáng/tối); sửa chế độ tối (xóa `App.css` cũ); gỡ 7 nút không có chức năng | xem `git log` | 361 test · `TopicDetailIT`, `a11y-check.mjs` 0 vi phạm, ui-check-gd4 44/44 |
+| 19/12/2026 | P5-A2, P5-A6 | Menu đủ lối vào (Tiến độ, Nhận xét tiến độ, Thông báo), trang đầu = Tổng quan, đề tài ở `/topics`; debounce tìm kiếm; hộp xác nhận `confirmAction` thay `window.confirm`; bỏ học kỳ/năm viết cứng | xem `git log` | 49 test Vitest; E2E chạy trên CI |
 | | | | | |
 
 ---
@@ -2133,3 +2152,4 @@ git tag -a v0.2.0-security -m "Hoàn thành Giai đoạn 1"; git push --tags
 | 1.7 | 23/10/2026 | Rà soát giao diện, đồng bộ giờ Việt Nam, hoàn thành P3-01 (Flyway); báo cáo mục 13 |
 | 1.8 | 23/10/2026 | Hoàn thành 14/14 task GĐ3; cập nhật trạng thái, kết quả đo, tiêu chí hoàn thành GĐ3; báo cáo mục 14 |
 | 1.9 | 24/10/2026 | GĐ4: hoàn thành P4-01, 02, 03, 05, 06, 08, 10, 11; còn P4-09 (cần máy chủ thật); báo cáo mục 15 |
+| 2.0 | 19/12/2026 | Thêm Giai đoạn 5 (thiết kế lại giao diện Sổ đồ án + chức năng mới); hoàn thành P5-A2, P5-A6 |

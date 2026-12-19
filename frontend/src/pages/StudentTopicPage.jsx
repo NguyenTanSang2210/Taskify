@@ -6,6 +6,7 @@ import InlineNotice from "../components/InlineNotice";
 import { useAuth } from "../context/AuthContext";
 import useLoadEffect from "../hooks/useLoadEffect";
 import { TOPIC_STATUS, statusOptions } from "../constants/status";
+import useDebouncedValue from "../hooks/useDebouncedValue";
 
 export default function StudentTopicPage() {
   const { user } = useAuth();
@@ -14,6 +15,7 @@ export default function StudentTopicPage() {
   const [size, setSize] = useState(6);
   const [totalPages, setTotalPages] = useState(0);
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query.trim());
   const [status, setStatus] = useState("");
   const [loadingId, setLoadingId] = useState(null);
   const [loading, setLoading] = useState(Boolean(user));
@@ -30,7 +32,7 @@ export default function StudentTopicPage() {
     try {
       const params = {
         studentId,
-        query,
+        query: debouncedQuery,
         status: status || undefined,
         page,
         size,
@@ -46,7 +48,7 @@ export default function StudentTopicPage() {
     } finally {
       setLoading(false);
     }
-  }, [studentId, query, status, page, size]);
+  }, [studentId, debouncedQuery, status, page, size]);
 
   const loadIfSignedIn = useCallback(() => {
     if (user) load();
@@ -80,13 +82,6 @@ export default function StudentTopicPage() {
           <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-2 block">Cơ hội nghiên cứu</span>
           <h1 className="text-3xl font-black text-on-surface tracking-tight font-headline uppercase leading-none">Danh sách đề tài</h1>
           <p className="text-sm text-outline mt-2 font-medium">Khám phá các đề tài nghiên cứu khoa học và đồ án tốt nghiệp hiện có.</p>
-        </div>
-        
-        <div className="flex items-center gap-2">
-           <div className="px-4 py-2 bg-secondary-container text-on-secondary-container rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
-              <span className="material-symbols-outlined text-sm">info</span>
-              Học kỳ 1 • 2024-2025
-           </div>
         </div>
       </div>
 

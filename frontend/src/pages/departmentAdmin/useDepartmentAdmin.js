@@ -7,6 +7,7 @@ import userApi from '../../api/userApi';
 import { topicApi } from '../../api/topicApi';
 import { useLocation } from 'react-router-dom';
 import { getWorkspaceStatusLabel, NEXT_WORKSPACE_STATUS } from './helpers';
+import { confirmAction } from "../../confirm";
 
 /** Trạng thái + xử lý của DepartmentAdminPage (tách ở P3-11). */
 export function useDepartmentAdmin() {
@@ -65,7 +66,7 @@ export function useDepartmentAdmin() {
     const toggleTopicStatus = async (t) => {
         // Đề tài còn mở hoặc đã đủ SV → đóng; đã đóng → mở lại (backend tự chuyển FULL nếu vẫn đủ SV)
         const nextAction = t.status === 'OPEN' || t.status === 'FULL' ? 'CLOSED' : 'OPEN';
-        if (!window.confirm(`Xác nhận ${nextAction === 'OPEN' ? 'mở' : 'đóng'} đề tài này?`)) return;
+        if (!(await confirmAction({ title: `${nextAction === 'OPEN' ? 'Mở' : 'Đóng'} đề tài "${t.title}"?`, message: nextAction === 'OPEN' ? 'Sinh viên sẽ đăng ký được đề tài này.' : 'Sinh viên sẽ không đăng ký thêm được.', confirmLabel: nextAction === 'OPEN' ? 'Mở đề tài' : 'Đóng đề tài' }))) return;
         try {
             if (nextAction === 'OPEN') {
                 await topicApi.open(t.id, null);
@@ -132,7 +133,7 @@ export function useDepartmentAdmin() {
     };
 
     const transitionWorkspace = async (workspaceId, to) => {
-        if (!window.confirm(`Xác nhận chuyển trạng thái sang ${getWorkspaceStatusLabel(to)}?`)) return;
+        if (!(await confirmAction({ title: `Chuyển đợt sang "${getWorkspaceStatusLabel(to)}"?`, message: 'Trạng thái đợt quyết định ai được đăng ký, nộp bài và chấm điểm.', confirmLabel: 'Chuyển trạng thái' }))) return;
         setLoading(true);
         try {
             await workspaceApi.transition(workspaceId, to);
