@@ -56,4 +56,14 @@ public final class DashboardDTO {
 
     public record Student(StudentRegistration registration, Progress progress, List<UpcomingMilestone> upcomingMilestones) {
     }
+
+    /** P5-B2 — một việc trong hàng đợi giảng viên. kind: REGISTRATION | SUBMISSION | REPORT. */
+    public record QueueItem(String kind, Long id, Long topicId, String topicTitle, Long studentId, String studentName,
+                            String studentCode, String title, LocalDateTime at) {
+    }
+
+    /** P5-B2 — hàng đợi giảng viên: tổng số mỗi loại + tối đa {@code limit} việc cũ nhất mỗi loại. */
+    public record LecturerQueue(long registrationCount, long submissionCount, long reportCount,
+                                List<QueueItem> registrations, List<QueueItem> submissions, List<QueueItem> reports) {
+    }
 }

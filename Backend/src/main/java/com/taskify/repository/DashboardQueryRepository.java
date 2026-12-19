@@ -102,4 +102,43 @@ public interface DashboardQueryRepository extends Repository<TopicRegistration, 
 
     @Query("select m from Milestone m where m.topic.id = :topicId and m.deadline >= :from order by m.deadline")
     List<Milestone> upcomingMilestonesOfTopic(@Param("topicId") Long topicId, @Param("from") LocalDateTime from, Pageable limit);
+
+    // ------------------------------------------------------------------ hàng đợi giảng viên (P5-B2)
+
+    /** Đăng ký đang chờ duyệt của các đề tài do giảng viên phụ trách, cũ nhất trước. */
+    @Query("""
+            select r from TopicRegistration r join fetch r.student s join fetch s.user join fetch r.topic t
+            where r.approved is null and t.lecturer.user.id = :userId order by r.registeredAt
+            """)
+    List<TopicRegistration> pendingRegistrationsOfLecturer(@Param("userId") Long userId, Pageable limit);
+
+    /**
+     * Bài nộp theo mốc chưa chấm: [mã mốc, tên mốc, mã đề tài, tên đề tài, mã SV, họ tên, MSSV, lần nộp gần nhất],
+     * mỗi (mốc, sinh viên) một dòng dù nộp lại nhiều lần; nộp sớm nhất trước.
+     */
+    @Query("""
+            select m.id, m.title, t.id, t.title, s.id, u.fullName, s.studentCode, max(p.createdAt)
+            from ProgressReport p join p.milestone m join p.topic t join p.student s join s.user u
+            where t.lecturer.user.id = :userId
+              and not exists (select g.id from MilestoneGrade g where g.milestone = m and g.student = s)
+            group by m.id, m.title, t.id, t.title, s.id, u.fullName, s.studentCode
+            order by max(p.createdAt)
+            """)
+    List<Object[]> ungradedSubmissionsOfLecturer(@Param("userId") Long userId, Pageable limit);
+
+    @Query("""
+            select count(p) from ProgressReport p join p.milestone m join p.topic t join p.student s
+            where t.lecturer.user.id = :userId
+              and not exists (select g.id from MilestoneGrade g where g.milestone = m and g.student = s)
+              and p.id = (select max(p2.id) from ProgressReport p2 where p2.milestone = m and p2.student = s)
+            """)
+    long countUngradedSubmissionsOfLecturer(@Param("userId") Long userId);
+
+    /** Báo cáo tiến độ chưa có nhận xét, cũ nhất trước. */
+    @Query("""
+            select p from ProgressReport p join fetch p.student s join fetch s.user join fetch p.topic t
+            where t.lecturer.user.id = :userId and (p.lecturerComment is null or trim(p.lecturerComment) = '')
+            order by p.createdAt
+            """)
+    List<com.taskify.entity.ProgressReport> uncommentedReportsOfLecturer(@Param("userId") Long userId, Pageable limit);
 }

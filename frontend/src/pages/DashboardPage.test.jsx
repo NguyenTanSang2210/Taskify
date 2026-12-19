@@ -9,6 +9,7 @@ vi.mock("../api/dashboardApi", () => ({
   dashboardApi: {
     getLecturerStats: vi.fn(async () => ({ myTopics: 2, approvedStudents: 5, pendingRegistrations: 2, uncommentedReports: 1, silentStudents: [], upcomingMilestones: [] })),
     getStudentStats: vi.fn(async () => ({ registration: null, progress: {}, upcomingMilestones: [] })),
+    getLecturerQueue: vi.fn(async () => ({ registrationCount: 0, submissionCount: 0, reportCount: 0, registrations: [], submissions: [], reports: [] })),
   },
 }));
 

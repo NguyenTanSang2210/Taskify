@@ -1,5 +1,5 @@
-import { Link } from "react-router-dom";
 import { StatTile, fmtDate, panel, panelTitle } from "./charts";
+import LecturerQueue from "./LecturerQueue";
 
 /** P4-01 — việc cần làm của giảng viên: đăng ký chờ duyệt, báo cáo chưa nhận xét, SV "im lặng", mốc sắp đến hạn. */
 export default function LecturerSection({ stats }) {
@@ -7,6 +7,7 @@ export default function LecturerSection({ stats }) {
     const milestones = stats.upcomingMilestones || [];
     return (
         <section className="space-y-6" aria-label="Việc cần làm">
+            <LecturerQueue />
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 <StatTile icon="menu_book" label="Đề tài của tôi" value={stats.myTopics ?? 0} hint="Đang phụ trách" />
                 <StatTile icon="group" label="Sinh viên hướng dẫn" value={stats.approvedStudents ?? 0} hint="Đăng ký đã được duyệt" />
@@ -45,10 +46,6 @@ export default function LecturerSection({ stats }) {
                         </ul>
                     )}
                 </section>
-            </div>
-            <div className="flex flex-wrap gap-3">
-                <Link to="/lecturer" className="px-6 py-2.5 bg-primary text-on-primary rounded-xl font-semibold text-[13px] shadow-lg shadow-primary/20">Duyệt đăng ký</Link>
-                <Link to="/lecturer-progress" className="px-6 py-2.5 bg-surface-container text-on-surface-variant rounded-xl font-semibold text-[13px] ">Nhận xét tiến độ</Link>
             </div>
         </section>
     );

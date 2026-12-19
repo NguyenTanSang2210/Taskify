@@ -42,6 +42,13 @@ public class DashboardController {
         return service.getLecturerStats();
     }
 
+    /** P5-B2 — việc cần xử lý của giảng viên: đăng ký chờ duyệt, bài chờ chấm, báo cáo chưa nhận xét. */
+    @GetMapping("/lecturer/queue")
+    @PreAuthorize("hasRole('LECTURER')")
+    public DashboardDTO.LecturerQueue getLecturerQueue() {
+        return service.getLecturerQueue();
+    }
+
     @GetMapping("/student")
     @PreAuthorize("hasRole('STUDENT')")
     public DashboardDTO.Student getStudentStats() {

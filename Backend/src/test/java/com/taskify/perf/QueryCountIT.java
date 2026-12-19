@@ -148,6 +148,9 @@ class QueryCountIT extends AbstractSecurityIT {
                 .header(AUTH, bearer(lecturer.getUser()))), 11);
         report("Đăng ký của tôi (SV)", statements(get("/api/registration/mine").param("studentId", student.getId().toString())
                 .header(AUTH, bearer(student))), 9);
+        // 3 danh sách + 3 số đếm, không phụ thuộc số dòng (join fetch), cộng phần xác thực của mọi request
+        report("Hàng đợi giảng viên (3 đăng ký, 10 báo cáo)", statements(get("/api/dashboard/lecturer/queue")
+                .header(AUTH, bearer(lecturer.getUser()))), 12);
     }
 
     /**
@@ -192,7 +195,7 @@ class QueryCountIT extends AbstractSecurityIT {
                 {deptAdmin, "/api/workspace-classes?workspaceId=" + workspace.getId()},
                 {deptAdmin, "/api/grade-revisions"}, {deptAdmin, "/api/dashboard/department-admin"},
                 {deptAdmin, "/api/progress/topic/" + topicId}, {deptAdmin, "/api/topics"},
-                {lec, "/api/dashboard/lecturer"}, {lec, "/api/workspaces/open-for-topics"},
+                {lec, "/api/dashboard/lecturer"}, {lec, "/api/dashboard/lecturer/queue"}, {lec, "/api/workspaces/open-for-topics"},
                 {lec, "/api/registration/topic/" + topicId}, {lec, "/api/progress/student/" + student.getId() + "?topicId=" + topicId},
                 {lec, "/api/messages/inbox"}, {lec, "/api/messages/conversation/" + student.getId() + "?topicId=" + topicId},
                 {lec, "/api/export/excel?topicId=" + topicId},

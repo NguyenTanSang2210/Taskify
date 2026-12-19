@@ -35,6 +35,8 @@ public class DashboardService {
     private final SecurityScopeService scope;
     private final DashboardQueryRepository queries;
 
+    /** Số việc tối đa mỗi loại trong hàng đợi giảng viên (P5-B2). */
+    static final int QUEUE_LIMIT = 20;
     private static final int LIST_LIMIT = 10;
     private static final int UPCOMING_DAYS = 14;
 
@@ -151,5 +153,28 @@ public class DashboardService {
         stats.put("fillRate", capacity == 0 ? null : Math.round(approved * 1000.0 / capacity) / 10.0);
         stats.put("lecturersWithoutAssignment", assignmentRepo.countLecturersWithoutAssignment(deptId));
         return stats;
+    }
+
+    /** P5-B2 — hàng đợi việc cần xử lý của giảng viên đang đăng nhập, gộp mọi đề tài. */
+    @Transactional(readOnly = true)
+    public DashboardDTO.LecturerQueue getLecturerQueue() {
+        Long userId = scope.requireCurrentUser().getId();
+        PageRequest limit = PageRequest.of(0, QUEUE_LIMIT);
+        List<DashboardDTO.QueueItem> regs = queries.pendingRegistrationsOfLecturer(userId, limit).stream()
+                .map(r -> new DashboardDTO.QueueItem("REGISTRATION", r.getId(), r.getTopic().getId(), r.getTopic().getTitle(),
+                        r.getStudent().getId(), r.getStudent().getUser().getFullName(), r.getStudent().getStudentCode(),
+                        r.getTopic().getTitle(), r.getRegisteredAt()))
+                .toList();
+        List<DashboardDTO.QueueItem> subs = queries.ungradedSubmissionsOfLecturer(userId, limit).stream()
+                .map(r -> new DashboardDTO.QueueItem("SUBMISSION", (Long) r[0], (Long) r[2], (String) r[3], (Long) r[4],
+                        (String) r[5], (String) r[6], (String) r[1], (LocalDateTime) r[7]))
+                .toList();
+        List<DashboardDTO.QueueItem> reports = queries.uncommentedReportsOfLecturer(userId, limit).stream()
+                .map(p -> new DashboardDTO.QueueItem("REPORT", p.getId(), p.getTopic().getId(), p.getTopic().getTitle(),
+                        p.getStudent().getId(), p.getStudent().getUser().getFullName(), p.getStudent().getStudentCode(),
+                        p.getTitle(), p.getCreatedAt()))
+                .toList();
+        return new DashboardDTO.LecturerQueue(queries.countPendingForLecturer(userId), queries.countUngradedSubmissionsOfLecturer(userId),
+                queries.countUncommentedForLecturer(userId), regs, subs, reports);
     }
 }

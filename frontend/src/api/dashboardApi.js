@@ -12,6 +12,11 @@ export const dashboardApi = {
         const res = await api.get('/dashboard/lecturer');
         return res.data;
     },
+    /** P5-B2 — hàng đợi việc cần xử lý của giảng viên { registrationCount, submissionCount, reportCount, registrations, submissions, reports }. */
+    getLecturerQueue: async () => {
+        const res = await api.get('/dashboard/lecturer/queue');
+        return res.data;
+    },
     getDepartmentAdminStats: async () => {
         const res = await api.get('/dashboard/department-admin');
         return res.data;

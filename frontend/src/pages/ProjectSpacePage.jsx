@@ -21,7 +21,8 @@ export default function ProjectSpacePage() {
   const isStudent = role === "STUDENT";
   const isLecturer = role === "LECTURER";
 
-  const [topicId, setTopicId] = useState("");
+  // P5-B2: mở thẳng đề tài từ hàng đợi giảng viên (/project-space?topicId=…)
+  const [topicId, setTopicId] = useState(() => new URLSearchParams(window.location.search).get("topicId") || "");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState(null);

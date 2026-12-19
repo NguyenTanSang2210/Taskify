@@ -215,4 +215,50 @@ class DashboardIT extends AbstractSecurityIT {
                 .andExpect(status().isOk()).andExpect(jsonPath("$.registration").doesNotExist());
         mvc.perform(get("/api/dashboard/student").header(AUTH, bearer(lecturer.getUser()))).andExpect(status().isForbidden());
     }
+
+    /** P5-B2 — hàng đợi giảng viên: bài nộp theo mốc chưa chấm (mỗi SV/mốc một dòng), đăng ký chờ duyệt, báo cáo chưa nhận xét. */
+    @Test
+    void lecturerQueue_listsPendingWorkAcrossTopics_onlyForOwnTopics() throws Exception {
+        Milestone m = milestoneRepo.findAll().stream().filter(x -> x.getTopic().getId().equals(topic.getId())).findFirst().orElseThrow();
+        for (int i = 0; i < 2; i++) { // nộp 2 lần cùng mốc → vẫn một việc chờ chấm
+            ProgressReport sub = new ProgressReport();
+            sub.setTopic(topic);
+            sub.setStudent(approvedSilent);
+            sub.setMilestone(m);
+            sub.setTitle("Bài nộp đề cương " + i);
+            sub.setContent("Bản đề cương lần " + i);
+            sub.setStatus(ProgressStatus.DONE);
+            sub.setLecturerComment("Đã xem");
+            sub.setCreatedAt(LocalDateTime.now().minusHours(2 - i));
+            progressRepo.save(sub);
+        }
+
+        mvc.perform(get("/api/dashboard/lecturer/queue").header(AUTH, bearer(lecturer.getUser())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registrationCount").value(1))
+                .andExpect(jsonPath("$.registrations[0].studentCode").value(pending.getStudentCode()))
+                .andExpect(jsonPath("$.registrations[0].kind").value("REGISTRATION"))
+                .andExpect(jsonPath("$.submissionCount").value(1))
+                .andExpect(jsonPath("$.submissions", hasSize(1)))
+                .andExpect(jsonPath("$.submissions[0].id").value(m.getId()))
+                .andExpect(jsonPath("$.submissions[0].title").value("Nộp đề cương"))
+                .andExpect(jsonPath("$.submissions[0].studentId").value(approvedSilent.getId()))
+                .andExpect(jsonPath("$.reportCount").value(1))
+                .andExpect(jsonPath("$.reports[0].id").value(report.getId()));
+
+        // chấm xong thì bài rời hàng đợi
+        mvc.perform(put("/api/milestones/{m}/grades/{s}", m.getId(), approvedSilent.getId()).header(AUTH, bearer(lecturer.getUser()))
+                        .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(Map.of("score", 8, "feedback", "Ổn"))))
+                .andExpect(status().isOk());
+        mvc.perform(get("/api/dashboard/lecturer/queue").header(AUTH, bearer(lecturer.getUser())))
+                .andExpect(jsonPath("$.submissionCount").value(0))
+                .andExpect(jsonPath("$.submissions", hasSize(0)));
+
+        Lecturer other = newLecturer("gvkhac", dept);
+        mvc.perform(get("/api/dashboard/lecturer/queue").header(AUTH, bearer(other.getUser())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.registrationCount").value(0))
+                .andExpect(jsonPath("$.reports", hasSize(0)));
+        mvc.perform(get("/api/dashboard/lecturer/queue").header(AUTH, bearer(graded.getUser()))).andExpect(status().isForbidden());
+    }
 }
