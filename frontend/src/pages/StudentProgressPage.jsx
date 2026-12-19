@@ -5,9 +5,14 @@ import { fileApi } from "../api/fileApi";
 import { connectAndSubscribe } from "../ws/stomp";
 import { useAuth } from "../context/AuthContext";
 import InlineNotice from "../components/InlineNotice";
+import Modal from "../components/Modal";
+import { EmptyState } from "../components/PageState";
+import Button from "../components/ui/Button";
+import { SkeletonBlock } from "../components/ui/Skeleton";
 
-import { STATUS_CONFIG, STATUS_ORDER } from "./studentProgress/kanbanConfig";
+import { FILTERS, STATUS_CONFIG, STATUS_ORDER } from "./studentProgress/kanbanConfig";
 import KanbanColumn from "./studentProgress/KanbanColumn";
+import ProgressDetail from "./studentProgress/ProgressDetail";
 import ProgressForm from "./studentProgress/ProgressForm";
 import ProgressTable from "./studentProgress/ProgressTable";
 import useLoadEffect from '../hooks/useLoadEffect';
@@ -28,6 +33,9 @@ export default function StudentProgressPage() {
   const [content, setContent] = useState("");
   const [file, setFile] = useState(null);
   const [submitting, setSubmitting] = useState(false);
+  const [formOpen, setFormOpen] = useState(false);
+  const [filter, setFilter] = useState("all");
+  const [selectedId, setSelectedId] = useState(null);
 
   // --- LOAD TOPIC ---
   const loadStudentTopic = useCallback(async () => {
@@ -121,6 +129,7 @@ export default function StudentProgressPage() {
       });
       setNotice({ type: "success", message: "Gửi báo cáo tiến độ thành công!" });
       setTitle(""); setContent(""); setFile(null);
+      setFormOpen(false);
       loadProgress();
     } catch (err) {
       console.error(err);
@@ -131,205 +140,93 @@ export default function StudentProgressPage() {
   };
 
   // --- KANBAN DATA ---
-  const kanbanData = useMemo(() => ({
-    TODO: items.filter((x) => x.status === "TODO"),
-    IN_PROGRESS: items.filter((x) => x.status === "IN_PROGRESS"),
-    DONE: items.filter((x) => x.status === "DONE"),
-  }), [items]);
+  const visible = useMemo(() => items.filter((FILTERS.find((f) => f.key === filter) || FILTERS[0]).test), [items, filter]);
+  const kanbanData = useMemo(() => Object.fromEntries(STATUS_ORDER.map((s) => [s, visible.filter((x) => x.status === s)])), [visible]);
+  const counts = useMemo(() => Object.fromEntries(FILTERS.map((f) => [f.key, items.filter(f.test).length])), [items]);
+  const selected = items.find((x) => x.id === selectedId) || null;
+  const doneCount = items.filter((x) => x.status === "DONE").length;
 
-  const donePercent = items.length > 0
-    ? Math.round((kanbanData.DONE.length / items.length) * 100)
-    : 0;
+  const segment = (on) =>
+    `inline-flex items-center gap-2 min-h-10 px-3.5 rounded-lg text-[15px] font-medium transition-colors ${on ? "bg-card text-on-surface shadow-sm" : "text-on-surface-variant hover:text-on-surface"}`;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-12">
-      {/* ── Header ── */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div className="space-y-6 pb-12">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="text-[13px] font-semibold text-primary mb-2 block">
-            Nhật ký nghiên cứu
-          </span>
-          <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">
-            Theo dõi tiến độ
-          </h1>
-          <p className="text-sm text-outline mt-2 font-medium">
-            Ghi lại các mốc quan trọng, nộp báo cáo tuần và nhận phản hồi từ giảng viên hướng dẫn.
+          <p className="text-[15px] text-on-surface-variant">
+            {items.length ? `${doneCount} trên ${items.length} việc đã xong` : "Chia đồ án thành các việc nhỏ để giảng viên theo dõi"}
           </p>
+          <h1 className="mt-1 text-[28px] md:text-[32px] font-bold tracking-tight text-on-surface">Bảng tiến độ</h1>
         </div>
-
-        {/* View Toggle */}
-        <div className="flex items-center gap-3">
-          <div className="bg-surface-container-high p-1 rounded-xl flex items-center gap-1">
-            <button
-              onClick={() => setViewMode("kanban")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
- viewMode === "kanban"
-                  ? "bg-primary text-on-primary shadow-lg shadow-primary/20"
-                  : "text-outline hover:text-on-surface"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]">view_kanban</span>
-              Kanban
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="bg-surface-container p-1 rounded-xl flex gap-1" role="group" aria-label="Cách xem">
+            <button type="button" aria-pressed={viewMode === "kanban"} onClick={() => setViewMode("kanban")} className={segment(viewMode === "kanban")}>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">view_kanban</span>Bảng
             </button>
-            <button
-              onClick={() => setViewMode("list")}
-              className={`flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold transition-all duration-200 ${
- viewMode === "list"
-                  ? "bg-primary text-on-primary shadow-lg shadow-primary/20"
-                  : "text-outline hover:text-on-surface"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[16px]">view_list</span>
-              Danh sách
+            <button type="button" aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")} className={segment(viewMode === "list")}>
+              <span className="material-symbols-outlined text-[20px]" aria-hidden="true">view_list</span>Danh sách
             </button>
           </div>
-          <button aria-label="Làm mới"
-            onClick={loadProgress}
-            className="p-2.5 bg-surface-container text-on-surface-variant rounded-xl hover:bg-surface-container-high transition-all"
-          >
-            <span className="material-symbols-outlined">refresh</span>
-          </button>
+          <Button variant="ghost" icon="refresh" onClick={loadProgress} aria-label="Làm mới" />
+          {topicId && <Button variant="primary" icon="add" onClick={() => setFormOpen(true)}>Thêm việc</Button>}
         </div>
-      </div>
+      </header>
 
       {notice && (
-        <div className="max-w-2xl mx-auto">
-          <InlineNotice
-            type={notice.type}
-            message={notice.message}
-            onClose={() => setNotice(null)}
-            autoHideMs={3000}
-          />
+        <div className="max-w-2xl">
+          <InlineNotice type={notice.type} message={notice.message} onClose={() => setNotice(null)} autoHideMs={3000} />
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-        {/* ── Sidebar: Create Form ── */}
-        <aside className="lg:col-span-4 space-y-6">
-          <div className="bg-card p-8 rounded-2xl border border-outline-variant/10 shadow-sm">
-            <div className="flex items-center gap-4 mb-8">
-              <div className="w-12 h-12 rounded-2xl bg-primary/5 text-primary flex items-center justify-center">
-                <span className="material-symbols-outlined text-2xl">add_task</span>
-              </div>
-              <div>
-                <h2 className="text-sm font-semibold text-on-surface ">Tạo báo cáo mới</h2>
-                <p className="text-[13px] text-outline font-bold mt-0.5 tracking-tight">Cập nhật tiến độ của bạn</p>
-              </div>
-            </div>
+      {!topicId && !loading ? (
+        <EmptyState icon="lock" title="Bạn chưa có đề tài được duyệt">
+          Bảng tiến độ mở khi giảng viên duyệt đăng ký đề tài của bạn.
+        </EmptyState>
+      ) : loading && items.length === 0 ? (
+        <SkeletonBlock lines={5} label="Đang tải bảng tiến độ" />
+      ) : items.length === 0 ? (
+        <EmptyState icon="view_kanban" title="Bảng tiến độ đang trống"
+          action={<Button variant="primary" icon="add" onClick={() => setFormOpen(true)}>Thêm việc đầu tiên</Button>}>
+          Tách mốc sắp tới thành vài việc nhỏ, ví dụ "Vẽ ERD" hay "Viết chương 3", để giảng viên nhận xét từng phần.
+        </EmptyState>
+      ) : (
+        <>
+          <div className="flex flex-wrap gap-2" role="group" aria-label="Lọc việc">
+            {FILTERS.map((f) => (
+              <button key={f.key} type="button" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}
+                className={`min-h-10 px-4 rounded-full border text-[15px] transition-colors ${filter === f.key ? "bg-ink text-on-ink border-ink" : "bg-card text-on-surface border-outline-variant hover:bg-surface-container"}`}>
+                {f.label} <span className="tabular-nums opacity-80">{counts[f.key]}</span>
+              </button>
+            ))}
+          </div>
 
-            {!topicId ? (
-              <div className="text-center py-10 space-y-4">
-                <div className="w-16 h-16 bg-surface-container rounded-full mx-auto flex items-center justify-center text-outline">
-                  <span className="material-symbols-outlined text-3xl">lock</span>
-                </div>
-                <p className="text-xs font-bold text-outline leading-relaxed ">
-                  Bạn chưa tham gia đề tài nghiên cứu nào được phê duyệt.
-                </p>
+          <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
+            {viewMode === "kanban" ? (
+              <div className="grid gap-4 md:grid-cols-3 items-start">
+                {STATUS_ORDER.map((s) => (
+                  <KanbanColumn key={s} status={s} cards={kanbanData[s]} onMove={handleMove} onOpen={setSelectedId}
+                    selectedId={selectedId} updatingId={updatingId} filtered={filter !== "all"} />
+                ))}
               </div>
             ) : (
-              <ProgressForm content={content} file={file} handleStudentSubmit={handleStudentSubmit} setContent={setContent} setFile={setFile} setTitle={setTitle} submitting={submitting} title={title} />
+              <div className="bg-card rounded-2xl border border-outline-variant/60 overflow-hidden">
+                <div className="overflow-x-auto">
+                  <ProgressTable items={visible} />
+                </div>
+              </div>
             )}
+            <aside className="xl:sticky xl:top-20 self-start" aria-label="Chi tiết việc">
+              <ProgressDetail item={selected} onMove={handleMove} updating={updatingId === selected?.id} />
+            </aside>
           </div>
+        </>
+      )}
 
-          {/* Progress stats mini */}
-          {items.length > 0 && (
-            <div className="bg-card p-6 rounded-2xl border border-outline-variant/10 shadow-sm space-y-4">
-              <p className="text-[13px] font-semibold text-outline">Tổng tiến độ đề tài</p>
-              <div className="flex items-end gap-3">
-                <span className="text-3xl font-semibold text-primary">{donePercent}%</span>
-                <span className="text-xs font-bold text-outline mb-1">hoàn thành</span>
-              </div>
-              <div className="w-full bg-surface-container-high rounded-full h-2.5 overflow-hidden">
-                <div
-                  className="h-full bg-primary rounded-full transition-all duration-700"
-                  style={{ width: `${donePercent}%` }}
-                />
-              </div>
-              <div className="grid grid-cols-3 gap-2 pt-2">
-                {STATUS_ORDER.map((s) => {
-                  const c = STATUS_CONFIG[s];
-                  return (
-                    <div key={s} className={`rounded-xl p-3 text-center ${c.headerBg}`}>
-                      <p className={`text-xl font-semibold ${c.color}`}>{kanbanData[s].length}</p>
-                      <p className="text-[13px] font-semibold text-outline mt-0.5">{c.label}</p>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          <div className="bg-secondary/5 p-6 rounded-2xl border border-secondary/10 flex items-center gap-4">
-            <div className="w-10 h-10 rounded-xl bg-secondary text-on-secondary flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined">lightbulb</span>
-            </div>
-            <div>
-              <p className="text-[13px] font-semibold text-secondary">Mẹo học thuật</p>
-              <p className="text-xs font-bold text-on-surface-variant mt-0.5 leading-relaxed">
-                Kéo thả Card để cập nhật trạng thái nhanh trong chế độ Kanban.
-              </p>
-            </div>
-          </div>
-        </aside>
-
-        {/* ── Main Content ── */}
-        <section className="lg:col-span-8">
-          {loading ? (
-            <div className="flex flex-col items-center justify-center min-h-[400px] bg-card rounded-2xl border border-outline-variant/10">
-              <div className="animate-spin rounded-full h-10 w-10 border-4 border-primary border-t-transparent mb-4" />
-              <p className="text-[13px] font-semibold text-outline">Đang tải dữ liệu...</p>
-            </div>
-          ) : viewMode === "kanban" ? (
-            /* ─── KANBAN VIEW ─── */
-            <div className="space-y-4">
-              <div className="flex items-center justify-between px-1">
-                <h2 className="text-lg font-semibold text-on-surface tracking-tight">
-                  Bảng Kanban
-                </h2>
-                <span className="text-[13px] font-bold text-outline flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-[14px]">open_with</span>
-                  Kéo thả để cập nhật trạng thái
-                </span>
-              </div>
-              {items.length === 0 ? (
-                <div className="flex flex-col items-center justify-center min-h-[400px] bg-card rounded-2xl border border-outline-variant/10 opacity-50">
-                  <span className="material-symbols-outlined text-6xl mb-4">view_kanban</span>
-                  <h3 className="text-lg font-semibold ">Bảng trống</h3>
-                  <p className="text-xs font-bold mt-2 text-outline">Tạo báo cáo đầu tiên để bắt đầu.</p>
-                </div>
-              ) : (
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {STATUS_ORDER.map((s) => (
-                    <KanbanColumn
-                      key={s}
-                      status={s}
-                      cards={kanbanData[s]}
-                      onMove={handleMove}
-                      updatingId={updatingId}
-                    />
-                  ))}
-                </div>
-              )}
-            </div>
-          ) : (
-            /* ─── LIST VIEW ─── */
-            <div className="bg-card rounded-2xl border border-outline-variant/10 shadow-sm overflow-hidden min-h-[500px] flex flex-col">
-              <div className="px-8 py-6 border-b border-outline-variant/5 bg-surface-container-low/30 flex justify-between items-center">
-                <div>
-                  <h2 className="text-xl font-semibold text-on-surface tracking-tight font-headline">Lịch sử báo cáo</h2>
-                  <p className="text-[13px] text-outline font-bold mt-1 ">
-                    Danh sách các cập nhật và phản hồi từ giảng viên
-                  </p>
-                </div>
-                <span className="text-xs font-semibold text-outline">{items.length} BÁO CÁO</span>
-              </div>
-              <div className="overflow-x-auto flex-grow">
-                <ProgressTable items={items} />
-              </div>
-            </div>
-          )}
-        </section>
-      </div>
+      {formOpen && (
+        <Modal title="Thêm việc" onClose={() => setFormOpen(false)}>
+          <ProgressForm content={content} file={file} handleStudentSubmit={handleStudentSubmit} setContent={setContent} setFile={setFile} setTitle={setTitle} submitting={submitting} title={title} />
+        </Modal>
+      )}
     </div>
   );
 }

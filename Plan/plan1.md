@@ -1949,7 +1949,7 @@ team_invitations(id, team_id, student_id, status PENDING/ACCEPTED/DECLINED, crea
 | P5-A6 | Sửa lỗi nhỏ: tìm kiếm có debounce, bỏ học kỳ/năm viết cứng, hộp xác nhận riêng thay 10 chỗ `window.confirm` | ✅ |
 | P5-A1 | Hệ giao diện Sổ đồ án: biến màu, phông Be Vietnam Pro, chữ ≥ 13px viết thường, bo góc 6/10/14, thành phần dùng chung | ✅ |
 | P5-A3 | Tổng quan sinh viên: lộ trình mốc, việc trong tuần, nhận xét mới nhất | ✅ |
-| P5-A4 | Bảng tiến độ dùng được bằng phím và cảm ứng, bộ lọc, khung chi tiết | ⬜ |
+| P5-A4 | Bảng tiến độ dùng được bằng phím và cảm ứng, bộ lọc, khung chi tiết | ✅ |
 | P5-A5 | Chấm điểm theo mốc: khung chấm bên cạnh, điểm nhanh, lưu và sang bài tiếp | ⬜ |
 | P5-A7 | Chế độ tối có nút chuyển | ⬜ |
 | P5-B1…B5 | Nhóm sinh viên (P4-04), hàng đợi giảng viên, tiêu chí chấm, hội đồng & phản biện, đăng ký theo nguyện vọng | ⬜ |
@@ -2136,6 +2136,7 @@ git tag -a v0.2.0-security -m "Hoàn thành Giai đoạn 1"; git push --tags
 | 19/12/2026 | P5-A2, P5-A6 | Menu đủ lối vào (Tiến độ, Nhận xét tiến độ, Thông báo), trang đầu = Tổng quan, đề tài ở `/topics`; debounce tìm kiếm; hộp xác nhận `confirmAction` thay `window.confirm`; bỏ học kỳ/năm viết cứng | xem `git log` | 49 test Vitest; E2E chạy trên CI |
 | 19/12/2026 | P5-A1 | Hệ giao diện Sổ đồ án: bảng màu mới (sáng/tối) đạt AA, Be Vietnam Pro, bỏ chữ 9–11px và in hoa ở 80 file, bo góc 3 cấp, `bg-card` thay `bg-white dark:bg-slate-900`; Button, StatusChip, Skeleton, BrandMark; menu/thanh trên/đăng nhập theo hệ mới | xem `git log` | 53 test Vitest |
 | 19/12/2026 | P5-A3 | Tổng quan mở bằng câu "việc cần làm tiếp" (bỏ khối chào navy và 3 thẻ lối tắt lặp menu); sinh viên: MilestoneTrack (lộ trình mốc, bấm xem yêu cầu/nhận xét, nút Nộp bài), việc chưa xong theo hạn, nhận xét mới nhất, điểm tạm tính | xem `git log` | 60 test Vitest; thử API với dữ liệu smoke + 4 mốc |
+| 19/12/2026 | P5-A4 | Bảng tiến độ: nút chuyển cột luôn hiện (bàn phím, cảm ứng; vẫn kéo thả bằng chuột), lọc Tất cả/Có nhận xét/Quá hạn, khung chi tiết có nhận xét GV, hạn chót hiện trên thẻ, "Thêm việc" trong hộp thoại, trạng thái rỗng có hướng dẫn | xem `git log` | 63 test Vitest |
 | | | | | |
 
 ---

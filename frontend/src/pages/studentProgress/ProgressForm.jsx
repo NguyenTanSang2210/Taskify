@@ -3,18 +3,18 @@ export default function ProgressForm({ content, file, handleStudentSubmit, setCo
   return (
     <form onSubmit={handleStudentSubmit} className="space-y-5">
       <div className="space-y-1.5">
-        <label htmlFor="progressform-input-7" className="text-[13px] font-semibold text-outline ml-1">Tiêu đề báo cáo</label>
+        <label htmlFor="progressform-input-7" className="text-[15px] font-semibold text-on-surface">Tên việc</label>
         <input id="progressform-input-7"
-          className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-bold transition-all duration-300 outline-none"
+          className="w-full px-4 py-3 bg-card border border-outline-variant focus:border-primary focus:ring-0 rounded-xl text-[15px] transition-all duration-300 outline-none"
           value={title}
           onChange={(e) => setTitle(e.target.value)}
-          placeholder="VD: Báo cáo tuần 1: Nghiên cứu tài liệu"
+          placeholder="VD: Vẽ ERD cho phân hệ đặt lịch" data-autofocus
         />
       </div>
       <div className="space-y-1.5">
-        <label htmlFor="progressform-textarea-16" className="text-[13px] font-semibold text-outline ml-1">Nội dung chi tiết</label>
+        <label htmlFor="progressform-textarea-16" className="text-[15px] font-semibold text-on-surface">Mô tả</label>
         <textarea id="progressform-textarea-16"
-          className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-bold transition-all duration-300 outline-none min-h-[120px]"
+          className="w-full px-4 py-3 bg-card border border-outline-variant focus:border-primary focus:ring-0 rounded-xl text-[15px] transition-all duration-300 outline-none min-h-[120px]"
           rows={4}
           value={content}
           onChange={(e) => setContent(e.target.value)}
@@ -22,7 +22,7 @@ export default function ProgressForm({ content, file, handleStudentSubmit, setCo
         />
       </div>
       <div className="space-y-1.5">
-        <label htmlFor="progressform-input-27" className="text-[13px] font-semibold text-outline ml-1">Đính kèm tài liệu</label>
+        <label htmlFor="progressform-input-27" className="text-[15px] font-semibold text-on-surface">Tệp đính kèm</label>
         <div className="relative group">
           <input id="progressform-input-27"
             type="file"
@@ -38,11 +38,11 @@ export default function ProgressForm({ content, file, handleStudentSubmit, setCo
         </div>
       </div>
       <button
-        className="w-full py-4 bg-primary text-on-primary rounded-xl font-semibold text-sm shadow-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all disabled:opacity-50"
+        className="w-full min-h-11 bg-primary text-on-primary rounded-xl font-semibold text-[15px] hover:brightness-110 disabled:opacity-50"
         type="submit"
         disabled={submitting}
       >
-        {submitting ? "Đang xử lý..." : "Gửi báo cáo tiến độ"}
+        {submitting ? "Đang lưu..." : "Thêm việc"}
       </button>
     </form>
   );

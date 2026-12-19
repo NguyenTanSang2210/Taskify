@@ -2,78 +2,39 @@ import { useState } from "react";
 import { STATUS_CONFIG } from "./kanbanConfig";
 import KanbanCard from "./KanbanCard";
 
-export default function KanbanColumn({ status, cards, onMove, updatingId }) {
+/** P5-A4 — một cột của bảng tiến độ; thả thẻ (chuột) để chuyển trạng thái. */
+export default function KanbanColumn({ status, cards, onMove, onOpen, selectedId, updatingId, filtered }) {
   const cfg = STATUS_CONFIG[status];
   const [dragOver, setDragOver] = useState(false);
-
-  const handleDragOver = (e) => {
-    e.preventDefault();
-    setDragOver(true);
-  };
 
   const handleDrop = (e) => {
     e.preventDefault();
     setDragOver(false);
     const id = Number(e.dataTransfer.getData("progressId"));
-    const currentStatus = e.dataTransfer.getData("currentStatus");
-    if (id && currentStatus !== status) {
-      onMove(id, status);
-    }
+    if (id && e.dataTransfer.getData("currentStatus") !== status) onMove(id, status);
   };
 
   return (
-    <div
-      onDragOver={handleDragOver}
+    <section
+      aria-label={`${cfg.label}, ${cards.length} việc`}
+      onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
       onDragLeave={() => setDragOver(false)}
       onDrop={handleDrop}
-      className={`
- flex flex-col rounded-2xl border-2 transition-all duration-200 min-h-[400px]
- ${dragOver
- ? `${cfg.border} bg-primary/5 shadow-lg shadow-primary/10 scale-[1.01]`
-          : "border-transparent bg-surface-container-low/50"
-        }
-      `}
+      className={`flex flex-col gap-2.5 rounded-2xl p-3 min-h-[320px] transition-colors ${dragOver ? "bg-primary-container/60 ring-2 ring-primary" : "bg-surface-container"}`}
     >
-      {/* Column Header */}
-      <div className={`flex items-center justify-between px-5 py-4 rounded-2xl mb-3 ${cfg.headerBg}`}>
-        <div className="flex items-center gap-3">
-          <div className={`w-2.5 h-2.5 rounded-full ${cfg.dot}`} />
-          <span className={`text-[13px] font-semibold ${cfg.color}`}>
-            {cfg.label}
-          </span>
-        </div>
-        <span className={`text-[13px] font-semibold px-2.5 py-0.5 rounded-full ${cfg.badge}`}>
-          {cards.length}
-        </span>
-      </div>
-
-      {/* Drop zone visual */}
-      {dragOver && (
-        <div className={`mx-2 mb-3 rounded-xl border-2 border-dashed ${cfg.border} h-20 flex items-center justify-center`}>
-          <span className={`text-[13px] font-semibold ${cfg.color}`}>
-            Thả vào đây
-          </span>
-        </div>
+      <h2 className="flex items-center gap-2 px-1 pt-1 text-[15px] font-semibold text-on-surface">
+        <span className={`w-2.5 h-2.5 rounded-full ${cfg.dot}`} aria-hidden="true"></span>
+        {cfg.label}
+        <span className="ml-auto text-[13px] font-medium text-on-surface-variant tabular-nums">{cards.length}</span>
+      </h2>
+      {cards.length === 0 ? (
+        <p className="px-1 py-2 text-[15px] text-on-surface-variant">{filtered ? "Không có việc nào khớp bộ lọc." : cfg.empty}</p>
+      ) : (
+        cards.map((item) => (
+          <KanbanCard key={item.id} item={item} onMove={onMove} onOpen={onOpen}
+            selected={selectedId === item.id} updating={updatingId === item.id} />
+        ))
       )}
-
-      {/* Cards */}
-      <div className="flex-1 px-2 pb-4 space-y-3 overflow-y-auto">
-        {cards.length === 0 && !dragOver ? (
-          <div className="flex flex-col items-center justify-center h-40 text-outline [&_.material-symbols-outlined]:opacity-40">
-            <span className={`material-symbols-outlined text-4xl ${cfg.color}`}>{cfg.icon}</span>
-            <p className="text-[13px] font-semibold text-outline mt-2">Trống</p>
-          </div>
-        ) : (
-          cards.map((item) => (
-            <KanbanCard
-              key={item.id}
-              item={item}
-              onMove={onMove}
-              updating={updatingId === item.id}
-            />
-          ))
-        )}
-      </div>
-    </div>
+    </section>
   );
 }
