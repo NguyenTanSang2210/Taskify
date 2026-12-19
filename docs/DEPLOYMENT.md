@@ -33,7 +33,7 @@ Sửa `.env` (hoặc trên Windows: `.\scripts\init-env.ps1 -Profile prod` để
 | `APP_CORS_ALLOWED_ORIGINS` | `https://taskify.example.edu.vn` (đúng địa chỉ người dùng mở) |
 | `APP_AUTH_REFRESH_COOKIE_SECURE` | `true` |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD` | thông tin SMTP thật |
-| `MYSQL_HOST_PORT`, `BACKEND_HOST_PORT` | `127.0.0.1:3307`, `127.0.0.1:8081` — chỉ mở trên máy chủ, **không ra Internet** |
+| `MYSQL_HOST_PORT`, `BACKEND_HOST_PORT` | `3307`, `8081`; `MYSQL_BIND_ADDRESS` và `BACKEND_BIND_ADDRESS` giữ mặc định `127.0.0.1` — chỉ mở trên máy chủ, **không ra Internet** |
 | `FRONTEND_HOST_PORT` | `127.0.0.1:5175` nếu dùng reverse proxy HTTPS ở mục 3 |
 
 ```bash

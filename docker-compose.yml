@@ -10,7 +10,9 @@ services:
       MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Thiếu MYSQL_PASSWORD trong .env — chạy .\scripts\init-env.ps1}
       MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Thiếu MYSQL_ROOT_PASSWORD trong .env — chạy .\scripts\init-env.ps1}
     ports:
-      - "${MYSQL_HOST_PORT:-3306}:3306"
+      # Mặc định chỉ mở trên máy chủ (127.0.0.1): CSDL không bao giờ cần ra mạng ngoài.
+      # Cần truy cập từ máy khác trong mạng LAN (hiếm) thì đặt MYSQL_BIND_ADDRESS=0.0.0.0
+      - "${MYSQL_BIND_ADDRESS:-127.0.0.1}:${MYSQL_HOST_PORT:-3306}:3306"
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -64,7 +66,9 @@ services:
       MAIL_SMTP_AUTH: ${MAIL_SMTP_AUTH:-true}
       MAIL_SMTP_STARTTLS_ENABLE: ${MAIL_SMTP_STARTTLS_ENABLE:-true}
     ports:
-      - "${BACKEND_HOST_PORT:-8080}:8080"
+      # Trình duyệt gọi API qua nginx (frontend, /api và /ws); cổng backend chỉ mở trên máy chủ cho
+      # healthcheck, smoke test. Đặt BACKEND_BIND_ADDRESS=0.0.0.0 nếu thật sự cần gọi thẳng từ máy khác
+      - "${BACKEND_BIND_ADDRESS:-127.0.0.1}:${BACKEND_HOST_PORT:-8080}:8080"
     volumes:
       - ./Backend/uploads:/app/uploads
       # Log JSON xoay vòng (profile prod, P3-08): /app/logs/taskify.log
