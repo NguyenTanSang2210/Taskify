@@ -4,10 +4,10 @@
 COMPOSE ?= docker compose
 
 .DEFAULT_GOAL := help
-.PHONY: help env up down logs ps backend frontend test-backend test-frontend check smoke
+.PHONY: help env up down logs ps backend frontend test-backend test-frontend check smoke e2e prod-up backup
 
 help: ## Liệt kê các lệnh
-	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  make %-14s %s\n", $$1, $$2}'
+	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  make %-14s %s\n", $$1, $$2}'
 
 env: ## Tạo .env và Backend/.env với secret ngẫu nhiên (không ghi đè file đã có)
 	./scripts/init-env.sh
@@ -40,3 +40,12 @@ check: test-backend test-frontend ## Toàn bộ kiểm tra trước khi push
 
 smoke: ## Smoke test toàn luồng trên stack Docker profile dev
 	node scripts/smoke-test.mjs
+
+e2e: ## E2E Playwright trên stack Docker profile dev (cài Chromium lần đầu)
+	cd e2e && npm ci && npx playwright install chromium && npm test
+
+prod-up: ## Chạy production có HTTPS (cần TASKIFY_DOMAIN, ACME_EMAIL trong .env)
+	$(COMPOSE) -f docker-compose.yml -f docker-compose.prod.yml up --build -d --wait
+
+backup: ## Sao lưu database + file tải lên vào backup/
+	./scripts/backup.sh

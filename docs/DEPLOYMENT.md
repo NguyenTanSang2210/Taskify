@@ -1,6 +1,6 @@
 # Triển khai Taskify
 
-Hướng dẫn chạy Taskify cho người dùng thật trên một máy chủ Linux bằng Docker Compose. Giám sát (mục 7) và chạy nhiều instance (mục 8) đã có; sao lưu tự động theo lịch và CD sẽ bổ sung ở P4-09 khi có máy chủ thật.
+Hướng dẫn chạy Taskify cho người dùng thật trên một máy chủ Linux bằng Docker Compose. HTTPS tự động (mục 3), sao lưu theo lịch (mục 4), giám sát (mục 7) và chạy nhiều instance (mục 8) đã có sẵn; chỉ còn chọn máy chủ và tên miền.
 
 ## 1. Yêu cầu
 
@@ -55,39 +55,48 @@ Khi backend khởi động mà chưa có tài khoản ADMIN nào, nó tạo tài
 
 ## 3. HTTPS
 
-Container `taskify-frontend` (nginx) phục vụ giao diện và chuyển `/api`, `/ws` vào backend. Đặt một reverse proxy có chứng chỉ phía trước nó. Ví dụ với [Caddy](https://caddyserver.com) (tự xin và gia hạn chứng chỉ Let's Encrypt):
+Dùng `docker-compose.prod.yml`: thêm container `taskify-caddy` ([Caddy](https://caddyserver.com)) đứng trước nginx, tự xin và gia hạn chứng chỉ Let's Encrypt. nginx không còn mở cổng ra máy chủ; chỉ Caddy nhận cổng 80 và 443.
 
-```caddyfile
-taskify.example.edu.vn {
-    encode gzip
-    reverse_proxy 127.0.0.1:5175
-}
-```
+1. Trỏ tên miền về máy chủ: bản ghi `A` (và `AAAA` nếu có IPv6) của `taskify.example.com` → IP máy chủ.
+2. Mở cổng 80 và 443 trên tường lửa (Let's Encrypt kiểm tra qua cổng 80). Ví dụ với `ufw`: `ufw allow 80,443/tcp`.
+3. Thêm vào `.env`:
 
-Yêu cầu với proxy bất kỳ (nginx, Traefik…):
-- chuyển tiếp cả WebSocket (`Upgrade`/`Connection`) cho đường dẫn `/ws`;
-- gửi `X-Forwarded-For` và `X-Forwarded-Proto: https` (backend dùng `forward-headers-strategy=native` để biết IP thật cho giới hạn tần suất);
-- chỉ mở cổng 80/443 trên tường lửa.
+   ```bash
+   TASKIFY_DOMAIN=taskify.example.com
+   ACME_EMAIL=ban@example.com        # Let's Encrypt gửi thông báo về chứng chỉ tới đây
+   # mọi lệnh "docker compose" trên máy chủ dùng luôn cả hai file, không cần gõ -f
+   COMPOSE_FILE=docker-compose.yml:docker-compose.prod.yml
+   ```
+
+4. Chạy:
+
+   ```bash
+   docker compose up -d --build --wait
+   docker compose logs caddy | grep -i certificate   # đã lấy chứng chỉ
+   curl -fsS -o /dev/null -w "%{http_code}\n" https://taskify.example.com/   # 200
+   ```
+
+`docker-compose.prod.yml` đặt luôn cho backend: profile `prod`, tắt dữ liệu demo, cookie refresh có cờ `Secure`, `APP_CORS_ALLOWED_ORIGINS=https://<TASKIFY_DOMAIN>`. Caddy thêm header HSTS, chuyển tiếp WebSocket `/ws`, gửi `X-Forwarded-For` và `X-Forwarded-Proto: https`; nginx giữ nguyên hai header này cho backend. Cấu hình Caddy ở `deploy/caddy/Caddyfile`; chứng chỉ lưu trong volume `caddy_data` (đừng xóa, nếu không Caddy phải xin lại).
+
+Dùng proxy khác (nginx, Traefik…) thay Caddy thì proxy đó phải: chuyển tiếp WebSocket (`Upgrade`/`Connection`) cho `/ws`; gửi `X-Forwarded-For` và `X-Forwarded-Proto: https`; chỉ mở cổng 80/443.
 
 ## 4. Sao lưu và khôi phục
 
-Dữ liệu cần sao lưu: database (volume `mysql_data`) và file tải lên (`Backend/uploads/`).
+Dữ liệu cần sao lưu: database (volume `mysql_data`) và file tải lên (`Backend/uploads/`). Hai script làm sẵn việc này:
 
 ```bash
-# Sao lưu (chạy hằng ngày bằng cron; giữ tối thiểu 7 bản, chép một bản ra ngoài máy chủ)
-ts=$(date +%Y%m%d-%H%M)
-docker exec taskify-db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysqldump -uroot --single-transaction --routines doan_ltmmt' \
-  | gzip > backup/taskify-db-$ts.sql.gz
-tar -czf backup/taskify-uploads-$ts.tar.gz -C Backend uploads
-
-# Khôi phục (dừng backend trước để không có ghi mới)
-docker compose stop backend
-gunzip -c backup/taskify-db-<ts>.sql.gz | docker exec -i taskify-db sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot doan_ltmmt'
-tar -xzf backup/taskify-uploads-<ts>.tar.gz -C Backend
-docker compose start backend
+./scripts/backup.sh                       # → backup/taskify-db-<mốc>.sql.gz, taskify-uploads-<mốc>.tar.gz, taskify-<mốc>.sha256
+./scripts/restore.sh 20261219-020000      # khôi phục bản có mốc đó (hỏi xác nhận; dừng backend trong lúc khôi phục)
 ```
 
-Thử khôi phục định kỳ trên một máy khác — bản sao lưu chưa từng khôi phục thử thì chưa chắc dùng được.
+`backup.sh` kiểm tra file dump không rỗng, ghi mã SHA-256 và xóa bản cũ hơn `BACKUP_KEEP_DAYS` ngày (mặc định 14). Chạy hằng ngày bằng cron:
+
+```bash
+crontab -e
+0 2 * * * cd /opt/taskify && ./scripts/backup.sh >> backup/backup.log 2>&1
+```
+
+Chép thêm thư mục `backup/` ra ngoài máy chủ (rclone lên Google Drive/S3, hoặc rsync sang máy khác): mất máy chủ là mất luôn bản sao lưu nằm trên nó. Thử khôi phục định kỳ trên một máy khác — bản sao lưu chưa từng khôi phục thử thì chưa chắc dùng được.
 
 ## 5. Nâng cấp
 

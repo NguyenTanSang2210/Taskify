@@ -15,3 +15,6 @@ Backend/uploads/
 
 # Bản sao lưu CSDL (mysqldump theo hướng dẫn vận hành) — chứa dữ liệu thật, không đưa lên git
 /backup*.sql
+
+# Bản sao lưu của scripts/backup.sh
+/backup/

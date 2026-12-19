@@ -51,6 +51,7 @@ Taskify/
   scripts/            # Script tạo .env, chạy nhanh, smoke test, kiểm thử giao diện
   Plan/               # Kế hoạch phát triển và báo cáo theo giai đoạn
   docker-compose.yml  # Chạy toàn bộ hệ thống
+  docker-compose.prod.yml # Lớp production: Caddy + HTTPS tự động (deploy/caddy/Caddyfile)
   Makefile            # Lệnh tắt cho Linux/macOS/WSL (make help)
   .env.docker.example # Mẫu biến môi trường cho Docker
 ```
@@ -78,6 +79,8 @@ Linux, macOS, WSL hoặc Git Bash: `./scripts/init-env.sh` (cùng tham số `--p
 | Prometheus / Grafana (tùy chọn) | http://127.0.0.1:9090 · http://127.0.0.1:3000 — `docker compose --profile monitoring up -d` | `PROMETHEUS_HOST_PORT`, `GRAFANA_HOST_PORT` |
 
 > **Bắt buộc:** `JWT_SECRET`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` không có giá trị mặc định — thiếu thì `docker compose` từ chối chạy, và profile `prod` không khởi động với secret công khai trong repo. Tự tạo `.env` bằng tay (`Copy-Item .env.docker.example .env`) thì phải điền đủ ba giá trị này.
+
+> **Triển khai thật có HTTPS:** điền `TASKIFY_DOMAIN`, `ACME_EMAIL` trong `.env` rồi chạy `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait` (Caddy tự lấy chứng chỉ Let's Encrypt). Sao lưu hằng ngày bằng `./scripts/backup.sh`. Hướng dẫn đầy đủ: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 > **Cookie phiên đăng nhập:** ở profile `prod` cookie refresh có cờ `Secure`, nên phải truy cập qua **HTTPS** (xem `docs/DEPLOYMENT.md`). Chạy thử qua `http://` bằng IP LAN thì đặt `APP_AUTH_REFRESH_COOKIE_SECURE=false` (`init-env.ps1` tự đặt như vậy cho profile `dev`).
 
