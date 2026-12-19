@@ -41,7 +41,7 @@ Sơ đồ thành phần, ERD và sơ đồ trạng thái: [`ARCHITECTURE.md`](AR
 |---|---|
 | Backend | Java 21, Spring Boot 4.2 (WebMVC, Security 7, Data JPA, Validation, WebSocket, Mail, Actuator), jjwt 0.13, Jackson 3, Flyway, Apache POI (Excel), springdoc-openapi |
 | CSDL | MySQL 8.4 |
-| Frontend | React 19, React Router 7, Vite (rolldown), Tailwind CSS, axios, @stomp/stompjs + sockjs-client |
+| Frontend | React 19, React Router 7, Vite 8 (rolldown), Tailwind CSS 4, axios, @stomp/stompjs + sockjs-client |
 | Kiểm thử | JUnit 5, Mockito, Spring MockMvc, Testcontainers (MySQL), JaCoCo; Vitest + Testing Library + jsdom; Playwright (kịch bản giao diện) |
 | Hạ tầng | Docker Compose (MySQL, backend, nginx), GitHub Actions, CodeQL, Dependabot |
 

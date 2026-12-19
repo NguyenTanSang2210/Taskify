@@ -34,7 +34,7 @@ flowchart LR
 ```
 
 - **Backend** (`Backend/`, Spring Boot 4.2, Jackson 3, Hibernate 7): REST API + WebSocket (STOMP), Spring Security (JWT 15 phút + refresh token xoay vòng trong cookie HttpOnly), Bean Validation, Flyway, Actuator.
-- **Frontend** (`frontend/`): React 19 + Vite + Tailwind, route tải lười (lazy), mọi lời gọi API qua `src/api/*`.
+- **Frontend** (`frontend/`): React 19 + Vite 8 + Tailwind 4, route tải lười (lazy), mọi lời gọi API qua `src/api/*`.
 - **Hạ tầng**: Docker Compose (3 container `taskify-db`, `taskify-backend`, `taskify-frontend`) có healthcheck; tùy chọn Prometheus + Grafana (`--profile monitoring`) và chạy 2 instance backend với RabbitMQ (`docker-compose.scale.yml`, xem `docs/DEPLOYMENT.md` §8).
 
 Tài liệu kỹ thuật: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (sơ đồ thành phần, ERD, vòng đời trạng thái) · [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) · [`docs/error-codes.md`](docs/error-codes.md) (định dạng lỗi API) · [`docs/adr/`](docs/adr/) (các quyết định kiến trúc) · [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
@@ -101,7 +101,7 @@ docker compose down -v             # dừng + XÓA dữ liệu DB (cẩn thận)
 
 ## 5. Chạy từng phần khi phát triển
 
-Yêu cầu: Java 21, Node.js ≥ 22.12, MySQL 8 (hoặc dùng MySQL trong compose: `docker compose up -d db`).
+Yêu cầu: Java 21, Node.js 24 LTS (tối thiểu 22.12), MySQL 8 (hoặc dùng MySQL trong compose: `docker compose up -d db`).
 
 ```powershell
 .\scripts\run-backend.ps1     # backend local, đọc Backend/.env (http://localhost:8080)
