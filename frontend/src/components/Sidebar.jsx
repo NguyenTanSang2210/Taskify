@@ -1,5 +1,5 @@
 import NavItem from "./NavItem";
-import { DASHBOARD_ITEM, PROFILE_ITEM, ROLE_SECTIONS } from "../config/navigation";
+import { DASHBOARD_ITEM, NOTIFICATIONS_ITEM, PROFILE_ITEM, ROLE_SECTIONS } from "../config/navigation";
 
 const sectionTitle = "text-[10px] uppercase font-bold tracking-widest text-outline mb-1 ml-4 italic";
 const toggleButton =
@@ -43,6 +43,7 @@ export default function Sidebar({ roleName, collapsed, onToggleCollapsed, mobile
 
       <div className="mt-auto flex flex-col gap-1.5 border-t border-outline-variant/10 pt-4">
         {!collapsed && <p className={sectionTitle}>Cá nhân</p>}
+        <NavItem {...NOTIFICATIONS_ITEM} collapsed={collapsed} onClick={onCloseMobile} />
         <NavItem {...PROFILE_ITEM} collapsed={collapsed} onClick={onCloseMobile} />
         <button
           onClick={onLogout}

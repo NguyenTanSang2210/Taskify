@@ -388,7 +388,7 @@ let page;
 
   // Chi tiết đề tài từ danh sách (SV) + a11y chung
   page = await pageAs(student);
-  await page.goto(WEB + "/");
+  await page.goto(WEB + "/topics");
   const firstLink = page.locator("h3 a[href^='/topics/']").first();
   await firstLink.waitFor();
   const name = (await firstLink.innerText()).trim();
@@ -407,7 +407,7 @@ let page;
   await page.keyboard.press("Enter");
   check(await page.evaluate(() => document.activeElement?.id) === "main-content", "P4-11: Enter trên liên kết bỏ qua đưa focus vào nội dung chính");
   const unnamed = [];
-  for (const route of ["/", "/dashboard", "/my-registrations", "/project-space", "/calendar", "/discussion", "/project-chat", "/notifications", "/profile"]) {
+  for (const route of ["/", "/topics", "/dashboard", "/my-registrations", "/project-space", "/calendar", "/discussion", "/project-chat", "/notifications", "/profile"]) {
     await page.goto(WEB + route);
     await page.waitForLoadState("networkidle");
     const info = await page.evaluate(() => ({

@@ -4,6 +4,7 @@ import InlineNotice from "../components/InlineNotice";
 import { useAuth } from "../context/AuthContext";
 import { Link } from "react-router-dom";
 import useLoadEffect from '../hooks/useLoadEffect';
+import { confirmAction } from "../confirm";
 
 export default function StudentMyRegistrationsPage() {
   const [items, setItems] = useState([]);
@@ -37,7 +38,7 @@ export default function StudentMyRegistrationsPage() {
   useLoadEffect(load);
 
   const handleCancel = async (regId) => {
-    if (!window.confirm("Bạn có chắc muốn hủy đăng ký này? Thao tác này không thể hoàn tác.")) return;
+    if (!(await confirmAction({ title: "Hủy đăng ký đề tài?", message: "Thao tác này không thể hoàn tác. Bạn sẽ cần đăng ký lại nếu muốn tham gia đề tài.", confirmLabel: "Hủy đăng ký", cancelLabel: "Giữ đăng ký", danger: true }))) return;
     try {
       await registrationApi.cancel(regId);
       await load();
@@ -121,7 +122,7 @@ export default function StudentMyRegistrationsPage() {
                <span className="material-symbols-outlined text-7xl mb-4">tab_unselected</span>
                <h3 className="text-xl font-black uppercase tracking-widest">Chưa có đăng ký nào</h3>
                <p className="text-xs font-bold mt-2 uppercase tracking-tight">Cần chọn đề tài nghiên cứu để bắt đầu gửi yêu cầu.</p>
-               <Link to="/" className="mt-6 text-[10px] font-black text-primary uppercase tracking-widest hover:underline">Khám phá đề tài ngay →</Link>
+               <Link to="/topics" className="mt-6 text-[10px] font-black text-primary uppercase tracking-widest hover:underline">Khám phá đề tài ngay →</Link>
             </div>
         ) : (
           <div className="overflow-x-auto">

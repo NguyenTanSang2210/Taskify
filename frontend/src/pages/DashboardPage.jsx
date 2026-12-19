@@ -95,7 +95,7 @@ export default function DashboardPage() {
                        </div>
                     </div>
                     <div className="flex flex-col gap-2">
-                       <Link to="/" className="w-full flex justify-between items-center p-3 rounded-2xl bg-surface-container-low hover:bg-primary-container hover:text-white transition-all">
+                       <Link to="/topics" className="w-full flex justify-between items-center p-3 rounded-2xl bg-surface-container-low hover:bg-primary-container hover:text-white transition-all">
                           <span className="text-[11px] font-black uppercase tracking-widest">Danh sách đề tài</span>
                           <span className="material-symbols-outlined text-sm">arrow_forward</span>
                        </Link>

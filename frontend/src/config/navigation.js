@@ -5,23 +5,25 @@ export const ROLE_SECTIONS = {
   STUDENT: {
     title: "Sinh viên",
     items: [
-      { to: "/", icon: "menu_book", label: "Danh sách đề tài" },
+      { to: "/progress", icon: "view_kanban", label: "Tiến độ" },
+      { to: "/project-space", icon: "tactic", label: "Nộp bài và mốc" },
+      { to: "/topics", icon: "menu_book", label: "Tìm đề tài" },
       { to: "/my-registrations", icon: "verified", label: "Đăng ký của tôi" },
-      { to: "/project-space", icon: "tactic", label: "Không gian làm việc" },
-      { to: "/calendar", icon: "calendar_month", label: "Lịch học thuật" },
-      { to: "/discussion", icon: "forum", label: "Thảo luận nhóm" },
-      { to: "/project-chat", icon: "chat_bubble", label: "Trao đổi học thuật" },
+      { to: "/calendar", icon: "calendar_month", label: "Lịch" },
+      { to: "/project-chat", icon: "chat_bubble", label: "Nhắn tin với giảng viên" },
+      { to: "/discussion", icon: "forum", label: "Thảo luận" },
     ],
   },
   LECTURER: {
     title: "Giảng viên",
     items: [
-      { to: "/lecturer-topics", icon: "folder_open", label: "Quản lý đề tài" },
       { to: "/lecturer", icon: "rule", label: "Duyệt đăng ký" },
-      { to: "/project-space", icon: "tactic", label: "Không gian làm việc" },
-      { to: "/calendar", icon: "calendar_month", label: "Lịch học thuật" },
-      { to: "/discussion", icon: "forum", label: "Thảo luận nhóm" },
-      { to: "/project-chat", icon: "chat_bubble", label: "Kênh trao đổi" },
+      { to: "/lecturer-progress", icon: "rate_review", label: "Nhận xét tiến độ" },
+      { to: "/project-space", icon: "tactic", label: "Mốc và chấm điểm" },
+      { to: "/lecturer-topics", icon: "folder_open", label: "Đề tài của tôi" },
+      { to: "/calendar", icon: "calendar_month", label: "Lịch" },
+      { to: "/project-chat", icon: "chat_bubble", label: "Nhắn tin với sinh viên" },
+      { to: "/discussion", icon: "forum", label: "Thảo luận" },
     ],
   },
   ADMIN: {
@@ -37,6 +39,8 @@ export const ROLE_SECTIONS = {
     items: [{ to: "/department-admin", icon: "account_tree", label: "Quản trị khoa" }],
   },
 };
+
+export const NOTIFICATIONS_ITEM = { to: "/notifications", icon: "notifications", label: "Thông báo" };
 
 export const PROFILE_ITEM = { to: "/profile", icon: "account_circle", label: "Hồ sơ của tôi" };
 

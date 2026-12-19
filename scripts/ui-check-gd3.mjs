@@ -122,7 +122,7 @@ if (last) {
 {
   const lecturer = await login("lecturer");
   const sweep = [
-    [student, ["/", "/my-registrations", "/progress", "/project-space", "/project-chat", "/notifications", "/profile", "/dashboard"], []],
+    [student, ["/", "/topics", "/my-registrations", "/progress", "/project-space", "/project-chat", "/notifications", "/profile", "/dashboard"], []],
     [lecturer, ["/lecturer-topics", "/lecturer", "/lecturer-progress", "/project-space", "/project-chat", "/dashboard", "/profile"], []],
     [dept, ["/department-admin"], ["Không gian (Workspace)", "Danh mục Lớp", "Phân bổ Lớp", "Giảng viên & Quota", "Duyệt Đề tài", "Yêu cầu chấm lại", "Báo cáo số liệu"]],
     [admin, ["/admin/roles", "/admin"], ["Danh bạ thành viên", "Quản lý Khoa", "Yêu cầu chấm lại", "Khởi tạo tài khoản"]],

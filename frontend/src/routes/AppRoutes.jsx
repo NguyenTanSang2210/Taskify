@@ -47,12 +47,13 @@ export function PublicRoutes() {
 }
 
 export default function AppRoutes({ roleName }) {
-  const isStaff = roleName === "ADMIN" || roleName === "LECTURER" || roleName === "DEPARTMENT_ADMIN";
   return (
     <Suspense fallback={<PageFallback />}>
       <Routes>
-        <Route path="/login" element={<Navigate to="/" replace />} />
-        <Route path="/" element={isStaff ? <DashboardPage /> : <StudentTopicsPage />} />
+        <Route path="/login" element={<Navigate to="/dashboard" replace />} />
+        {/* P5-A2: trang đầu của mọi vai trò là Tổng quan; danh sách đề tài chuyển sang /topics */}
+        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        <Route path="/topics" element={<StudentTopicsPage />} />
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/progress" element={only("STUDENT", <StudentProgressPage />)} />
         <Route path="/my-registrations" element={only("STUDENT", <StudentMyRegistrationsPage />)} />

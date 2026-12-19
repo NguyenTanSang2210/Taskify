@@ -33,7 +33,7 @@ async function login(u) {
   return call("POST", "/auth/otp/verify", { preAuthToken: d.preAuthToken, code });
 }
 const plan = {
-  student: ["/", "/dashboard", "/my-registrations", "/project-space", "/calendar", "/discussion", "/project-chat", "/notifications", "/profile"],
+  student: ["/", "/topics", "/dashboard", "/my-registrations", "/project-space", "/calendar", "/discussion", "/project-chat", "/notifications", "/profile"],
   lecturer: ["/dashboard", "/lecturer-topics", "/lecturer", "/lecturer-progress", "/project-space", "/calendar", "/discussion"],
   admin: ["/dashboard", "/admin", "/admin/roles", "/admin/audit"],
   deptadmin: ["/department-admin"],
