@@ -6,6 +6,7 @@ import MilestoneForm from "./MilestoneForm";
 import MilestoneGradeGrid from "./MilestoneGradeGrid";
 import StudentMilestoneList from "./StudentMilestoneList";
 import { confirmAction } from "../../confirm";
+import Button from "../../components/ui/Button";
 
 /**
  * P4-05 — mốc của đề tài: giảng viên tạo/sửa/xóa mốc (có trọng số) và chấm từng mốc; sinh viên xem hạn, trạng thái
@@ -57,32 +58,30 @@ export default function MilestonePanel({ topicId, isLecturer }) {
     const weightWarning = isLecturer && board.weightTotal > 0 && board.weightTotal !== 100;
 
     return (
-        <section className="bg-card p-6 md:p-8 rounded-2xl border border-outline-variant/10 shadow-sm space-y-5" aria-label="Mốc và chấm điểm">
+        <section className="space-y-5" aria-label="Mốc và chấm điểm">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                    <h2 className="text-sm font-semibold text-on-surface">Mốc tiến độ{isLecturer ? " & chấm điểm" : ""}</h2>
-                    <p className="text-xs text-outline font-bold mt-1">
+                    <h2 className="text-xl font-semibold text-on-surface">{isLecturer ? "Chấm điểm theo mốc" : "Các mốc của đồ án"}</h2>
+                    <p className="text-[15px] text-on-surface-variant mt-1 max-w-3xl">
                         {isLecturer
                             ? "Mỗi mốc có hạn nộp và trọng số; điểm đề xuất = trung bình có trọng số của các mốc đã chấm. Điểm tổng kết vẫn nhập ở trang Duyệt đăng ký."
                             : "Nộp bài cho từng mốc trước hạn chót; điểm và nhận xét của giảng viên hiện tại đây."}
                     </p>
                 </div>
                 {isLecturer && editing !== "new" && (
-                    <button type="button" onClick={() => setEditing("new")} className="px-5 py-2.5 rounded-xl bg-primary text-on-primary text-[13px] font-semibold shadow-lg shadow-primary/20">
-                        Thêm mốc
-                    </button>
+                    <Button icon="add" onClick={() => setEditing("new")}>Thêm mốc</Button>
                 )}
             </div>
             {notice && <InlineNotice type={notice.type} message={notice.message} onClose={() => setNotice(null)} autoHideMs={notice.type === "success" ? 3000 : undefined} />}
-            {weightWarning && <p className="text-xs font-bold text-tertiary">Tổng trọng số các mốc hiện là {board.weightTotal}% (nên bằng 100%).</p>}
+            {weightWarning && <p className="text-[15px] text-warning">Tổng trọng số các mốc hiện là {board.weightTotal}% (nên bằng 100%).</p>}
             {isLecturer && editing && (
                 <MilestoneForm key={editing === "new" ? "new" : editing.id} initial={editing === "new" ? null : editing}
                     onSubmit={saveMilestone} onCancel={() => setEditing(null)} busy={busy} />
             )}
             {board.milestones.length === 0 ? (
-                <p className="text-xs font-bold text-outline">Đề tài chưa có mốc nào{isLecturer ? " — bấm \"Thêm mốc\" để tạo." : "."}</p>
+                <p className="text-[15px] text-on-surface-variant">Đề tài chưa có mốc nào{isLecturer ? " — bấm \"Thêm mốc\" để tạo." : "."}</p>
             ) : isLecturer ? (
-                <MilestoneGradeGrid board={board} onGrade={grade} onEdit={setEditing} onDelete={deleteMilestone} busy={busy} />
+                <MilestoneGradeGrid key={topicId} board={board} onGrade={grade} onEdit={setEditing} onDelete={deleteMilestone} busy={busy} />
             ) : (
                 <StudentMilestoneList board={board} />
             )}

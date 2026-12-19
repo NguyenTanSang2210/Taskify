@@ -12,6 +12,7 @@ import ProgressSubmitPanel from "./projectSpace/ProgressSubmitPanel";
 import MilestonePanel from "./projectSpace/MilestonePanel";
 import ProgressHistoryPanel from "./projectSpace/ProgressHistoryPanel";
 import useLoadEffect from '../hooks/useLoadEffect';
+import Button from "../components/ui/Button";
 
 export default function ProjectSpacePage() {
   const { user } = useAuth();
@@ -203,29 +204,33 @@ export default function ProjectSpacePage() {
   const recentCount = filteredItems.length;
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-500 pb-12">
-      {/* Header Area */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <div className="space-y-6 pb-12">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <span className="text-[13px] font-semibold text-primary mb-2 block">Collaborative Workspace</span>
-          <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">Không gian làm việc</h1>
-          <p className="text-sm text-outline mt-2 font-medium max-w-2xl">
+          <p className="text-[15px] text-on-surface-variant max-w-2xl">
             {isStudent
-              ? "Gửi báo cáo tiến độ định kỳ, nhận phản hồi trực tiếp từ giảng viên và quản lý tài liệu nghiên cứu."
-              : "Theo dõi nhịp độ làm việc của sinh viên, xem các báo cáo mới nhất và thực hiện đánh giá chuyên môn."}
+              ? "Nộp bài cho từng mốc, xem điểm và nhận xét của giảng viên."
+              : "Chấm từng mốc, nhận xét báo cáo tiến độ của sinh viên bạn hướng dẫn."}
           </p>
+          <h1 className="mt-1 text-[28px] md:text-[32px] font-bold tracking-tight text-on-surface">{isStudent ? "Nộp bài và mốc" : "Mốc và chấm điểm"}</h1>
         </div>
-        
-        <div className="flex items-center gap-3">
-           <div className={`px-4 py-2 rounded-xl text-[13px] font-semibold flex items-center gap-2 border ${isStudent ? 'bg-primary-container text-on-primary-container border-primary/10' : 'bg-secondary-container text-on-secondary-container border-secondary/10'}`}>
-              <span className="material-symbols-outlined text-sm">{isStudent ? 'person' : 'school'}</span>
-              VAI TRÒ: {isStudent ? "SINH VIÊN" : "GIẢNG VIÊN"}
-           </div>
-           <button aria-label="Làm mới" onClick={loadProgress} className="p-2.5 bg-card border border-outline-variant/20 rounded-xl hover:bg-surface-container transition-all">
-              <span className="material-symbols-outlined">refresh</span>
-           </button>
+        <Button variant="ghost" icon="refresh" onClick={loadProgress} aria-label="Làm mới" />
+      </header>
+
+      {isLecturer && lecturerTopics.length > 0 && lecturerTopics.length <= 6 && (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Chọn đề tài">
+          {lecturerTopics.map((t) => {
+            const on = String(t.id) === String(topicId);
+            return (
+              <button key={t.id} type="button" aria-pressed={on} onClick={() => setTopicId(String(t.id))}
+                className={`text-left min-h-11 px-4 py-2 rounded-xl border text-[15px] transition-colors ${on ? "bg-ink text-on-ink border-ink" : "bg-card border-outline-variant hover:bg-surface-container"}`}>
+                <span className="block font-semibold">{t.title}</span>
+                <span className="block text-[13px] opacity-80">{t.approvedCount ?? 0} sinh viên</span>
+              </button>
+            );
+          })}
         </div>
-      </div>
+      )}
 
       {notice && (
         <div className="max-w-2xl mx-auto">

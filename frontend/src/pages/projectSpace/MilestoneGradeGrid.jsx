@@ -1,78 +1,181 @@
 import { useState } from "react";
-import { fmtDeadline, submissionState } from "./milestoneUtils";
+import Button from "../../components/ui/Button";
+import StatusChip from "../../components/ui/StatusChip";
+import { fmtDeadline } from "./milestoneUtils";
 
-/** Lưới chấm theo mốc cho giảng viên: dòng = sinh viên, cột = mốc; bấm ô để nhập điểm (khi đợt đang thực hiện). */
+const QUICK = [6, 7, 8, 8.5, 9, 10];
+const fmtScore = (v) => (v == null ? "—" : String(v).replace(".", ","));
+
+/** Trạng thái một ô với giảng viên: chờ chấm / đã chấm / chưa nộp / quá hạn chưa nộp. */
+export function cellState(cell, milestone, now = new Date()) {
+  if (cell?.score != null) return { tone: "success", label: "Đã chấm" };
+  if (cell?.submittedAt) return { tone: "warning", label: cell.late ? "Nộp trễ, chờ chấm" : "Chờ chấm" };
+  if (milestone?.deadline && new Date(milestone.deadline) < now) return { tone: "danger", label: "Quá hạn, chưa nộp" };
+  return { tone: "neutral", label: "Chưa nộp" };
+}
+
+/** Ô đầu tiên đã nộp mà chưa chấm, bỏ qua ô `skip` ({ studentId, milestoneId }). */
+export function nextPending(board, skip) {
+  for (const s of board.students) {
+    for (const c of s.cells) {
+      if (skip && s.studentId === skip.studentId && c.milestoneId === skip.milestoneId) continue;
+      if (c.submittedAt && c.score == null) return { studentId: s.studentId, milestoneId: c.milestoneId };
+    }
+  }
+  return null;
+}
+
+const targetOf = (board, t) => {
+  if (!t) return null;
+  const s = board.students.find((x) => x.studentId === t.studentId);
+  const i = board.milestones.findIndex((m) => m.id === t.milestoneId);
+  return s && i >= 0 ? { student: s, milestone: board.milestones[i], cell: s.cells[i] } : null;
+};
+
+/**
+ * P5-A5 — chấm theo mốc cho giảng viên: bảng sinh viên × mốc (bấm ô để chấm), khung chấm bên cạnh có điểm nhanh
+ * và "Lưu và sang bài tiếp" tự nhảy tới bài đã nộp chưa chấm. Sửa/xóa mốc tách khỏi tiêu đề cột để khỏi bấm nhầm.
+ */
 export default function MilestoneGradeGrid({ board, onGrade, onEdit, onDelete, busy }) {
-    const [editing, setEditing] = useState(null); // { milestoneId, studentId, score, feedback }
-    const ms = board.milestones;
-    const save = async (e) => {
-        e.preventDefault();
-        if (await onGrade(editing)) setEditing(null);
-    };
-    return (
-        <div className="overflow-x-auto rounded-2xl border border-outline-variant/10">
-            <table className="w-full text-left text-sm">
-                <thead className="bg-surface-container-low text-[13px] font-semibold text-outline">
-                    <tr>
-                        <th className="px-4 py-3">Sinh viên</th>
-                        {ms.map((m) => (
-                            <th key={m.id} className="px-4 py-3 min-w-[11rem]">
-                                <span className="block text-on-surface normal-case tracking-normal text-xs">{m.title}</span>
-                                <span className="block font-bold normal-case tracking-normal">{fmtDeadline(m.deadline)} · {m.weight != null ? `${m.weight}%` : "không tính điểm"}</span>
-                                <span className="flex gap-1 mt-1">
-                                    <button type="button" onClick={() => onEdit(m)} className="text-primary hover:underline normal-case tracking-normal">Sửa</button>
-                                    <span aria-hidden="true">·</span>
-                                    <button type="button" onClick={() => onDelete(m)} className="text-error hover:underline normal-case tracking-normal">Xóa</button>
-                                </span>
-                            </th>
-                        ))}
-                        <th className="px-4 py-3">Điểm đề xuất</th>
-                    </tr>
-                </thead>
-                <tbody className="divide-y divide-outline-variant/10">
-                    {board.students.map((s) => (
-                        <tr key={s.studentId}>
-                            <td className="px-4 py-3"><span className="font-bold">{s.fullName}</span><span className="block text-xs text-outline">{s.studentCode}</span></td>
-                            {s.cells.map((c, i) => {
-                                const st = submissionState(c, ms[i]);
-                                const open = editing && editing.milestoneId === c.milestoneId && editing.studentId === s.studentId;
-                                return (
-                                    <td key={c.milestoneId} className="px-4 py-3 align-top">
-                                        <span className={`inline-block px-2 py-0.5 rounded-md text-[13px] font-bold ${st.tone}`}>{st.label}</span>
-                                        {open ? (
-                                            <form onSubmit={save} className="mt-2 space-y-2" aria-label={`Chấm ${ms[i].title} cho ${s.fullName}`}>
-                                                <input type="number" min="0" max="10" step="0.25" required autoFocus value={editing.score}
-                                                    onChange={(e) => setEditing({ ...editing, score: e.target.value })} aria-label="Điểm"
-                                                    className="w-20 px-2 py-1.5 bg-surface-container-low rounded-lg text-sm font-bold" />
-                                                <textarea rows={2} value={editing.feedback} onChange={(e) => setEditing({ ...editing, feedback: e.target.value })}
-                                                    placeholder="Nhận xét" aria-label="Nhận xét" className="w-full px-2 py-1.5 bg-surface-container-low rounded-lg text-xs" />
-                                                <div className="flex gap-2">
-                                                    <button type="submit" disabled={busy} className="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-[13px] font-semibold ">Lưu</button>
-                                                    <button type="button" onClick={() => setEditing(null)} className="px-3 py-1.5 rounded-lg bg-surface-container text-[13px] font-semibold ">Hủy</button>
-                                                </div>
-                                            </form>
-                                        ) : (
-                                            <button type="button" disabled={!board.canGrade}
-                                                onClick={() => setEditing({ milestoneId: c.milestoneId, studentId: s.studentId, score: c.score ?? "", feedback: c.feedback ?? "" })}
-                                                className="block mt-1.5 text-left disabled:cursor-default" title={board.canGrade ? "Bấm để chấm điểm" : "Chỉ chấm khi đợt đang thực hiện"}>
-                                                <span className="text-lg font-semibold tabular-nums">{c.score ?? "—"}</span>
-                                                {board.canGrade && <span className="ml-1 text-[13px] font-bold text-primary">{c.score == null ? "Chấm" : "Sửa"}</span>}
-                                            </button>
-                                        )}
-                                    </td>
-                                );
-                            })}
-                            <td className="px-4 py-3 align-top">
-                                <span className="text-lg font-semibold tabular-nums">{s.weightedScore ?? "—"}</span>
-                                {s.weightedScore != null && !s.complete && <span className="block text-[13px] font-bold text-outline">chưa chấm đủ các mốc</span>}
-                            </td>
-                        </tr>
-                    ))}
-                    {board.students.length === 0 && (
-                        <tr><td colSpan={ms.length + 2} className="px-4 py-8 text-center text-xs font-bold text-outline">Đề tài chưa có sinh viên được duyệt.</td></tr>
-                    )}
-                </tbody>
-            </table>
+  const ms = board.milestones;
+  const [target, setTarget] = useState(() => nextPending(board));
+  const [draft, setDraft] = useState({ score: "", feedback: "" });
+  const [error, setError] = useState("");
+  const current = targetOf(board, target);
+  const waiting = board.students.reduce((n, s) => n + s.cells.filter((c) => c.submittedAt && c.score == null).length, 0);
+
+  const open = (studentId, milestoneId) => {
+    const t = targetOf(board, { studentId, milestoneId });
+    setTarget({ studentId, milestoneId });
+    setDraft({ score: t?.cell?.score ?? "", feedback: t?.cell?.feedback ?? "" });
+    setError("");
+  };
+
+  const save = async (goNext) => {
+    const score = Number(String(draft.score).replace(",", "."));
+    if (draft.score === "" || Number.isNaN(score) || score < 0 || score > 10) {
+      setError("Nhập điểm từ 0 đến 10.");
+      return;
+    }
+    const next = goNext ? nextPending(board, target) : null;
+    const ok = await onGrade({ milestoneId: target.milestoneId, studentId: target.studentId, score, feedback: draft.feedback });
+    if (ok && next) open(next.studentId, next.milestoneId);
+    else if (ok) setError("");
+  };
+
+  return (
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-center gap-2">
+        <StatusChip tone={waiting ? "warning" : "success"}>{waiting ? `${waiting} bài đã nộp đang chờ chấm` : "Không có bài nào chờ chấm"}</StatusChip>
+        {!board.canGrade && <StatusChip tone="neutral">Chỉ chấm được khi đợt đang thực hiện</StatusChip>}
+      </div>
+
+      <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_320px] items-start">
+        <div className="overflow-x-auto rounded-2xl border border-outline-variant/60 bg-card">
+          <table className="data-table min-w-[640px]">
+            <thead>
+              <tr>
+                <th scope="col">Sinh viên</th>
+                {ms.map((m) => (
+                  <th key={m.id} scope="col">
+                    <span className="block text-on-surface">{m.title}</span>
+                    <span className="block font-normal">{m.weight != null ? `${m.weight}%` : "Không tính điểm"}, hạn {fmtDeadline(m.deadline)}</span>
+                  </th>
+                ))}
+                <th scope="col" className="text-right">Điểm đề xuất</th>
+              </tr>
+            </thead>
+            <tbody>
+              {board.students.map((s) => (
+                <tr key={s.studentId}>
+                  <th scope="row" className="font-normal">
+                    <span className="block font-semibold">{s.fullName}</span>
+                    <span className="text-[13px] text-outline">{s.studentCode}</span>
+                  </th>
+                  {s.cells.map((c, i) => {
+                    const st = cellState(c, ms[i]);
+                    const on = target?.studentId === s.studentId && target?.milestoneId === c.milestoneId;
+                    return (
+                      <td key={c.milestoneId}>
+                        <button type="button" disabled={!board.canGrade} onClick={() => open(s.studentId, c.milestoneId)}
+                          aria-pressed={on} aria-label={`${ms[i].title} của ${s.fullName}: ${c.score != null ? `${fmtScore(c.score)} điểm` : st.label}`}
+                          className={`w-full text-left rounded-lg border px-2 py-1.5 min-h-11 disabled:cursor-default ${on ? "border-primary bg-primary-container/60" : "border-transparent enabled:hover:border-outline-variant"}`}>
+                          <span className="block text-lg font-semibold tabular-nums">{fmtScore(c.score)}</span>
+                          <StatusChip tone={st.tone}>{st.label}</StatusChip>
+                        </button>
+                      </td>
+                    );
+                  })}
+                  <td className="text-right">
+                    <span className="block text-lg font-bold tabular-nums">{fmtScore(s.weightedScore)}</span>
+                    {s.weightedScore != null && !s.complete && <span className="text-[13px] text-outline">chưa chấm đủ</span>}
+                  </td>
+                </tr>
+              ))}
+              {board.students.length === 0 && (
+                <tr><td colSpan={ms.length + 2} className="text-center text-on-surface-variant py-8">Đề tài chưa có sinh viên được duyệt.</td></tr>
+              )}
+            </tbody>
+          </table>
         </div>
-    );
+
+        <aside className="bg-card border border-outline-variant/60 rounded-2xl p-5 space-y-4" aria-label="Chấm bài">
+          {!current ? (
+            <p className="text-[15px] text-on-surface-variant">
+              {board.canGrade ? "Bấm một ô trong bảng để chấm. Ô \"Chờ chấm\" là bài sinh viên đã nộp." : "Đợt chưa ở trạng thái đang thực hiện nên chưa chấm được."}
+            </p>
+          ) : (
+            <>
+              <div>
+                <p className="text-[13px] text-outline">
+                  {current.milestone.title}{current.cell?.submittedAt ? `, nộp ${fmtDeadline(current.cell.submittedAt)}${current.cell.late ? " (trễ hạn)" : ""}` : ", chưa nộp"}
+                </p>
+                <h3 className="text-xl font-semibold">{current.student.fullName}</h3>
+              </div>
+              <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
+                Điểm, thang 10
+                <input type="number" min="0" max="10" step="0.25" inputMode="decimal" value={draft.score}
+                  onChange={(e) => setDraft({ ...draft, score: e.target.value })}
+                  className="w-32 rounded-xl border border-outline-variant bg-card px-3 py-2 text-2xl font-semibold tabular-nums" />
+              </label>
+              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Điểm nhanh">
+                {QUICK.map((q) => (
+                  <button key={q} type="button" onClick={() => setDraft({ ...draft, score: String(q) })}
+                    className={`min-w-11 min-h-10 rounded-lg border text-[15px] ${Number(draft.score) === q && draft.score !== "" ? "bg-ink text-on-ink border-ink" : "border-outline-variant hover:bg-surface-container"}`}>
+                    {fmtScore(q)}
+                  </button>
+                ))}
+              </div>
+              <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
+                Nhận xét cho sinh viên
+                <textarea rows={4} value={draft.feedback} onChange={(e) => setDraft({ ...draft, feedback: e.target.value })}
+                  placeholder="Điểm mạnh, điều cần sửa trước mốc sau"
+                  className="rounded-xl border border-outline-variant bg-card px-3 py-2 text-[15px] font-normal" />
+              </label>
+              {error && <p className="text-[15px] text-error" role="alert">{error}</p>}
+              <div className="flex flex-wrap gap-2">
+                <Button variant="primary" loading={busy} onClick={() => save(true)}>Lưu và sang bài tiếp</Button>
+                <Button loading={busy} onClick={() => save(false)}>Lưu điểm</Button>
+              </div>
+            </>
+          )}
+        </aside>
+      </div>
+
+      <details className="rounded-2xl border border-outline-variant/60 bg-card">
+        <summary className="cursor-pointer px-5 py-3 text-[15px] font-semibold">Sửa hoặc xóa mốc ({ms.length})</summary>
+        <ul className="divide-y divide-outline-variant/40 px-5 pb-3">
+          {ms.map((m) => (
+            <li key={m.id} className="py-3 flex flex-wrap items-center justify-between gap-3">
+              <span className="text-[15px]"><span className="font-semibold">{m.title}</span>, hạn {fmtDeadline(m.deadline)}{m.weight != null ? `, ${m.weight}%` : ""}</span>
+              <span className="flex gap-2">
+                <Button size="sm" onClick={() => onEdit(m)}>Sửa</Button>
+                <Button size="sm" variant="danger" onClick={() => onDelete(m)}>Xóa</Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
 }
