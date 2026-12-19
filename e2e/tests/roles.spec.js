@@ -6,7 +6,7 @@ test.describe("Trang chính theo vai trò", () => {
   test("sinh viên", async ({ page }) => {
     const problems = watchPageProblems(page);
     await login(page, "student");
-    await visitAll(page, ["/", "/topics", "/my-registrations", "/progress", "/calendar", "/discussion", "/notifications", "/profile"], problems);
+    await visitAll(page, ["/", "/topics", "/my-team", "/my-registrations", "/progress", "/calendar", "/discussion", "/notifications", "/profile"], problems);
   });
 
   test("giảng viên (OTP)", async ({ page }) => {

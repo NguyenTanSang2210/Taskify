@@ -1,5 +1,6 @@
 package com.taskify.entity;
 
+import com.taskify.entity.enums.TeamMode;
 import com.taskify.entity.enums.WorkspaceStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
@@ -44,4 +45,18 @@ public class Workspace {
 
     @Column(nullable = false)
     private boolean active = true;
+
+    /** P5-B1: đăng ký từng người hay theo nhóm. */
+    @Enumerated(EnumType.STRING)
+    @JdbcTypeCode(SqlTypes.VARCHAR)
+    @Column(name = "team_mode", nullable = false, length = 20)
+    private TeamMode teamMode = TeamMode.INDIVIDUAL;
+
+    /** Số thành viên tối đa của một nhóm (tính cả nhóm trưởng). */
+    @Column(name = "max_team_size", nullable = false)
+    private int maxTeamSize = 3;
+
+    public boolean isTeamMode() {
+        return teamMode == TeamMode.TEAM;
+    }
 }

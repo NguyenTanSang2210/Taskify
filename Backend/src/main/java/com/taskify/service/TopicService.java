@@ -242,6 +242,7 @@ public class TopicService {
             if (topic.getWorkspace() != null) {
                 topicMap.put("workspaceId", topic.getWorkspace().getId());
                 topicMap.put("workspaceName", topic.getWorkspace().getName());
+                topicMap.put("teamMode", topic.getWorkspace().getTeamMode() == null ? null : topic.getWorkspace().getTeamMode().name());
             }
             
             // Basic lecturer info to avoid full entity deep nesting in this specific map

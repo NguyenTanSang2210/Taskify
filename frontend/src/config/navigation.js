@@ -8,6 +8,7 @@ export const ROLE_SECTIONS = {
       { to: "/progress", icon: "view_kanban", label: "Tiến độ" },
       { to: "/project-space", icon: "tactic", label: "Nộp bài và mốc" },
       { to: "/topics", icon: "menu_book", label: "Tìm đề tài" },
+      { to: "/my-team", icon: "group", label: "Nhóm đồ án" },
       { to: "/my-registrations", icon: "verified", label: "Đăng ký của tôi" },
       { to: "/calendar", icon: "calendar_month", label: "Lịch" },
       { to: "/project-chat", icon: "chat_bubble", label: "Nhắn tin với giảng viên" },

@@ -7,6 +7,7 @@ import { useAuth } from "../context/AuthContext";
 import useLoadEffect from "../hooks/useLoadEffect";
 import { TOPIC_STATUS, statusOptions } from "../constants/status";
 import useDebouncedValue from "../hooks/useDebouncedValue";
+import { confirmAction } from "../confirm";
 
 export default function StudentTopicPage() {
   const { user } = useAuth();
@@ -61,11 +62,19 @@ export default function StudentTopicPage() {
       setNotice({ type: "warning", message: "Vui lòng đăng nhập bằng tài khoản Sinh viên để đăng ký." });
       return;
     }
+    const topic = topics.find((t) => t.id === topicId);
+    const forTeam = topic?.teamMode === "TEAM";
+    if (forTeam && !(await confirmAction({
+      title: "Đăng ký đề tài cho cả nhóm?",
+      message: `Mọi thành viên trong nhóm của bạn sẽ cùng đăng ký "${topic.title}". Chỉ nhóm trưởng đăng ký được.`,
+      confirmLabel: "Đăng ký cho nhóm",
+      cancelLabel: "Để sau",
+    }))) return;
     setLoadingId(topicId);
     try {
       await registrationApi.registerTopic(studentId, topicId);
       await load();
-      setNotice({ type: "success", message: "Đăng ký đề tài thành công!" });
+      setNotice({ type: "success", message: forTeam ? "Đã đăng ký đề tài cho cả nhóm." : "Đăng ký đề tài thành công!" });
     } catch (e) {
       console.error(e);
       setNotice({ type: "danger", message: e.message || "Có lỗi khi đăng ký. Vui lòng thử lại." });

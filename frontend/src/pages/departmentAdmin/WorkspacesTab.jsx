@@ -1,7 +1,7 @@
-import { getWorkspaceStatusLabel } from './helpers';
+import { TEAM_OPTIONS, canChangeTeamMode, getWorkspaceStatusLabel, teamOptionOf } from './helpers';
 
 /** Tab "workspaces" của DepartmentAdminPage (tách ở P3-11; dữ liệu + xử lý ở useDepartmentAdmin). */
-export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, createWorkspace, transitionWorkspace, nextWorkspaceStatus }) {
+export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, createWorkspace, updateWorkspaceTeam, transitionWorkspace, nextWorkspaceStatus }) {
     return (
                     <div className="p-10 space-y-12 animate-in slide-in-from-bottom-4 duration-500">
                         <section className="bg-surface-container-low/30 p-8 rounded-2xl border border-outline-variant/5">
@@ -32,6 +32,12 @@ export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, creat
                                     <label htmlFor="workspacestab-input-33" className="text-[13px] font-semibold text-outline ml-1">Ngày bắt đầu</label>
                                     <input id="workspacestab-input-33" type="datetime-local" className="w-full px-5 py-3.5 bg-card border border-outline-variant/10 focus:border-primary focus:ring-0 rounded-xl text-[13px] font-bold outline-none" value={wsCreate.startAt} onChange={(e) => setWsCreate(s => ({ ...s, startAt: e.target.value }))} />
                                 </div>
+                                <div className="lg:col-span-3 space-y-1.5">
+                                    <label htmlFor="workspacestab-team" className="text-[13px] font-semibold text-outline ml-1">Cách đăng ký đề tài</label>
+                                    <select id="workspacestab-team" className="w-full px-4 py-3.5 bg-card border border-outline-variant/10 focus:border-primary focus:ring-0 rounded-xl text-sm font-semibold outline-none" value={wsCreate.teamOption} onChange={(e) => setWsCreate(s => ({ ...s, teamOption: e.target.value }))}>
+                                        {TEAM_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                                    </select>
+                                </div>
                                 <div className="lg:col-span-2">
                                    <button onClick={createWorkspace} className="w-full py-3.5 bg-primary text-on-primary rounded-xl font-semibold text-[13px] shadow-lg shadow-primary/20 hover:scale-105 active:scale-95 transition-all">Tạo Workspace</button>
                                 </div>
@@ -47,6 +53,7 @@ export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, creat
                                             <th className="px-8 py-5 text-[13px] font-semibold text-outline">Workspace</th>
                                             <th className="px-8 py-5 text-[13px] font-semibold text-outline">Học kỳ</th>
                                             <th className="px-8 py-5 text-[13px] font-semibold text-outline">Giai đoạn</th>
+                                            <th className="px-8 py-5 text-[13px] font-semibold text-outline">Cách đăng ký</th>
                                             <th className="px-8 py-5 text-[13px] font-semibold text-outline text-right">Lộ trình & Thao tác</th>
                                         </tr>
                                     </thead>
@@ -67,6 +74,15 @@ export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, creat
                                                           <span className="w-2 h-2 rounded-full bg-primary/40"></span>
                                                           <span className="text-[13px] font-semibold ">{getWorkspaceStatusLabel(w.status)}</span>
                                                        </div>
+                                                    </td>
+                                                    <td className="px-8 py-6">
+                                                       <label htmlFor={`ws-team-${w.id}`} className="sr-only">Cách đăng ký của {w.name}</label>
+                                                       <select id={`ws-team-${w.id}`} value={teamOptionOf(w)} disabled={!canChangeTeamMode(w.status)}
+                                                          title={canChangeTeamMode(w.status) ? undefined : 'Chỉ đổi được khi đợt là bản nháp hoặc đang mở đề tài'}
+                                                          onChange={(e) => updateWorkspaceTeam(w.id, e.target.value)}
+                                                          className="min-h-9 rounded-lg border border-outline-variant bg-card px-2 text-[13px] font-semibold text-on-surface disabled:opacity-60">
+                                                          {TEAM_OPTIONS.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+                                                       </select>
                                                     </td>
                                                     <td className="px-8 py-6 text-right">
                                                        <div className="inline-flex gap-2">

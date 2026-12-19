@@ -6,6 +6,7 @@ import RequireRole from "../components/RequireRole";
 const StudentTopicsPage = lazy(() => import("../pages/StudentTopicPage"));
 const StudentProgressPage = lazy(() => import("../pages/StudentProgressPage"));
 const StudentMyRegistrationsPage = lazy(() => import("../pages/StudentMyRegistrationsPage"));
+const MyTeamPage = lazy(() => import("../pages/MyTeamPage"));
 const StudentProgressDetailPage = lazy(() => import("../pages/StudentProgressDetailPage"));
 const LecturerRegistrationsPage = lazy(() => import("../pages/LecturerRegistrationPage"));
 const LecturerTopicsPage = lazy(() => import("../pages/LecturerTopicsPage"));
@@ -57,6 +58,7 @@ export default function AppRoutes({ roleName }) {
         <Route path="/dashboard" element={<DashboardPage />} />
         <Route path="/progress" element={only("STUDENT", <StudentProgressPage />)} />
         <Route path="/my-registrations" element={only("STUDENT", <StudentMyRegistrationsPage />)} />
+        <Route path="/my-team" element={only("STUDENT", <MyTeamPage />)} />
         <Route path="/progress-detail" element={only("STUDENT", <StudentProgressDetailPage />)} />
         <Route path="/lecturer" element={only("LECTURER", <LecturerRegistrationsPage />)} />
         <Route path="/lecturer-topics" element={only("LECTURER", <LecturerTopicsPage />)} />

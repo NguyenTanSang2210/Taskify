@@ -22,6 +22,9 @@ public class TopicRegistrationDTO {
     private Long studentId;
     private Long reviewerId;
     private String reviewerName;
+    /** P5-B1: đăng ký thuộc nhóm nào (null: cá nhân). */
+    private Long teamId;
+    private String teamName;
 
     // P2-13 — do GradeService điền (chỉ với đăng ký đã duyệt)
     /** OPEN | LOCKED | UNLOCKED | NOT_GRADING — xem {@link com.taskify.service.GradeService}. */
@@ -55,6 +58,11 @@ public class TopicRegistrationDTO {
             }
         }
         
+        if (reg.getTeam() != null) {
+            this.teamId = reg.getTeam().getId();
+            this.teamName = reg.getTeam().getName();
+        }
+
         if (reg.getReviewer() != null) {
             this.reviewerId = reg.getReviewer().getId();
             if (reg.getReviewer().getUser() != null) {

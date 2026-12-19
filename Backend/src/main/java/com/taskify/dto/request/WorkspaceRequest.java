@@ -1,6 +1,9 @@
 package com.taskify.dto.request;
 
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.Size;
 
@@ -18,12 +21,19 @@ public record WorkspaceRequest(
         @Size(max = 50, message = "Học kỳ tối đa 50 ký tự") String semester,
         @FieldLabel("Trạng thái hoạt động") Boolean active,
         @FieldLabel("Ngày bắt đầu") LocalDateTime startAt,
-        @FieldLabel("Ngày kết thúc") LocalDateTime endAt) {
+        @FieldLabel("Ngày kết thúc") LocalDateTime endAt,
+        @FieldLabel("Chế độ đăng ký") @Pattern(regexp = "(?i)INDIVIDUAL|TEAM", message = "Chế độ đăng ký chỉ là INDIVIDUAL hoặc TEAM") String teamMode,
+        @FieldLabel("Số thành viên tối đa") @Min(value = 2, message = "Nhóm tối đa phải từ 2 người") @Max(value = 10, message = "Nhóm tối đa 10 người") Integer maxTeamSize) {
 
     public WorkspaceRequest {
         name = Texts.blankToNull(name);
         type = Texts.trim(type);
         semester = Texts.trim(semester);
+    }
+
+    /** Có đổi cách đăng ký (từng người / nhóm) không — chỉ được khi đợt còn ở bản nháp hoặc mở đề tài. */
+    public boolean touchesTeamFields() {
+        return teamMode != null || maxTeamSize != null;
     }
 
     /** Có sửa thông tin chỉ được đổi khi đợt còn là bản nháp không. */

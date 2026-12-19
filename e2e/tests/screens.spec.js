@@ -41,7 +41,7 @@ test.describe("Ảnh chụp giao diện", () => {
 
   test("sinh viên", async ({ page }) => {
     await login(page, "student");
-    await capture(page, "sinhvien", ["/dashboard", "/topics", "/progress", "/project-space", "/my-registrations", "/profile"]);
+    await capture(page, "sinhvien", ["/dashboard", "/topics", "/progress", "/project-space", "/my-team", "/my-registrations", "/profile"]);
   });
 
   test("giảng viên", async ({ page }) => {

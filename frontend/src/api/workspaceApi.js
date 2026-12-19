@@ -4,6 +4,7 @@ import api from '../api';
 export const workspaceApi = {
     list: async () => (await api.get('/workspaces')).data,
     create: async (payload) => (await api.post('/workspaces', payload)).data,
+    update: async (workspaceId, payload) => (await api.put(`/workspaces/${workspaceId}`, payload)).data,
     transition: async (workspaceId, to) =>
         (await api.post(`/workspaces/${workspaceId}/transition`, null, { params: { to } })).data,
     listClasses: async (workspaceId) => (await api.get('/workspace-classes', { params: { workspaceId } })).data,

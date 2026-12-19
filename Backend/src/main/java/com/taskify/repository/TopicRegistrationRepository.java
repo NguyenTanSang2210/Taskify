@@ -34,12 +34,12 @@ public interface TopicRegistrationRepository extends JpaRepository<TopicRegistra
     @Query("select r from TopicRegistration r where r.id = :id")
     Optional<TopicRegistration> findByIdForUpdate(@Param("id") Long id);
 
-    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {"student", "student.user", "topic", "topic.lecturer", "topic.lecturer.user", "topic.workspace", "reviewer", "reviewer.user"})
+    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {"student", "student.user", "topic", "topic.lecturer", "topic.lecturer.user", "topic.workspace", "reviewer", "reviewer.user", "team"})
     List<TopicRegistration> findByTopic_Id(Long topicId);
 
     Optional<TopicRegistration> findTopByStudent_IdAndTopic_IdOrderByRegisteredAtDesc(Long studentId, Long topicId);
 
-    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {"student", "student.user", "topic", "topic.lecturer", "topic.lecturer.user", "topic.workspace", "reviewer", "reviewer.user"})
+    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {"student", "student.user", "topic", "topic.lecturer", "topic.lecturer.user", "topic.workspace", "reviewer", "reviewer.user", "team"})
     List<TopicRegistration> findByStudent_IdOrderByRegisteredAtDesc(Long studentId);
 
     boolean existsByTopic_IdAndApprovedTrue(Long topicId);
@@ -50,6 +50,14 @@ public interface TopicRegistrationRepository extends JpaRepository<TopicRegistra
     boolean existsByStudent_IdAndTopic_Workspace_IdAndApprovedTrue(Long studentId, Long workspaceId);
 
     long countByTopic_IdAndApprovedTrue(Long topicId);
+
+    /** P5-B1: các dòng đăng ký của một nhóm với một đề tài (mỗi thành viên một dòng). */
+    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {"student", "student.user"})
+    List<TopicRegistration> findByTeam_IdAndTopic_Id(Long teamId, Long topicId);
+
+    /** Nhóm có đăng ký đang chờ hoặc đã được duyệt không (khi đó không đổi thành viên được). */
+    @Query("select count(r) > 0 from TopicRegistration r where r.team.id = :teamId and (r.approved is null or r.approved = true)")
+    boolean teamHasActiveRegistration(@Param("teamId") Long teamId);
     long countByTopic_IdAndApprovedTrueAndScoreIsNull(Long topicId);
 
     /** Số đăng ký theo trạng thái của nhiều đề tài trong MỘT câu (trang danh sách đề tài). */

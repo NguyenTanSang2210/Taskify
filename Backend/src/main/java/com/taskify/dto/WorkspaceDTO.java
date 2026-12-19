@@ -17,6 +17,8 @@ public class WorkspaceDTO {
     private LocalDateTime endAt;
     private WorkspaceStatus status;
     private boolean active;
+    private String teamMode;
+    private int maxTeamSize;
 
     public WorkspaceDTO(Workspace ws) {
         if (ws == null) return;
@@ -28,6 +30,8 @@ public class WorkspaceDTO {
         this.endAt = ws.getEndAt();
         this.status = ws.getStatus();
         this.active = ws.isActive();
+        this.teamMode = ws.getTeamMode() == null ? null : ws.getTeamMode().name();
+        this.maxTeamSize = ws.getMaxTeamSize();
         if (ws.getDepartment() != null) {
             this.departmentId = ws.getDepartment().getId();
             this.departmentName = ws.getDepartment().getName();

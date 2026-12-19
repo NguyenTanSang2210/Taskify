@@ -51,6 +51,10 @@ class QueryCountIT extends AbstractSecurityIT {
     @Autowired private JdbcTemplate jdbc;
     @Autowired private NotificationRepository notificationRepo;
     @Autowired private ProgressReportRepository progressRepo;
+    @Autowired private com.taskify.repository.WorkspaceClassRepository workspaceClassRepo;
+    @Autowired private com.taskify.repository.TeamRepository teamRepo;
+    @Autowired private com.taskify.repository.TeamMemberRepository teamMemberRepo;
+    @Autowired private com.taskify.repository.TeamInvitationRepository teamInvitationRepo;
 
     private Department dept;
     private Workspace workspace;
@@ -69,7 +73,13 @@ class QueryCountIT extends AbstractSecurityIT {
         dept = newDepartment("QC");
         AcademicClass cls = newClass(dept);
         Workspace ws = newWorkspace(dept, "IN_PROGRESS");
+        ws.setTeamMode(com.taskify.entity.enums.TeamMode.TEAM);
+        ws = workspaceRepo.save(ws);
         workspace = ws;
+        com.taskify.entity.WorkspaceClass wc = new com.taskify.entity.WorkspaceClass();
+        wc.setWorkspace(ws);
+        wc.setAcademicClass(cls);
+        workspaceClassRepo.save(wc);
         lecturer = newLecturer("lqc", dept);
         for (int i = 0; i < 6; i++) {
             Lecturer owner = i == 0 ? lecturer : newLecturer("lqc" + i, dept);
@@ -79,6 +89,26 @@ class QueryCountIT extends AbstractSecurityIT {
         for (Topic t : topics) {
             for (int i = 0; i < 3; i++) newRegistration(students.get((topics.indexOf(t) + i) % 6), t, i == 0 ? Boolean.TRUE : null);
         }
+        // P5-B1: nhóm 3 người (SV0 trưởng) và một lời mời đang chờ gửi SV3
+        com.taskify.entity.Team team = new com.taskify.entity.Team();
+        team.setWorkspace(ws);
+        team.setName("Nhóm QC");
+        team.setLeader(students.get(0));
+        team.setCreatedAt(java.time.LocalDateTime.now());
+        team = teamRepo.save(team);
+        for (int i = 0; i < 3; i++) {
+            com.taskify.entity.TeamMember m = new com.taskify.entity.TeamMember();
+            m.setTeam(team);
+            m.setWorkspace(ws);
+            m.setStudent(students.get(i));
+            m.setJoinedAt(java.time.LocalDateTime.now());
+            teamMemberRepo.save(m);
+        }
+        com.taskify.entity.TeamInvitation inv = new com.taskify.entity.TeamInvitation();
+        inv.setTeam(team);
+        inv.setStudent(students.get(3));
+        inv.setCreatedAt(java.time.LocalDateTime.now());
+        teamInvitationRepo.save(inv);
         for (int i = 0; i < 30; i++) {
             Notification n = new Notification();
             n.setUser(students.get(0).getUser());
@@ -114,6 +144,9 @@ class QueryCountIT extends AbstractSecurityIT {
         jdbc.update("delete from workspace_classes where workspace_id in " + ws);
         jdbc.update("delete from progress_report where topic_id in " + tps);
         jdbc.update("delete from topic_registration where topic_id in " + tps);
+        jdbc.update("delete from team_invitations where team_id in (select id from (select id from teams where workspace_id in " + ws + ") z)");
+        jdbc.update("delete from team_members where workspace_id in " + ws);
+        jdbc.update("delete from teams where workspace_id in " + ws);
         jdbc.update("delete from topics where workspace_id in " + ws);
         jdbc.update("delete from workspaces where department_id = " + d);
         jdbc.update("delete from students where id in " + users);
@@ -151,6 +184,8 @@ class QueryCountIT extends AbstractSecurityIT {
         // 3 danh sách + 3 số đếm, không phụ thuộc số dòng (join fetch), cộng phần xác thực của mọi request
         report("Hàng đợi giảng viên (3 đăng ký, 10 báo cáo)", statements(get("/api/dashboard/lecturer/queue")
                 .header(AUTH, bearer(lecturer.getUser()))), 12);
+        // P5-B1: số câu cố định (đợt, nhóm của tôi, lời mời nhận, thành viên, lời mời đã gửi, khóa đăng ký) + xác thực
+        report("Nhóm của tôi (3 thành viên, 1 lời mời)", statements(get("/api/teams/mine").header(AUTH, bearer(student))), 12);
     }
 
     /**
@@ -205,7 +240,7 @@ class QueryCountIT extends AbstractSecurityIT {
                 {student, "/api/announcements"}, {student, "/api/notifications/mine?userId=" + student.getId()},
                 {student, "/api/notifications/recent?userId=" + student.getId()},
                 {student, "/api/notifications/count?userId=" + student.getId()},
-                {student, "/api/registration/mine?studentId=" + student.getId()},
+                {student, "/api/registration/mine?studentId=" + student.getId()}, {student, "/api/teams/mine"},
                 {student, "/api/progress/student/" + student.getId()}, {student, "/api/topics?studentId=" + student.getId()},
                 {student, "/api/users/" + lec.getId()},
         };

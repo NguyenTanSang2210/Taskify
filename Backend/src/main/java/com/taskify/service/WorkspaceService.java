@@ -4,6 +4,7 @@ import com.taskify.dto.WorkspaceDTO;
 import com.taskify.dto.request.WorkspaceRequest;
 import com.taskify.entity.Department;
 import com.taskify.entity.Workspace;
+import com.taskify.entity.enums.TeamMode;
 import com.taskify.entity.enums.WorkspaceStatus;
 import com.taskify.exception.ApiException;
 import com.taskify.exception.ErrorCodes;
@@ -95,6 +96,7 @@ public class WorkspaceService {
         if (body.active() != null) w.setActive(body.active());
         w.setStartAt(body.startAt());
         w.setEndAt(body.endAt());
+        applyTeamSettings(w, body);
         validatePeriod(w);
         
         Workspace saved = repo.save(w);
@@ -113,6 +115,10 @@ public class WorkspaceService {
             }
         }
         
+        if (body.touchesTeamFields() && !w.getStatus().allowsConfiguration()) {
+            throw ApiException.badRequest(ErrorCodes.WORKSPACE_PHASE, "Chỉ đổi cách đăng ký (từng người / theo nhóm) khi đợt còn là bản nháp hoặc đang mở đề tài.");
+        }
+        applyTeamSettings(w, body);
         if (body.name() != null) w.setName(body.name());
         if (body.type() != null) w.setType(body.type());
         if (body.semester() != null) w.setSemester(body.semester());
@@ -167,6 +173,13 @@ public class WorkspaceService {
                 throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cần có ít nhất một đề tài trong đợt trước khi mở đăng ký");
             }
         }
+    }
+
+    /** P5-B1: đăng ký từng người hay theo nhóm, và số thành viên tối đa của nhóm. */
+    private static void applyTeamSettings(Workspace w, WorkspaceRequest body) {
+        TeamMode mode = TeamMode.parse(body.teamMode());
+        if (mode != null) w.setTeamMode(mode);
+        if (body.maxTeamSize() != null) w.setMaxTeamSize(body.maxTeamSize());
     }
 
     private static void validatePeriod(Workspace w) {

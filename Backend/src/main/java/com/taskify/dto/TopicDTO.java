@@ -15,6 +15,9 @@ public class TopicDTO {
     private String lecturerName;
     private Long workspaceId;
     private String workspaceName;
+    /** P5-B1: đợt đăng ký từng người (INDIVIDUAL) hay theo nhóm (TEAM). */
+    private String teamMode;
+    private Integer maxTeamSize;
 
     public TopicDTO(Topic t) {
         if (t == null) return;
@@ -32,6 +35,8 @@ public class TopicDTO {
         if (t.getWorkspace() != null) {
             this.workspaceId = t.getWorkspace().getId();
             this.workspaceName = t.getWorkspace().getName();
+            this.teamMode = t.getWorkspace().getTeamMode() == null ? null : t.getWorkspace().getTeamMode().name();
+            this.maxTeamSize = t.getWorkspace().getMaxTeamSize();
         }
     }
 }

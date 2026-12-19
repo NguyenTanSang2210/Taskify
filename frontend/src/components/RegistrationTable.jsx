@@ -72,6 +72,12 @@ export default function RegistrationTable({ data, onApproveClick, onRejectClick,
                          <span className="text-[13px] font-bold text-outline tracking-tight mt-0.5">
                            {r.studentCode}
                          </span>
+                         {r.teamName && (
+                           <span className="mt-1 inline-flex w-fit items-center gap-1 rounded-md bg-primary-container px-2 text-[13px] font-semibold text-on-primary-container">
+                             <span className="material-symbols-outlined text-[16px]" aria-hidden="true">group</span>
+                             Nhóm {r.teamName}
+                           </span>
+                         )}
                        </div>
                     </div>
                   </td>

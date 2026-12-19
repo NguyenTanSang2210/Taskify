@@ -31,7 +31,7 @@ export default function RegistrationReviewModal({ closeModal, gradeFeedback, gra
               </div>
               <div>
                  <p className="text-sm font-semibold text-on-surface leading-none">{selectedReg.studentName}</p>
-                 <p className="text-[13px] text-outline font-bold mt-1.5 ">MSSV: {selectedReg.studentCode}</p>
+                 <p className="text-[13px] text-outline font-bold mt-1.5 ">MSSV: {selectedReg.studentCode}{selectedReg.teamName ? ` · Nhóm ${selectedReg.teamName}` : ""}</p>
               </div>
            </div>
     
@@ -53,7 +53,11 @@ export default function RegistrationReviewModal({ closeModal, gradeFeedback, gra
               </div>
            ) : modalAction !== "grade" ? (
               <p className="text-sm font-medium text-on-surface-variant leading-relaxed">
-                 Bạn đang chuẩn bị hệ thống để <strong>{modalAction === "approve" ? "PHÊ DUYỆT" : "TỪ CHỐI"}</strong> yêu cầu của sinh viên này. Thao tác này sẽ cập nhật trạng thái đề tài và gửi thông báo cho sinh viên.
+                 {selectedReg.teamName ? (
+                    <>Đây là đăng ký của nhóm <strong>{selectedReg.teamName}</strong>. Bạn sẽ {modalAction === "approve" ? "duyệt" : "từ chối"} cả nhóm một lần, mọi thành viên đều nhận thông báo. Điểm vẫn chấm riêng từng người.</>
+                 ) : (
+                    <>Bạn sắp {modalAction === "approve" ? "duyệt" : "từ chối"} đăng ký của sinh viên này. Sinh viên sẽ nhận thông báo.</>
+                 )}
               </p>
            ) : (
               <div className="space-y-6">
@@ -132,7 +136,7 @@ export default function RegistrationReviewModal({ closeModal, gradeFeedback, gra
              } hover:scale-105 active:scale-95 disabled:opacity-50`}
              disabled={!!loadingId}
            >
-             {loadingId === selectedReg.id ? "Đang xử lý..." : modalAction === "approve" ? "Duyệt ngay" : modalAction === "reject" ? "Từ chối ngay" : modalAction === "revision" ? "Gửi yêu cầu" : "Lưu kết quả"}
+             {loadingId === selectedReg.id ? "Đang xử lý..." : modalAction === "approve" ? (selectedReg.teamName ? "Duyệt cả nhóm" : "Duyệt ngay") : modalAction === "reject" ? (selectedReg.teamName ? "Từ chối cả nhóm" : "Từ chối ngay") : modalAction === "revision" ? "Gửi yêu cầu" : "Lưu kết quả"}
            </button>
         </div>
       </div>

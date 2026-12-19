@@ -47,4 +47,9 @@ public class TopicRegistration {
 
     @Column(name = "feedback", columnDefinition = "TEXT")
     private String feedback;
+
+    /** P5-B1: đăng ký thuộc nhóm nào (null: đăng ký cá nhân). Mỗi thành viên có dòng riêng để chấm điểm cá nhân. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "team_id")
+    private Team team;
 }

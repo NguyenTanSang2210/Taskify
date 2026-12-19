@@ -6,7 +6,7 @@ import useLoadEffect from '../../hooks/useLoadEffect';
 import userApi from '../../api/userApi';
 import { topicApi } from '../../api/topicApi';
 import { useLocation } from 'react-router-dom';
-import { getWorkspaceStatusLabel, NEXT_WORKSPACE_STATUS } from './helpers';
+import { getWorkspaceStatusLabel, NEXT_WORKSPACE_STATUS, teamPayloadOf } from './helpers';
 import { confirmAction } from "../../confirm";
 
 /** Trạng thái + xử lý của DepartmentAdminPage (tách ở P3-11). */
@@ -25,7 +25,7 @@ export function useDepartmentAdmin() {
     const [workspaces, setWorkspaces] = useState([]);
     const [classes, setClasses] = useState([]);
 
-    const [wsCreate, setWsCreate] = useState({ name: '', type: '', semester: '', startAt: '', endAt: '' });
+    const [wsCreate, setWsCreate] = useState({ name: '', type: '', semester: '', startAt: '', endAt: '', teamOption: 'INDIVIDUAL' });
     const [classCreate, setClassCreate] = useState({ code: '', name: '' });
 
     const [selectedWorkspaceId, setSelectedWorkspaceId] = useState('');
@@ -119,14 +119,28 @@ export function useDepartmentAdmin() {
                 type: wsCreate.type.trim() || null,
                 semester: wsCreate.semester.trim() || null,
                 startAt: wsCreate.startAt || null,
-                endAt: wsCreate.endAt || null
+                endAt: wsCreate.endAt || null,
+                ...teamPayloadOf(wsCreate.teamOption)
             };
             await workspaceApi.create(payload);
             setNotice({ type: 'success', message: 'Đã khởi tạo Không gian làm việc mới.' });
-            setWsCreate({ name: '', type: '', semester: '', startAt: '', endAt: '' });
+            setWsCreate({ name: '', type: '', semester: '', startAt: '', endAt: '', teamOption: 'INDIVIDUAL' });
             await loadWorkspaces();
         } catch (error) {
             setNotice({ type: 'danger', message: error.message || 'Lỗi tạo workspace' });
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const updateWorkspaceTeam = async (workspaceId, option) => {
+        setLoading(true);
+        try {
+            await workspaceApi.update(workspaceId, teamPayloadOf(option));
+            setNotice({ type: 'success', message: option === 'INDIVIDUAL' ? 'Đợt chuyển sang đăng ký từng người.' : 'Đợt chuyển sang đăng ký theo nhóm.' });
+            await loadWorkspaces();
+        } catch (error) {
+            setNotice({ type: 'danger', message: error.message || 'Không đổi được cách đăng ký' });
         } finally {
             setLoading(false);
         }
@@ -319,5 +333,5 @@ export function useDepartmentAdmin() {
 
     const fillRateLabel = deptStats?.fillRate == null ? '—' : `${String(deptStats.fillRate).replace('.', ',')}%`;
 
-    return { activeTab, setActiveTab, loading, setLoading, notice, setNotice, topics, setTopics, page, setPage, totalPages, setTotalPages, workspaces, setWorkspaces, classes, setClasses, wsCreate, setWsCreate, classCreate, setClassCreate, selectedWorkspaceId, setSelectedWorkspaceId, workspaceClasses, setWorkspaceClasses, lecturers, setLecturers, assignments, setAssignments, assignForm, setAssignForm, deptStats, setDeptStats, location, selectedWorkspace, selectedWorkspaceStatus, canConfigureSelectedWorkspace, loadTopics, toggleTopicStatus, loadWorkspaces, loadClasses, createWorkspace, transitionWorkspace, createClass, loadWorkspaceClasses, assignClassToWorkspace, unassignClassFromWorkspace, loadLecturers, loadAssignments, loadDeptStats, assignLecturer, revokeAssignment, activeClassIds, nextWorkspaceStatus, availableClassesToAssign, fillRateLabel };
+    return { activeTab, setActiveTab, loading, setLoading, notice, setNotice, topics, setTopics, page, setPage, totalPages, setTotalPages, workspaces, setWorkspaces, classes, setClasses, wsCreate, setWsCreate, classCreate, setClassCreate, selectedWorkspaceId, setSelectedWorkspaceId, workspaceClasses, setWorkspaceClasses, lecturers, setLecturers, assignments, setAssignments, assignForm, setAssignForm, deptStats, setDeptStats, location, selectedWorkspace, selectedWorkspaceStatus, canConfigureSelectedWorkspace, loadTopics, toggleTopicStatus, loadWorkspaces, loadClasses, createWorkspace, updateWorkspaceTeam, transitionWorkspace, createClass, loadWorkspaceClasses, assignClassToWorkspace, unassignClassFromWorkspace, loadLecturers, loadAssignments, loadDeptStats, assignLecturer, revokeAssignment, activeClassIds, nextWorkspaceStatus, availableClassesToAssign, fillRateLabel };
 }

@@ -38,7 +38,7 @@ export default function StudentMyRegistrationsPage() {
   useLoadEffect(load);
 
   const handleCancel = async (regId) => {
-    if (!(await confirmAction({ title: "Hủy đăng ký đề tài?", message: "Thao tác này không thể hoàn tác. Bạn sẽ cần đăng ký lại nếu muốn tham gia đề tài.", confirmLabel: "Hủy đăng ký", cancelLabel: "Giữ đăng ký", danger: true }))) return;
+    if (!(await confirmAction({ title: "Hủy đăng ký đề tài?", message: "Thao tác này không thể hoàn tác. Với đăng ký theo nhóm, chỉ nhóm trưởng hủy được và hủy cho cả nhóm.", confirmLabel: "Hủy đăng ký", cancelLabel: "Giữ đăng ký", danger: true }))) return;
     try {
       await registrationApi.cancel(regId);
       await load();
@@ -143,7 +143,7 @@ export default function StudentMyRegistrationsPage() {
                         <tr key={r.id} className="group hover:bg-primary/[0.01] transition-colors">
                            <td className="px-8 py-6 max-w-sm">
                               <p className="text-sm font-semibold text-on-surface tracking-tight leading-snug group-hover:text-primary transition-colors">{r.topic?.title}</p>
-                              <p className="text-[13px] text-outline mt-1 font-bold">MÃ ĐĂNG KÝ: #{r.id}</p>
+                              <p className="text-[13px] text-outline mt-1 font-bold">Mã đăng ký #{r.id}{r.teamName ? ` · Nhóm ${r.teamName}` : ""}</p>
                            </td>
                            <td className="px-8 py-6">
                               <div className="flex items-center gap-3">
