@@ -23,7 +23,28 @@ async function capture(page, label, routes) {
       await page.waitForLoadState("networkidle");
       await page.waitForTimeout(300);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      if (overflow > 1) findings.push(`${label} ${route} (${variant.name}): tràn ngang ${overflow}px`);
+      if (overflow > 1) {
+        // phần tử thủ phạm: phần tử sâu nhất vượt mép phải mà phần tử cha không có thanh cuộn ngang riêng
+        const culprits = await page.evaluate(() => {
+          const out = [];
+          const scrolls = (el) => {
+            for (let p = el.parentElement; p; p = p.parentElement) {
+              const ox = getComputedStyle(p).overflowX;
+              if (ox === "auto" || ox === "scroll" || ox === "hidden") return true;
+            }
+            return false;
+          };
+          for (const el of document.querySelectorAll("body *")) {
+            const r = el.getBoundingClientRect();
+            if (r.right > window.innerWidth + 1 && r.width > 0 && !scrolls(el) && ![...el.children].some((c) => c.getBoundingClientRect().right > window.innerWidth + 1)) {
+              out.push(`${el.tagName.toLowerCase()}.${String(el.className).slice(0, 80)} "${(el.textContent || "").trim().slice(0, 30)}" right=${Math.round(r.right)}`);
+            }
+            if (out.length >= 3) break;
+          }
+          return out;
+        });
+        findings.push(`${label} ${route} (${variant.name}): tràn ngang ${overflow}px\n    ${culprits.join("\n    ")}`);
+      }
       const slug = route === "/" ? "home" : route.replace(/^\//, "").replace(/\//g, "-");
       await page.screenshot({ path: join(OUT, `${label}-${slug}-${variant.name}.png`), fullPage: true });
     }
