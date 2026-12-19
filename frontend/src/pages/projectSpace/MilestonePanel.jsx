@@ -52,7 +52,7 @@ export default function MilestonePanel({ topicId, isLecturer }) {
     const deleteMilestone = async (m) => {
         if (await confirmAction({ title: `Xóa mốc "${m.title}"?`, message: "Chỉ xóa được mốc chưa có bài nộp. Thao tác này không thể hoàn tác.", confirmLabel: "Xóa mốc", danger: true })) act(() => milestoneApi.delete(m.id), "Đã xóa mốc.");
     };
-    const grade = (g) => act(() => milestoneApi.grade(g.milestoneId, g.studentId, { score: Number(g.score), feedback: g.feedback }), "Đã lưu điểm.");
+    const grade = (g) => act(() => milestoneApi.grade(g.milestoneId, g.studentId, { score: Number(g.score), feedback: g.feedback, criteriaScores: g.criteriaScores || undefined }), "Đã lưu điểm.");
 
     if (!topicId || !board) return null;
     const weightWarning = isLecturer && board.weightTotal > 0 && board.weightTotal !== 100;

@@ -33,7 +33,11 @@ async function capture(page, label, routes) {
 test.describe("Ảnh chụp giao diện", () => {
   test.describe.configure({ timeout: 240_000 });
   test.beforeAll(() => mkdirSync(OUT, { recursive: true }));
-  test.afterAll(() => writeFileSync(join(OUT, "report.txt"), findings.length ? findings.join("\n") + "\n" : "Không trang nào tràn ngang.\n"));
+  test.afterAll(() => {
+    const report = findings.length ? findings.join("\n") + "\n" : "Không trang nào tràn ngang.\n";
+    writeFileSync(join(OUT, "report.txt"), report);
+    console.log(`[ui-screens] ${report}`);
+  });
 
   test("đăng nhập", async ({ page }) => {
     await capture(page, "chung", ["/login"]);

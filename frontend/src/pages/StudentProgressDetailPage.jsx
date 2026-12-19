@@ -184,6 +184,22 @@ export default function StudentProgressDetailPage() {
                           </div>
                        </div>
                     )}
+                    {milestone.criteria?.length > 0 && (
+                       <div className="pt-4 border-t border-outline-variant/5">
+                          <p className="text-[13px] font-semibold text-outline mb-2">Tiêu chí chấm, tổng 10 điểm</p>
+                          <ul className="space-y-2">
+                             {milestone.criteria.map((c, i) => (
+                                <li key={i} className="flex justify-between gap-3 text-[13px]">
+                                   <span>
+                                      <span className="font-semibold text-on-surface">{c.title}</span>
+                                      {c.description && <span className="block text-on-surface-variant">{c.description}</span>}
+                                   </span>
+                                   <span className="font-semibold tabular-nums whitespace-nowrap">{String(c.maxScore).replace(".", ",")} điểm</span>
+                                </li>
+                             ))}
+                          </ul>
+                       </div>
+                    )}
                  </div>
               </div>
 

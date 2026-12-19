@@ -4,7 +4,11 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import com.taskify.entity.rubric.CriterionScore;
+import com.taskify.entity.rubric.RubricConverters;
+
 import java.time.LocalDateTime;
+import java.util.List;
 
 /** P4-05: điểm của một sinh viên cho một mốc (milestone) — mỗi cặp (mốc, sinh viên) một bản ghi. */
 @Entity
@@ -30,6 +34,11 @@ public class MilestoneGrade {
 
     @Column(columnDefinition = "TEXT")
     private String feedback;
+
+    /** P5-B3: điểm từng tiêu chí lúc chấm (null = chấm một điểm tổng). */
+    @Convert(converter = RubricConverters.Scores.class)
+    @Column(name = "criteria_scores", columnDefinition = "TEXT")
+    private List<CriterionScore> criteriaScores;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "graded_by_id")

@@ -43,4 +43,23 @@ describe("Chấm điểm theo mốc (P5-A5)", () => {
     expect(onGrade).not.toHaveBeenCalled();
     expect(screen.getByRole("alert")).toHaveTextContent("Nhập điểm từ 0 đến 10.");
   });
+
+  it("mốc có tiêu chí: chấm từng tiêu chí, điểm mốc là tổng (P5-B3)", async () => {
+    const onGrade = vi.fn(async () => true);
+    const withRubric = {
+      ...board,
+      milestones: [board.milestones[0], { ...board.milestones[1], criteria: [{ title: "Nội dung", maxScore: 6 }, { title: "Trình bày", maxScore: 4 }] }],
+    };
+    render(<MilestoneGradeGrid board={withRubric} onGrade={onGrade} onEdit={() => {}} onDelete={() => {}} busy={false} />);
+    expect(screen.queryByRole("group", { name: "Điểm nhanh" })).toBeNull();
+    fireEvent.change(screen.getByLabelText("Điểm Nội dung"), { target: { value: "7" } });
+    fireEvent.change(screen.getByLabelText("Điểm Trình bày"), { target: { value: "3,5" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Lưu điểm" })));
+    expect(onGrade).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert")).toHaveTextContent('"Nội dung" phải từ 0 đến 6');
+    fireEvent.change(screen.getByLabelText("Điểm Nội dung"), { target: { value: "5" } });
+    expect(screen.getByText("Điểm mốc").nextSibling).toHaveTextContent("8,5");
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Lưu điểm" })));
+    expect(onGrade).toHaveBeenCalledWith({ milestoneId: 11, studentId: 1, score: 8.5, feedback: "", criteriaScores: [5, 3.5] });
+  });
 });

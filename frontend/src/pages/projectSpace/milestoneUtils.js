@@ -43,3 +43,34 @@ export function nextMilestoneIndex(milestones, cells) {
     });
     return best === -1 ? null : best;
 }
+
+/** P5-B3: đọc số người dùng gõ (chấp nhận dấu phẩy); rỗng hoặc sai trả NaN. */
+export const parseScore = (v) => (v === "" || v == null ? NaN : Number(String(v).replace(",", ".")));
+
+/** Tổng điểm tối đa của các tiêu chí đang soạn (bỏ qua dòng chưa có tên). */
+export function rubricTotal(rows) {
+    return Math.round(rows.filter((r) => r.title.trim()).reduce((s, r) => s + (parseScore(r.maxScore) || 0), 0) * 100) / 100;
+}
+
+/** Danh sách tiêu chí gửi backend; null khi có lỗi (kèm thông báo). Rỗng = không dùng tiêu chí. */
+export function rubricPayload(rows) {
+    const filled = rows.filter((r) => r.title.trim());
+    if (filled.length === 0) return { criteria: [] };
+    if (filled.some((r) => !(parseScore(r.maxScore) > 0))) return { error: "Mỗi tiêu chí cần điểm tối đa lớn hơn 0." };
+    const total = rubricTotal(filled);
+    if (Math.abs(total - 10) > 0.001) return { error: `Tổng điểm tối đa các tiêu chí phải là 10, đang là ${String(total).replace(".", ",")}.` };
+    return { criteria: filled.map((r) => ({ title: r.title.trim(), maxScore: parseScore(r.maxScore), description: r.description?.trim() || null })) };
+}
+
+/** Điểm mốc khi chấm theo tiêu chí: tổng, hoặc lỗi nếu một tiêu chí trống / vượt điểm tối đa. */
+export function criteriaTotal(criteria, values) {
+    let sum = 0;
+    for (let i = 0; i < criteria.length; i++) {
+        const v = parseScore(values[i]);
+        if (Number.isNaN(v) || v < 0 || v > criteria[i].maxScore) {
+            return { error: `Điểm "${criteria[i].title}" phải từ 0 đến ${String(criteria[i].maxScore).replace(".", ",")}.` };
+        }
+        sum += v;
+    }
+    return { total: Math.round(sum * 100) / 100, scores: values.map(parseScore) };
+}

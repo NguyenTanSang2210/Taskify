@@ -174,6 +174,49 @@ class MilestoneGradeIT extends AbstractSecurityIT {
     }
 
     @Test
+    void rubric_mustTotalTen_studentSeesIt_andCriteriaScoresAddUpToTheMilestoneScore() throws Exception {
+        java.util.List<Map<String, Object>> bad = java.util.List.of(Map.of("title", "Nội dung", "maxScore", 6), Map.of("title", "Trình bày", "maxScore", 3));
+        mvc.perform(put("/api/milestones/{id}", m1.getId()).header(AUTH, bearer(lecturer.getUser())).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("criteria", bad))))
+                .andExpect(status().isBadRequest()).andExpect(errorMessageContains("phải là 10 (đang là 9,0)"));
+        java.util.List<Map<String, Object>> ok = java.util.List.of(
+                Map.of("title", "Nội dung", "description", "Đủ các phần bắt buộc", "maxScore", 6),
+                Map.of("title", "Trình bày", "maxScore", 4));
+        mvc.perform(put("/api/milestones/{id}", m1.getId()).header(AUTH, bearer(lecturer.getUser())).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("criteria", ok))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.criteria", hasSize(2)));
+
+        // sinh viên xem tiêu chí trước khi nộp
+        mvc.perform(get("/api/milestones/{id}", m1.getId()).header(AUTH, bearer(a.getUser())))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.criteria[0].title").value("Nội dung"))
+                .andExpect(jsonPath("$.criteria[0].description").value("Đủ các phần bắt buộc"))
+                .andExpect(jsonPath("$.criteria[1].maxScore").value(4.0));
+
+        String url = "/api/milestones/{id}/grades/{sid}";
+        mvc.perform(put(url, m1.getId(), a.getId()).header(AUTH, bearer(lecturer.getUser())).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("score", 0, "criteriaScores", java.util.List.of(5.5, 3)))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.score").value(8.5))
+                .andExpect(jsonPath("$.criteria[1].title").value("Trình bày"))
+                .andExpect(jsonPath("$.criteria[1].score").value(3.0));
+        mvc.perform(put(url, m1.getId(), b.getId()).header(AUTH, bearer(lecturer.getUser())).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("score", 0, "criteriaScores", java.util.List.of(7, 3)))))
+                .andExpect(status().isBadRequest()).andExpect(errorMessageContains("\"Nội dung\" phải từ 0 đến 6,0"));
+        mvc.perform(put(url, m1.getId(), b.getId()).header(AUTH, bearer(lecturer.getUser())).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("score", 0, "criteriaScores", java.util.List.of(5)))))
+                .andExpect(status().isBadRequest()).andExpect(errorMessageContains("đủ 2 tiêu chí"));
+
+        // sửa tiêu chí sau khi chấm: điểm đã chấm giữ bản chụp cũ; bỏ tiêu chí bằng danh sách rỗng
+        mvc.perform(put("/api/milestones/{id}", m1.getId()).header(AUTH, bearer(lecturer.getUser())).contentType(MediaType.APPLICATION_JSON)
+                        .content(json.writeValueAsString(Map.of("criteria", java.util.List.of()))))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.criteria", hasSize(0)));
+        JsonNode cell = board(a.getUser()).get("students").get(0).get("cells").get(0);
+        assertEquals(8.5, cell.get("score").asDouble());
+        assertEquals(2, cell.get("criteria").size());
+    }
+
+    @Test
     void calendar_includesMilestonesInChronologicalOrder() throws Exception {
         mvc.perform(get("/api/calendar").param("topicId", topic.getId().toString()).header(AUTH, bearer(a.getUser())))
                 .andExpect(status().isOk())

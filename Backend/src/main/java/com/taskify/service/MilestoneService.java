@@ -1,6 +1,8 @@
 package com.taskify.service;
 
 import com.taskify.dto.request.MilestoneRequest;
+import com.taskify.dto.request.RubricCriterionRequest;
+import com.taskify.entity.rubric.Criterion;
 import com.taskify.dto.request.Texts;
 import com.taskify.dto.response.*;
 import com.taskify.entity.Milestone;
@@ -61,6 +63,7 @@ public class MilestoneService {
         milestone.setStartDate(body.startDate());
         milestone.setDeadline(body.deadline());
         milestone.setWeight(body.weight());
+        if (body.criteria() != null) milestone.setRubric(toRubric(body.criteria()));
         validateDates(milestone);
         Milestone saved = milestoneRepo.save(milestone);
         auditLogService.log("CREATE_MILESTONE", "Milestone", saved.getId().toString(), "Created milestone: " + saved.getTitle());
@@ -77,6 +80,7 @@ public class MilestoneService {
         if (body.startDate() != null) milestone.setStartDate(body.startDate());
         if (body.deadline() != null) milestone.setDeadline(body.deadline());
         if (body.weight() != null) milestone.setWeight(body.weight());
+        if (body.criteria() != null) milestone.setRubric(toRubric(body.criteria()));
         validateDates(milestone);
         Milestone saved = milestoneRepo.save(milestone);
         auditLogService.log("UPDATE_MILESTONE", "Milestone", saved.getId().toString(), "Updated milestone");
@@ -94,6 +98,20 @@ public class MilestoneService {
 
         milestoneRepo.delete(milestone);
         auditLogService.log("DELETE_MILESTONE", "Milestone", id.toString(), "Deleted milestone");
+    }
+
+    /**
+     * P5-B3: tiêu chí chấm của mốc. Danh sách rỗng = bỏ tiêu chí; có tiêu chí thì tổng điểm tối đa phải đúng 10 để
+     * điểm mốc (tổng điểm các tiêu chí) cùng thang với mốc chấm một điểm. Điểm đã chấm giữ bản chụp tiêu chí cũ.
+     */
+    static List<Criterion> toRubric(List<RubricCriterionRequest> criteria) {
+        if (criteria.isEmpty()) return null;
+        double total = criteria.stream().mapToDouble(RubricCriterionRequest::maxScore).sum();
+        if (Math.abs(total - 10) > 0.001) {
+            throw Inputs.badRequest("Tổng điểm tối đa của các tiêu chí phải là 10 (đang là "
+                    + String.valueOf(Math.round(total * 100) / 100.0).replace('.', ',') + ")");
+        }
+        return criteria.stream().map(c -> new Criterion(c.title(), c.description(), c.maxScore())).toList();
     }
 
     /** Bắt đầu ≤ hạn chót, và cả hai nằm trong thời gian của đợt (nếu đợt có đặt ngày). */

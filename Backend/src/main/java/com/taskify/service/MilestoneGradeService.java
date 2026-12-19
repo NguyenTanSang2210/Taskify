@@ -12,6 +12,8 @@ import com.taskify.entity.Topic;
 import com.taskify.entity.TopicRegistration;
 import com.taskify.entity.User;
 import com.taskify.entity.enums.WorkspaceStatus;
+import com.taskify.entity.rubric.Criterion;
+import com.taskify.entity.rubric.CriterionScore;
 import com.taskify.exception.ApiException;
 import com.taskify.exception.ErrorCodes;
 import com.taskify.repository.MilestoneGradeRepository;
@@ -97,7 +99,7 @@ public class MilestoneGradeService {
                 boolean late = first != null && m.getDeadline() != null && first.isAfter(m.getDeadline());
                 Object[] last = latest.get(k);
                 cells.add(new Cell(m.getId(), last == null ? null : (Long) last[3], first, late,
-                        g == null ? null : g.getScore(), g == null ? null : g.getFeedback()));
+                        g == null ? null : g.getScore(), g == null ? null : g.getFeedback(), g == null ? null : g.getCriteriaScores()));
                 if (weightOf(m) > 0) {
                     if (g != null) {
                         weighted += g.getScore() * weightOf(m);
@@ -128,9 +130,13 @@ public class MilestoneGradeService {
 
         MilestoneGrade g = gradeRepo.findByMilestone_IdAndStudent_Id(milestoneId, studentId).orElseGet(MilestoneGrade::new);
         Double old = g.getScore();
+        List<CriterionScore> criteria = criteriaScores(m, body.criteriaScores());
+        double score = criteria == null ? body.score()
+                : Math.round(criteria.stream().mapToDouble(CriterionScore::score).sum() * 100) / 100.0;
         g.setMilestone(m);
         g.setStudent(reg.getStudent());
-        g.setScore(body.score());
+        g.setScore(score);
+        g.setCriteriaScores(criteria);
         g.setFeedback(body.feedback());
         g.setGradedBy(scope.requireCurrentUser());
         g.setGradedAt(LocalDateTime.now());
@@ -139,9 +145,35 @@ public class MilestoneGradeService {
         auditLog.log("GRADE_MILESTONE", "MilestoneGrade", String.valueOf(g.getId()),
                 "milestone=" + milestoneId + " student=" + studentId + " score=" + (old == null ? "" : old + " -> ") + body.score());
         notifications.notify(reg.getStudent().getUser(), "Đã có điểm mốc \"" + m.getTitle() + "\"",
-                "Điểm: " + body.score() + (body.feedback() == null ? "" : " — " + body.feedback()),
+                "Điểm: " + score + (body.feedback() == null ? "" : " — " + body.feedback()),
                 "MILESTONE", m.getId(), "/project-space");
-        return new Cell(milestoneId, null, null, false, g.getScore(), g.getFeedback());
+        return new Cell(milestoneId, null, null, false, g.getScore(), g.getFeedback(), g.getCriteriaScores());
+    }
+
+    /**
+     * P5-B3: điểm từng tiêu chí, theo đúng thứ tự tiêu chí hiện tại của mốc. Không gửi = chấm một điểm tổng (kể cả khi
+     * mốc có tiêu chí); gửi thì phải đủ mọi tiêu chí, mỗi điểm trong khoảng 0 đến điểm tối đa của tiêu chí đó.
+     */
+    private static List<CriterionScore> criteriaScores(Milestone m, List<Double> given) {
+        if (given == null || given.isEmpty()) return null;
+        List<Criterion> rubric = m.getRubric();
+        if (rubric == null || rubric.isEmpty()) {
+            throw ApiException.badRequest(ErrorCodes.INVALID_INPUT, "Mốc này chưa có tiêu chí chấm");
+        }
+        if (given.size() != rubric.size()) {
+            throw ApiException.badRequest(ErrorCodes.INVALID_INPUT, "Cần chấm đủ " + rubric.size() + " tiêu chí");
+        }
+        List<CriterionScore> out = new ArrayList<>();
+        for (int i = 0; i < rubric.size(); i++) {
+            Criterion c = rubric.get(i);
+            double v = given.get(i);
+            if (v < 0 || v > c.maxScore() + 1e-9) {
+                throw ApiException.badRequest(ErrorCodes.INVALID_INPUT, "Điểm tiêu chí \"" + c.title() + "\" phải từ 0 đến "
+                        + String.valueOf(c.maxScore()).replace('.', ','));
+            }
+            out.add(new CriterionScore(c.title(), c.maxScore(), v));
+        }
+        return out;
     }
 
     private static int weightOf(Milestone m) {

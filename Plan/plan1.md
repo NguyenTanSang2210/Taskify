@@ -1954,7 +1954,8 @@ team_invitations(id, team_id, student_id, status PENDING/ACCEPTED/DECLINED, crea
 | P5-A7 | Chế độ tối có nút chuyển | ✅ |
 | P5-B2 | Hàng đợi giảng viên: đăng ký chờ duyệt, bài nộp theo mốc chờ chấm, báo cáo chưa nhận xét, gộp mọi đề tài | ✅ |
 | P5-B1 | Nhóm sinh viên: đợt chọn đăng ký từng người / theo nhóm (tối đa 2–5 người); lập nhóm, mời theo mã SV, nhận / từ chối, rời nhóm; nhóm trưởng đăng ký cho cả nhóm, GV duyệt / từ chối cả nhóm một lần, điểm vẫn chấm riêng | ✅ |
-| P5-B3–B5 | Tiêu chí chấm, hội đồng & phản biện, đăng ký theo nguyện vọng | ⬜ |
+| P5-B3 | Tiêu chí chấm theo mốc: GV đặt tối đa 10 tiêu chí (tổng 10 điểm), SV xem trước khi nộp; chấm từng tiêu chí, điểm mốc = tổng, điểm đã chấm giữ bản chụp tiêu chí | ✅ |
+| P5-B4–B5 | Hội đồng & phản biện, đăng ký theo nguyện vọng | ⬜ |
 | P5-C1…C5 | PWA, lịch iCal, đăng nhập tài khoản trường, xuất hồ sơ PDF, trợ lý AI | ⬜ |
 
 ---
@@ -2143,6 +2144,7 @@ git tag -a v0.2.0-security -m "Hoàn thành Giai đoạn 1"; git push --tags
 | 19/12/2026 | P5-A7 | Chế độ giao diện Theo máy/Sáng/Tối: nút trên thanh trên + lựa chọn trong Hồ sơ, lưu theo tài khoản trên máy, `data-theme` trên `<html>`, biến thể `dark:` theo cùng lựa chọn | xem `git log` | 70 test Vitest · **xong nhóm A** |
 | 19/12/2026 | P5-B2 | `GET /api/dashboard/lecturer/queue`: 3 danh sách (tối đa 20, cũ nhất trước) + 3 số đếm; bài nộp nhiều lần cùng mốc tính một việc, rời hàng đợi khi chấm; Tổng quan GV hiện "Việc cần xử lý" dẫn tới đúng trang (`/project-space?topicId=`) | xem `git log` | 372 test backend (`DashboardIT`, ngân sách `QueryCountIT`) · 71 test Vitest |
 | 19/12/2026 | P5-B1 | V12 (`teams`, `team_members` khóa một SV một nhóm mỗi đợt, `team_invitations`, `topic_registration.team_id`, `workspaces.team_mode/max_team_size`); `/api/teams` (mine, tạo, mời, nhận, từ chối/rút, rời/mời ra; nhóm trưởng rời thì người vào sớm nhất làm trưởng); đăng ký nhóm cần đủ chỗ cho cả nhóm, đổi thành viên bị khóa khi có đăng ký chờ/đã duyệt; trang SV `/my-team`, quản trị khoa chọn cách đăng ký của đợt | xem `git log` | 379 test backend (`TeamIT`, ngân sách `QueryCountIT`) · 75 test Vitest |
+| 19/12/2026 | P5-B3 | V13 (`milestones.rubric`, `milestone_grades.criteria_scores`, JSON trong cột TEXT, không thêm câu SQL); `MilestoneRequest.criteria` (null giữ nguyên, [] bỏ), `MilestoneGradeRequest.criteriaScores`; form mốc có phần Tiêu chí chấm, khung chấm nhập từng tiêu chí, SV thấy tiêu chí ở trang nộp và điểm từng tiêu chí sau khi chấm | xem `git log` | 380 test backend (`MilestoneGradeIT`) · 78 test Vitest |
 | | | | | |
 
 ---

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import Button from "../../components/ui/Button";
 import StatusChip from "../../components/ui/StatusChip";
-import { fmtDeadline } from "./milestoneUtils";
+import { criteriaTotal, fmtDeadline } from "./milestoneUtils";
 
 const QUICK = [6, 7, 8, 8.5, 9, 10];
 const fmtScore = (v) => (v == null ? "—" : String(v).replace(".", ","));
@@ -39,7 +39,7 @@ const targetOf = (board, t) => {
 export default function MilestoneGradeGrid({ board, onGrade, onEdit, onDelete, busy }) {
   const ms = board.milestones;
   const [target, setTarget] = useState(() => nextPending(board));
-  const [draft, setDraft] = useState({ score: "", feedback: "" });
+  const [draft, setDraft] = useState({ score: "", feedback: "", criteria: [] });
   const [error, setError] = useState("");
   const current = targetOf(board, target);
   const waiting = board.students.reduce((n, s) => n + s.cells.filter((c) => c.submittedAt && c.score == null).length, 0);
@@ -47,18 +47,39 @@ export default function MilestoneGradeGrid({ board, onGrade, onEdit, onDelete, b
   const open = (studentId, milestoneId) => {
     const t = targetOf(board, { studentId, milestoneId });
     setTarget({ studentId, milestoneId });
-    setDraft({ score: t?.cell?.score ?? "", feedback: t?.cell?.feedback ?? "" });
+    const rubric = t?.milestone?.criteria || [];
+    const prev = t?.cell?.criteria;
+    const fromPrev = prev && prev.length === rubric.length && prev.every((p, i) => p.title === rubric[i].title);
+    setDraft({
+      score: t?.cell?.score ?? "",
+      feedback: t?.cell?.feedback ?? "",
+      criteria: rubric.map((_, i) => (fromPrev ? String(prev[i].score) : "")),
+    });
     setError("");
   };
 
+  const rubric = current?.milestone?.criteria || [];
+  const byCriteria = rubric.length > 0 ? criteriaTotal(rubric, draft.criteria) : null;
+
   const save = async (goNext) => {
-    const score = Number(String(draft.score).replace(",", "."));
-    if (draft.score === "" || Number.isNaN(score) || score < 0 || score > 10) {
-      setError("Nhập điểm từ 0 đến 10.");
-      return;
+    let score;
+    let criteriaScores;
+    if (byCriteria) {
+      if (byCriteria.error) {
+        setError(byCriteria.error);
+        return;
+      }
+      score = byCriteria.total;
+      criteriaScores = byCriteria.scores;
+    } else {
+      score = Number(String(draft.score).replace(",", "."));
+      if (draft.score === "" || Number.isNaN(score) || score < 0 || score > 10) {
+        setError("Nhập điểm từ 0 đến 10.");
+        return;
+      }
     }
     const next = goNext ? nextPending(board, target) : null;
-    const ok = await onGrade({ milestoneId: target.milestoneId, studentId: target.studentId, score, feedback: draft.feedback });
+    const ok = await onGrade({ milestoneId: target.milestoneId, studentId: target.studentId, score, feedback: draft.feedback, criteriaScores });
     if (ok && next) open(next.studentId, next.milestoneId);
     else if (ok) setError("");
   };
@@ -132,20 +153,43 @@ export default function MilestoneGradeGrid({ board, onGrade, onEdit, onDelete, b
                 </p>
                 <h3 className="text-xl font-semibold">{current.student.fullName}</h3>
               </div>
-              <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
-                Điểm, thang 10
-                <input type="number" min="0" max="10" step="0.25" inputMode="decimal" value={draft.score}
-                  onChange={(e) => setDraft({ ...draft, score: e.target.value })}
-                  className="w-32 rounded-xl border border-outline-variant bg-card px-3 py-2 text-2xl font-semibold tabular-nums" />
-              </label>
-              <div className="flex flex-wrap gap-1.5" role="group" aria-label="Điểm nhanh">
-                {QUICK.map((q) => (
-                  <button key={q} type="button" onClick={() => setDraft({ ...draft, score: String(q) })}
-                    className={`min-w-11 min-h-10 rounded-lg border text-[15px] ${Number(draft.score) === q && draft.score !== "" ? "bg-ink text-on-ink border-ink" : "border-outline-variant hover:bg-surface-container"}`}>
-                    {fmtScore(q)}
-                  </button>
-                ))}
-              </div>
+              {rubric.length > 0 ? (
+                <fieldset className="space-y-2">
+                  <legend className="text-[15px] font-semibold">Điểm theo tiêu chí</legend>
+                  {rubric.map((c, i) => (
+                    <label key={i} className="flex items-center justify-between gap-3 text-[15px]">
+                      <span>
+                        <span className="block font-semibold">{c.title}</span>
+                        <span className="text-[13px] text-outline">tối đa {fmtScore(c.maxScore)}</span>
+                      </span>
+                      <input inputMode="decimal" value={draft.criteria[i] ?? ""} aria-label={`Điểm ${c.title}`}
+                        onChange={(e) => setDraft({ ...draft, criteria: rubric.map((_, j) => (j === i ? e.target.value : draft.criteria[j] ?? "")) })}
+                        className="w-20 rounded-xl border border-outline-variant bg-card px-3 py-2 text-lg font-semibold tabular-nums text-right" />
+                    </label>
+                  ))}
+                  <p className="flex justify-between border-t border-outline-variant/60 pt-2 text-[15px] font-semibold">
+                    <span>Điểm mốc</span>
+                    <span className="text-xl tabular-nums">{byCriteria.error ? "—" : fmtScore(byCriteria.total)}</span>
+                  </p>
+                </fieldset>
+              ) : (
+                <>
+                  <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
+                    Điểm, thang 10
+                    <input type="number" min="0" max="10" step="0.25" inputMode="decimal" value={draft.score}
+                      onChange={(e) => setDraft({ ...draft, score: e.target.value })}
+                      className="w-32 rounded-xl border border-outline-variant bg-card px-3 py-2 text-2xl font-semibold tabular-nums" />
+                  </label>
+                  <div className="flex flex-wrap gap-1.5" role="group" aria-label="Điểm nhanh">
+                    {QUICK.map((q) => (
+                      <button key={q} type="button" onClick={() => setDraft({ ...draft, score: String(q) })}
+                        className={`min-w-11 min-h-10 rounded-lg border text-[15px] ${Number(draft.score) === q && draft.score !== "" ? "bg-ink text-on-ink border-ink" : "border-outline-variant hover:bg-surface-container"}`}>
+                        {fmtScore(q)}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
               <label className="flex flex-col gap-1.5 text-[15px] font-semibold">
                 Nhận xét cho sinh viên
                 <textarea rows={4} value={draft.feedback} onChange={(e) => setDraft({ ...draft, feedback: e.target.value })}

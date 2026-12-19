@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { milestoneStage, nextMilestoneIndex, submissionState, toLocalInput } from "./milestoneUtils";
+import { criteriaTotal, milestoneStage, nextMilestoneIndex, rubricPayload, rubricTotal, submissionState, toLocalInput } from "./milestoneUtils";
 
 const now = new Date("2026-10-20T12:00:00");
 
@@ -37,4 +37,27 @@ describe("milestoneStage + nextMilestoneIndex (P5-A3)", () => {
         expect(nextMilestoneIndex(ms, [{}, {}, {}])).toBe(0);
         expect(nextMilestoneIndex(ms, [{ score: 8 }, { submittedAt: "x" }, { score: 9 }])).toBeNull();
     });
+});
+
+
+describe("tiêu chí chấm (P5-B3)", () => {
+  const rows = [{ title: "Nội dung", maxScore: "6", description: "" }, { title: "Trình bày", maxScore: "3,5", description: " Rõ ràng " }];
+
+  it("tổng điểm tối đa phải là 10, dòng chưa có tên bị bỏ qua", () => {
+    expect(rubricTotal(rows)).toBe(9.5);
+    expect(rubricPayload(rows).error).toMatch("đang là 9,5");
+    const ok = [...rows.slice(0, 1), { ...rows[1], maxScore: "4" }, { title: "  ", maxScore: "5", description: "" }];
+    expect(rubricPayload(ok).criteria).toEqual([
+      { title: "Nội dung", maxScore: 6, description: null },
+      { title: "Trình bày", maxScore: 4, description: "Rõ ràng" },
+    ]);
+    expect(rubricPayload([]).criteria).toEqual([]);
+  });
+
+  it("điểm mốc là tổng điểm tiêu chí, chặn điểm vượt mức", () => {
+    const c = [{ title: "Nội dung", maxScore: 6 }, { title: "Trình bày", maxScore: 4 }];
+    expect(criteriaTotal(c, ["5,5", "3"])).toEqual({ total: 8.5, scores: [5.5, 3] });
+    expect(criteriaTotal(c, ["7", "3"]).error).toMatch('"Nội dung" phải từ 0 đến 6');
+    expect(criteriaTotal(c, ["5"]).error).toMatch("Trình bày");
+  });
 });

@@ -1,5 +1,7 @@
 package com.taskify.dto.response;
 
+import com.taskify.entity.rubric.CriterionScore;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -10,7 +12,9 @@ import java.util.List;
  */
 public record MilestoneBoardDTO(List<MilestoneDTO> milestones, int weightTotal, boolean canGrade, List<Row> students) {
 
-    public record Cell(Long milestoneId, Long reportId, LocalDateTime submittedAt, boolean late, Double score, String feedback) {
+    /** {@code criteria}: điểm từng tiêu chí (P5-B3), null nếu mốc chấm một điểm tổng. */
+    public record Cell(Long milestoneId, Long reportId, LocalDateTime submittedAt, boolean late, Double score, String feedback,
+                       List<CriterionScore> criteria) {
     }
 
     public record Row(Long studentId, String fullName, String studentCode, List<Cell> cells, Double weightedScore, boolean complete) {
