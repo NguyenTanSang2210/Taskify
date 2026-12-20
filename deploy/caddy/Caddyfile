@@ -1,0 +1,24 @@
+# Caddy: reverse proxy HTTPS trước nginx (taskify-frontend). Caddy tự xin và gia hạn chứng chỉ Let's Encrypt
+# cho TASKIFY_DOMAIN khi tên miền đã trỏ (bản ghi A/AAAA) về máy chủ và cổng 80, 443 mở ra Internet.
+{
+	email {$ACME_EMAIL}
+}
+
+{$TASKIFY_DOMAIN} {
+	# Trình duyệt chỉ dùng HTTPS cho tên miền này trong 1 năm (cookie refresh có cờ Secure)
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	header -Server
+
+	# WebSocket (/ws) được Caddy chuyển tiếp tự động; X-Forwarded-For / X-Forwarded-Proto gửi kèm sẵn
+	reverse_proxy frontend:80
+
+	log {
+		output stdout
+		format console
+	}
+}
+
+# www.<tên miền> chuyển hẳn về tên miền chính (cần bản ghi A "www" trỏ về cùng máy chủ để có chứng chỉ)
+www.{$TASKIFY_DOMAIN} {
+	redir https://{$TASKIFY_DOMAIN}{uri} permanent
+}

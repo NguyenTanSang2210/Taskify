@@ -1,0 +1,14 @@
+{
+  "name": "taskify-e2e",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Kiểm thử đầu-cuối (E2E) bằng Playwright trên stack Docker profile dev + dữ liệu demo",
+  "scripts": {
+    "test": "playwright test",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.1"
+  }
+}

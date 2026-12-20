@@ -1,0 +1,16 @@
+{
+  "name": "Taskify: quản lý đề tài và tiến độ đồ án",
+  "short_name": "Taskify",
+  "description": "Đăng ký đề tài, nộp bài theo mốc, nhận xét và chấm điểm đồ án.",
+  "lang": "vi",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F4F6F9",
+  "theme_color": "#172033",
+  "icons": [
+    { "src": "/pwa-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/pwa-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/pwa-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

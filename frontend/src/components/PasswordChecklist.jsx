@@ -21,7 +21,7 @@ export default function PasswordChecklist({ password, username }) {
       {rules.map((r) => (
         <li
           key={r.id}
-          className={`flex items-center gap-2 text-[11px] font-bold ${r.ok ? "text-green-700" : "text-outline"}`}
+          className={`flex items-center gap-2 text-[13px] font-bold ${r.ok ? "text-success" : "text-outline"}`}
         >
           <span className="material-symbols-outlined text-base">{r.ok ? "check_circle" : "radio_button_unchecked"}</span>
           {r.label}

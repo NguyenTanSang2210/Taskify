@@ -1,9 +1,13 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useState } from "react";
 import { topicApi } from "../api/topicApi";
 import { registrationApi } from "../api/registrationApi";
 import TopicCard from "../components/TopicCard";
 import InlineNotice from "../components/InlineNotice";
 import { useAuth } from "../context/AuthContext";
+import useLoadEffect from "../hooks/useLoadEffect";
+import { TOPIC_STATUS, statusOptions } from "../constants/status";
+import useDebouncedValue from "../hooks/useDebouncedValue";
+import { confirmAction } from "../confirm";
 
 export default function StudentTopicPage() {
   const { user } = useAuth();
@@ -12,9 +16,10 @@ export default function StudentTopicPage() {
   const [size, setSize] = useState(6);
   const [totalPages, setTotalPages] = useState(0);
   const [query, setQuery] = useState("");
+  const debouncedQuery = useDebouncedValue(query.trim());
   const [status, setStatus] = useState("");
   const [loadingId, setLoadingId] = useState(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(Boolean(user));
   const [error, setError] = useState("");
   const [notice, setNotice] = useState(null);
   
@@ -22,13 +27,13 @@ export default function StudentTopicPage() {
   const isStudent = roleName === "STUDENT";
   const studentId = isStudent ? user?.id : null;
 
-  const load = async (override = {}) => {
+  const load = useCallback(async (override = {}) => {
     setLoading(true);
     setError("");
     try {
       const params = {
         studentId,
-        query,
+        query: debouncedQuery,
         status: status || undefined,
         page,
         size,
@@ -44,27 +49,36 @@ export default function StudentTopicPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [studentId, debouncedQuery, status, page, size]);
 
-  useEffect(() => {
-    if (!user) {
-      setLoading(false);
-      return;
-    }
-    load();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [query, status, page, size]);
+  const loadIfSignedIn = useCallback(() => {
+    if (user) load();
+  }, [user, load]);
+
+  useLoadEffect(loadIfSignedIn);
 
   const handleRegister = async (topicId) => {
     if (!isStudent || !studentId) {
       setNotice({ type: "warning", message: "Vui lòng đăng nhập bằng tài khoản Sinh viên để đăng ký." });
       return;
     }
+    const topic = topics.find((t) => t.id === topicId);
+    if (topic?.registrationMode === "PREFERENCE") {
+      setNotice({ type: "warning", message: "Đợt này khoa xếp đề tài theo nguyện vọng. Bạn chọn nguyện vọng ở trang Đăng ký của tôi." });
+      return;
+    }
+    const forTeam = topic?.teamMode === "TEAM";
+    if (forTeam && !(await confirmAction({
+      title: "Đăng ký đề tài cho cả nhóm?",
+      message: `Mọi thành viên trong nhóm của bạn sẽ cùng đăng ký "${topic.title}". Chỉ nhóm trưởng đăng ký được.`,
+      confirmLabel: "Đăng ký cho nhóm",
+      cancelLabel: "Để sau",
+    }))) return;
     setLoadingId(topicId);
     try {
       await registrationApi.registerTopic(studentId, topicId);
       await load();
-      setNotice({ type: "success", message: "Đăng ký đề tài thành công!" });
+      setNotice({ type: "success", message: forTeam ? "Đã đăng ký đề tài cho cả nhóm." : "Đăng ký đề tài thành công!" });
     } catch (e) {
       console.error(e);
       setNotice({ type: "danger", message: e.message || "Có lỗi khi đăng ký. Vui lòng thử lại." });
@@ -78,16 +92,9 @@ export default function StudentTopicPage() {
       {/* Header Section */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-primary mb-2 block">Cơ hội nghiên cứu</span>
-          <h1 className="text-3xl font-black text-on-surface tracking-tight font-headline uppercase leading-none">Danh sách đề tài</h1>
+          <span className="text-[13px] font-semibold text-primary mb-2 block">Cơ hội nghiên cứu</span>
+          <h1 className="text-3xl font-bold text-on-surface tracking-tight font-headline leading-none">Danh sách đề tài</h1>
           <p className="text-sm text-outline mt-2 font-medium">Khám phá các đề tài nghiên cứu khoa học và đồ án tốt nghiệp hiện có.</p>
-        </div>
-        
-        <div className="flex items-center gap-2">
-           <div className="px-4 py-2 bg-secondary-container text-on-secondary-container rounded-xl text-[10px] font-black uppercase tracking-widest flex items-center gap-2">
-              <span className="material-symbols-outlined text-sm">info</span>
-              Học kỳ 1 • 2024-2025
-           </div>
         </div>
       </div>
 
@@ -103,15 +110,15 @@ export default function StudentTopicPage() {
       )}
 
       {/* Filters Area */}
-      <div className="bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-outline-variant/10 shadow-sm space-y-6">
+      <div className="bg-card p-6 rounded-2xl border border-outline-variant/10 shadow-sm space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-6 items-end">
           <div className="md:col-span-6 space-y-1.5">
-            <label className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Tìm kiếm đề tài</label>
+            <label htmlFor="studenttopicpage-input-111" className="text-[13px] font-semibold text-outline ml-1">Tìm kiếm đề tài</label>
             <div className="relative group">
               <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">search</span>
-              <input
+              <input id="studenttopicpage-input-111"
                 type="text"
-                className="w-full pl-12 pr-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-white rounded-xl text-sm font-bold transition-all duration-300 outline-none"
+                className="w-full pl-12 pr-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-bold transition-all duration-300 outline-none"
                 placeholder="Nhập từ khóa, tên đề tài, giảng viên..."
                 value={query}
                 onChange={(e) => {
@@ -123,9 +130,9 @@ export default function StudentTopicPage() {
           </div>
 
           <div className="md:col-span-3 space-y-1.5">
-            <label className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Trạng thái đăng ký</label>
-            <select
-              className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-white rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300 cursor-pointer outline-none"
+            <label htmlFor="studenttopicpage-select-126" className="text-[13px] font-semibold text-outline ml-1">Trạng thái đăng ký</label>
+            <select id="studenttopicpage-select-126"
+              className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer outline-none"
               value={status}
               onChange={(e) => {
                 setPage(0);
@@ -133,16 +140,16 @@ export default function StudentTopicPage() {
               }}
             >
               <option value="">Tất cả trạng thái</option>
-              <option value="OPEN">Đang mở đăng ký</option>
-              <option value="CLOSED">Đã đóng đăng ký</option>
-              <option value="REGISTERED">Đề tài đã đăng ký</option>
+              {statusOptions(TOPIC_STATUS).filter((o) => o.value !== "COMPLETED").map((o) => (
+                <option key={o.value} value={o.value}>{o.label}</option>
+              ))}
             </select>
           </div>
 
           <div className="md:col-span-3 space-y-1.5">
-            <label className="text-[10px] font-black uppercase tracking-widest text-outline ml-1">Hiển thị</label>
-            <select
-              className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-white rounded-xl text-xs font-black uppercase tracking-widest transition-all duration-300 cursor-pointer outline-none"
+            <label htmlFor="studenttopicpage-select-143" className="text-[13px] font-semibold text-outline ml-1">Hiển thị</label>
+            <select id="studenttopicpage-select-143"
+              className="w-full px-4 py-3 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-xs font-semibold transition-all duration-300 cursor-pointer outline-none"
               value={size}
               onChange={(e) => {
                 setPage(0);
@@ -160,7 +167,7 @@ export default function StudentTopicPage() {
       {!user && (
         <div className="flex items-center gap-3 p-4 bg-tertiary-container/10 text-tertiary rounded-2xl border border-tertiary-container/20">
            <span className="material-symbols-outlined">lock</span>
-           <p className="text-xs font-black uppercase tracking-widest">Vui lòng đăng nhập để thực hiện chức năng đăng ký đề tài.</p>
+           <p className="text-xs font-semibold ">Vui lòng đăng nhập để thực hiện chức năng đăng ký đề tài.</p>
         </div>
       )}
 
@@ -168,19 +175,19 @@ export default function StudentTopicPage() {
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 opacity-50 pointer-events-none">
            {[...Array(6)].map((_, i) => (
-             <div key={i} className="h-64 bg-surface-container rounded-3xl animate-pulse"></div>
+             <div key={i} className="h-64 bg-surface-container rounded-2xl animate-pulse"></div>
            ))}
         </div>
       ) : error ? (
         <div className="py-20 flex flex-col items-center justify-center text-center">
            <span className="material-symbols-outlined text-6xl text-error/30 mb-4">error</span>
-           <p className="text-sm font-black uppercase tracking-widest text-error">{error}</p>
-           <button onClick={() => load()} className="mt-4 text-xs font-black uppercase tracking-widest text-primary hover:underline">Thử lại</button>
+           <p className="text-sm font-semibold text-error">{error}</p>
+           <button onClick={() => load()} className="mt-4 text-xs font-semibold text-primary hover:underline">Thử lại</button>
         </div>
       ) : topics.length === 0 ? (
-        <div className="py-32 flex flex-col items-center justify-center text-center opacity-40">
+        <div className="py-32 flex flex-col items-center justify-center text-center text-outline [&_.material-symbols-outlined]:opacity-40">
            <span className="material-symbols-outlined text-7xl mb-4">search_off</span>
-           <h3 className="text-xl font-black uppercase tracking-widest">Không tìm thấy đề tài</h3>
+           <h3 className="text-xl font-semibold ">Không tìm thấy đề tài</h3>
            <p className="text-xs font-bold mt-2">Vui lòng thử lại với từ khóa hoặc bộ lọc khác.</p>
         </div>
       ) : (
@@ -199,16 +206,16 @@ export default function StudentTopicPage() {
 
           {/* Pagination */}
           <div className="flex flex-col md:flex-row justify-between items-center gap-4 py-8 border-t border-outline-variant/10">
-            <p className="text-[10px] font-black uppercase tracking-widest text-outline">
+            <p className="text-[13px] font-semibold text-outline">
               Hiển thị đề tài trang {page + 1} của {Math.max(1, totalPages)}
             </p>
             
             <div className="flex items-center gap-2">
               <button
                 className={`p-2 rounded-xl transition-all ${
-                  page <= 0 
-                  ? "bg-surface-container text-outline/30 cursor-not-allowed" 
-                  : "bg-white border border-outline-variant/20 text-on-surface hover:bg-primary-container hover:text-white"
+ page <= 0 
+ ? "bg-surface-container text-outline cursor-not-allowed" 
+                  : "bg-card border border-outline-variant/20 text-on-surface hover:bg-primary-container hover:text-on-primary-container"
                 }`}
                 onClick={() => setPage((p) => Math.max(0, p - 1))}
                 disabled={page <= 0}
@@ -222,8 +229,8 @@ export default function StudentTopicPage() {
                     <button 
                       key={i}
                       onClick={() => setPage(i)}
-                      className={`w-8 h-8 rounded-lg text-[10px] font-black transition-all ${
-                        page === i ? "bg-primary text-white" : "text-outline hover:bg-surface-container"
+                      className={`w-8 h-8 rounded-lg text-[13px] font-semibold transition-all ${
+ page === i ? "bg-primary text-on-primary" : "text-outline hover:bg-surface-container"
                       }`}
                     >
                       {i + 1}
@@ -233,9 +240,9 @@ export default function StudentTopicPage() {
 
               <button
                 className={`p-2 rounded-xl transition-all ${
-                  page + 1 >= totalPages
-                  ? "bg-surface-container text-outline/30 cursor-not-allowed" 
-                  : "bg-white border border-outline-variant/20 text-on-surface hover:bg-primary-container hover:text-white"
+ page + 1 >= totalPages
+ ? "bg-surface-container text-outline cursor-not-allowed" 
+                  : "bg-card border border-outline-variant/20 text-on-surface hover:bg-primary-container hover:text-on-primary-container"
                 }`}
                 onClick={() => setPage((p) => (p + 1 < totalPages ? p + 1 : p))}
                 disabled={page + 1 >= totalPages}

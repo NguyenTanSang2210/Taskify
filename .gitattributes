@@ -1,0 +1,3 @@
+# Script shell và Makefile luôn xuống dòng LF, kể cả khi clone trên Windows (CRLF làm hỏng dòng #!)
+*.sh text eol=lf
+Makefile text eol=lf
