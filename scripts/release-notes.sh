@@ -4,6 +4,7 @@
 #
 #   ./scripts/release-notes.sh            # in VERSION=... rồi ghi chú phát hành
 #   ./scripts/release-notes.sh --version  # chỉ in số phiên bản (vd. 1.0.1)
+#   ./scripts/release-notes.sh --tag v1.0.1  # ghi chú cho một tag đã có (tạo lại Release bị lỗi)
 #
 # Cách đánh số (Semantic Versioning, tag dạng vX.Y.Z):
 # - Phiên bản trong Backend/pom.xml lớn hơn tag mới nhất → dùng đúng số đó. Muốn lên 1.1.0 hay 2.0.0
@@ -19,18 +20,40 @@ cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
 semver_gt() { [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -n 1)" = "$1" ]; }
 
-latest_tag="$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1 || true)"
+fixed_tag=""
+if [ "${1:-}" = "--tag" ]; then
+  fixed_tag="${2:-}"
+  if [[ ! "$fixed_tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! git rev-parse -q --verify "refs/tags/$fixed_tag" >/dev/null; then
+    echo "Không có tag $fixed_tag" >&2
+    exit 1
+  fi
+  shift 2
+fi
+
+all_tags="$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V || true)"
+if [ -n "$fixed_tag" ]; then
+  # tag lớn nhất còn nhỏ hơn tag cần ghi chú
+  latest_tag=""
+  while read -r tg; do
+    if [ -n "$tg" ] && semver_gt "${fixed_tag#v}" "${tg#v}"; then latest_tag="$tg"; fi
+  done <<<"$all_tags"
+else
+  latest_tag="$(tail -n 1 <<<"$all_tags")"
+fi
 latest="${latest_tag#v}"
 pom_version="$(sed -n '/<artifactId>taskify-backend<\/artifactId>/{n;s:.*<version>\(.*\)</version>.*:\1:p;}' Backend/pom.xml)"
 pom_version="${pom_version%-SNAPSHOT}"
 
+head_ref="${fixed_tag:-HEAD}"
 if [ -n "$latest_tag" ]; then
-  range="$latest_tag..HEAD"
+  range="$latest_tag..$head_ref"
 else
-  range="HEAD"
+  range="$head_ref"
 fi
 
-if [ -z "$latest" ] || semver_gt "$pom_version" "$latest"; then
+if [ -n "$fixed_tag" ]; then
+  next="${fixed_tag#v}"
+elif [ -z "$latest" ] || semver_gt "$pom_version" "$latest"; then
   next="$pom_version"
 else
   subjects="$(git log --no-merges --format='%s' "$range")"

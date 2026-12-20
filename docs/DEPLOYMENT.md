@@ -129,13 +129,13 @@ docker compose logs --tail=100 backend      # tìm "Successfully applied N migra
 
 `develop` là nhánh làm nháp: chỉ chạy CI. Khi merge vào `main` và CI xanh, workflow [`deploy.yml`](../.github/workflows/deploy.yml) tự làm:
 
-1. SSH vào máy chủ bằng một khóa triển khai riêng. Khóa này bị gắn cứng với [`scripts/deploy.sh`](../scripts/deploy.sh): sao lưu (`scripts/backup.sh`), chuyển checkout sang `main` và kéo code mới (chỉ fast-forward), `docker compose up -d --build --wait`, in phiên bản đang chạy.
+1. SSH vào máy chủ bằng một khóa triển khai riêng, gửi kèm đúng commit đã qua CI. Khóa này bị gắn cứng với [`scripts/deploy.sh`](../scripts/deploy.sh): sao lưu (`scripts/backup.sh`), chuyển checkout sang `main` và tiến tới commit đó (chỉ fast-forward; máy chủ đã chạy bản mới hơn thì bỏ qua), build image mới trong khi bản cũ vẫn chạy, rồi thay container và chờ healthy.
 2. Kiểm tra trang thật (giao diện và API) trả lời bình thường.
 3. Tính số phiên bản bằng [`scripts/release-notes.sh`](../scripts/release-notes.sh), gắn tag `vX.Y.Z` vào commit vừa triển khai và tạo GitHub Release. Ghi chú phát hành lấy từ mục tương ứng trong `CHANGELOG.md`, không có thì liệt kê các commit.
 
 Cách đánh số: tự tăng từ tag mới nhất. Commit có `!:` hoặc `BREAKING CHANGE` tăng số lớn; commit `feat…` hoặc mã chức năng kiểu `[P6-A1]` tăng số giữa; còn lại (fix, docs, `[P5-QA]`…) tăng số cuối. Muốn chọn số có chủ đích (vd. `1.1.0`), sửa phiên bản trong `Backend/pom.xml` và `frontend/package.json` trên `develop`, thêm mục `## [1.1.0]` vào `CHANGELOG.md`, rồi merge.
 
-Triển khai lỗi ở bước nào thì dừng ở bước đó, không tạo bản phát hành. Có thể chạy lại ở tab **Actions → Deploy production → Run workflow**.
+Triển khai lỗi ở bước nào thì dừng ở bước đó, không tạo bản phát hành. Build lỗi thì bản đang chạy giữ nguyên. Lúc thay container, trang ngừng khoảng một phút trong khi backend khởi động; nếu container mới không lên được (vd. migration lỗi), trang ngừng tới khi xử lý tay, và log của workflow in sẵn lệnh quay về bản trước và khôi phục bản sao lưu (mục 4). Có thể chạy lại ở tab **Actions → Deploy production → Run workflow** (chọn `main`).
 
 ### Cài đặt một lần
 

@@ -1,23 +1,41 @@
 #!/usr/bin/env bash
-# Triển khai bản mới nhất của nhánh main trên máy chủ production.
+# Triển khai nhánh main trên máy chủ production.
 #
-# GitHub Actions (.github/workflows/deploy.yml) gọi script này qua SSH bằng khóa triển khai riêng.
-# Khóa đó được gắn cứng với script trong ~/.ssh/authorized_keys (command="..."), nên dù ai có khóa
-# cũng chỉ chạy được đúng việc này, không mở được shell. Cách cài: docs/DEPLOYMENT.md, mục 5b.
+# GitHub Actions (.github/workflows/deploy.yml) gọi script này qua SSH bằng khóa triển khai riêng,
+# kèm mã commit đã qua CI: "deploy <sha 40 ký tự>". Khóa được gắn cứng với script trong
+# ~/.ssh/authorized_keys (restrict,command="..."), nên chỉ chạy được đúng việc này, không mở được shell.
+# Cách cài: docs/DEPLOYMENT.md, mục 5b.
 #
-# Chạy tay trên máy chủ cũng được:  ./scripts/deploy.sh
+# Chạy tay trên máy chủ:  ./scripts/deploy.sh            (bản mới nhất của main)
+#                         ./scripts/deploy.sh <sha>      (đúng commit đó, phải nằm trên main)
 #
-# Các bước: khóa chống chạy chồng → sao lưu (scripts/backup.sh) → chuyển sang main và kéo code mới
-# (chỉ fast-forward, có thay đổi chưa commit thì dừng) → build và chạy lại stack, chờ healthy → in phiên bản.
-# Lỗi ở bước nào thì dừng ở bước đó; bản đang chạy giữ nguyên cho tới khi container mới healthy.
+# Các bước: khóa chống chạy chồng → sao lưu (scripts/backup.sh) → chuyển sang main, tiến tới đúng
+# commit cần triển khai (chỉ fast-forward) → build image mới trong khi bản cũ vẫn chạy → thay container,
+# chờ healthy → in phiên bản.
+# - Build lỗi: trả code về commit cũ, bản đang chạy không bị đụng tới.
+# - Container mới không lên được (vd. migration lỗi): trang ngừng phục vụ cho tới khi xử lý tay.
+#   Script in sẵn lệnh quay về commit cũ và khôi phục bản sao lưu vừa tạo.
 set -euo pipefail
 
-# Gói toàn bộ vào hàm: bash đọc hết script trước khi chạy, nên git pull đổi chính file này giữa chừng không sao.
+# Gói toàn bộ vào hàm: bash đọc hết script trước khi chạy, nên git đổi chính file này giữa chừng không sao.
 main() {
-  local root branch backend_port before after
+  local root branch target requested before backend_port
   root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
   cd "$root"
   branch="${DEPLOY_BRANCH:-main}"
+
+  # Mã commit: qua SSH lấy từ lệnh gửi kèm (SSH_ORIGINAL_COMMAND), chạy tay lấy từ tham số.
+  requested="${SSH_ORIGINAL_COMMAND:-${1:-}}"
+  requested="${requested#deploy}"
+  requested="${requested# }"
+  target=""
+  if [ -n "$requested" ]; then
+    if [[ ! "$requested" =~ ^[0-9a-f]{40}$ ]]; then
+      echo "Tham số không hợp lệ: cần đúng một mã commit 40 ký tự." >&2
+      exit 2
+    fi
+    target="$requested"
+  fi
 
   exec 9>"/tmp/taskify-deploy.lock"
   if ! flock -n 9; then
@@ -37,36 +55,60 @@ main() {
     exit 1
   fi
 
+  log "Kéo code mới nhất của nhánh $branch..."
+  git fetch --prune origin "+refs/heads/$branch:refs/remotes/origin/$branch"
+  target="${target:-$(git rev-parse "origin/$branch")}"
+  if ! git cat-file -e "$target^{commit}" 2>/dev/null || ! git merge-base --is-ancestor "$target" "origin/$branch"; then
+    echo "Commit $target không nằm trên $branch, dừng." >&2
+    exit 1
+  fi
+
+  before="$(git rev-parse HEAD)"
+  # Máy chủ đã chạy bản mới hơn (một lần triển khai sau đã xong trước) → không quay lùi.
+  if [ "$before" != "$target" ] && git merge-base --is-ancestor "$target" "$before"; then
+    log "Máy chủ đang chạy $(git rev-parse --short "$before"), mới hơn $(git rev-parse --short "$target"); bỏ qua."
+    echo "DEPLOY_SKIPPED=newer"
+    exit 0
+  fi
+
   log "Sao lưu trước khi triển khai..."
   ./scripts/backup.sh
 
-  before="$(git rev-parse --short HEAD)"
-  log "Kéo code mới nhất của nhánh $branch..."
-  git fetch --prune origin "+refs/heads/$branch:refs/remotes/origin/$branch"
   if [ "$(git rev-parse --abbrev-ref HEAD)" != "$branch" ]; then
     if git show-ref --verify --quiet "refs/heads/$branch"; then
       git checkout -q "$branch"
     else
-      git checkout -q -b "$branch" "origin/$branch"
+      git checkout -q -b "$branch" "$target"
     fi
   fi
-  git merge --ff-only -q "origin/$branch"
-  after="$(git rev-parse --short HEAD)"
-  log "Code: $before → $after ($(git log -1 --format=%s))"
+  git merge --ff-only -q "$target"
+  log "Code: $(git rev-parse --short "$before") → $(git rev-parse --short HEAD) ($(git log -1 --format=%s))"
 
-  log "Build và chạy lại các container..."
+  log "Build image mới (bản cũ vẫn đang chạy)..."
   # COMPOSE_FILE trong .env đã gồm docker-compose.prod.yml (Caddy + HTTPS)
-  if ! docker compose up -d --build --wait --wait-timeout 900; then
+  if ! docker compose build; then
+    log "Build lỗi, trả code về $(git rev-parse --short "$before"); bản đang chạy giữ nguyên."
+    git checkout -q --detach "$before"
+    exit 1
+  fi
+
+  log "Thay container và chờ healthy..."
+  if ! docker compose up -d --wait --wait-timeout 900; then
     docker compose ps >&2 || true
     docker compose logs --tail 80 backend >&2 || true
-    echo "Stack chưa healthy. Bản sao lưu vừa tạo nằm trong backup/ (khôi phục: scripts/restore.sh)." >&2
+    cat >&2 <<EOF
+Container mới chưa healthy, trang có thể đang ngừng. Xử lý tay trên máy chủ:
+  1. Xem log:            docker compose logs --tail 200 backend
+  2. Quay về bản trước:  git checkout --detach $before && docker compose up -d --build --wait
+  3. Nếu migration đã đổi CSDL: khôi phục bản sao lưu mới nhất trong backup/ bằng scripts/restore.sh
+EOF
     exit 1
   fi
 
   docker image prune -f >/dev/null || true
 
   backend_port="$(grep -E '^BACKEND_HOST_PORT=' .env | tail -n 1 | cut -d= -f2- || true)"
-  backend_port="${backend_port:-8081}"
+  backend_port="${backend_port:-8080}"
   log "Phiên bản đang chạy: $(curl -fsS "http://127.0.0.1:${backend_port}/actuator/info" 2>/dev/null || echo 'không đọc được /actuator/info')"
   echo "DEPLOYED_SHA=$(git rev-parse HEAD)"
   log "Triển khai xong."
