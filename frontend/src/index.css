@@ -235,6 +235,10 @@
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
 
+  /* Nhãn ẩn (sr-only, position: absolute) trong ô bảng bám theo bảng: không có khung định vị thì nó bám vào cả trang,
+     thoát khỏi khung cuộn ngang của bảng và làm cả trang kéo ngang được trên điện thoại */
+  :where(table) { position: relative; }
+
   body {
     @apply bg-surface text-on-surface min-h-screen font-body;
     font-size: 15px;
