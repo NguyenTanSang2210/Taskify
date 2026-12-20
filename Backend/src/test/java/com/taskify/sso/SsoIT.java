@@ -138,7 +138,8 @@ class SsoIT extends AbstractSecurityIT {
         callback(s, "khac").andExpect(status().isBadRequest());
         mvc.perform(post("/api/auth/sso/callback").contentType(MediaType.APPLICATION_JSON)
                 .content("{\"code\":\"x\",\"state\":\"" + s.state() + "\"}")).andExpect(status().isBadRequest());
-        Cookie forged = new Cookie("taskify_sso", s.cookie().getValue().replaceFirst(".$", "A"));
+        String v = s.cookie().getValue();
+        Cookie forged = new Cookie("taskify_sso", v.substring(0, v.length() - 1) + (v.endsWith("A") ? "B" : "A")); // luôn khác chữ ký thật
         callback(new Started(forged, s.state(), s.nonce()), s.state()).andExpect(status().isBadRequest());
     }
 
