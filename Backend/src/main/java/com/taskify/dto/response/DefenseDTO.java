@@ -42,6 +42,11 @@ public final class DefenseDTO {
     public record MinutesTopic(TopicRow topic, List<StudentSheet> students) {
     }
 
+    /** P5-C5 — kết quả bảo vệ của một đề tài trong hồ sơ đồ án. */
+    public record TopicResult(String committeeName, String location, LocalDateTime defenseAt, LocalDateTime slotAt, String reviewerName,
+                              List<Member> members, String formula, List<StudentSheet> students) {
+    }
+
     public record Minutes(Committee committee, String workspaceName, String departmentName, String formula, List<MinutesTopic> topics) {
     }
 

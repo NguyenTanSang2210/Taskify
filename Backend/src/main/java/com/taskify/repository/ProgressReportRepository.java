@@ -16,6 +16,9 @@ public interface ProgressReportRepository extends JpaRepository<ProgressReport, 
     List<ProgressReport> findByStudent_IdOrderByCreatedAtDesc(Long studentId);
     @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {"student", "student.user", "topic", "milestone"})
     Page<ProgressReport> findByTopic_Id(Long topicId, Pageable pageable);
+    /** P5-C5: mọi báo cáo của đề tài theo thứ tự thời gian (hồ sơ đồ án). */
+    @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {"student", "student.user", "milestone"})
+    List<ProgressReport> findByTopic_IdOrderByCreatedAtAsc(Long topicId);
     @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {"student", "student.user", "topic", "milestone"})
     List<ProgressReport> findByStudent_IdAndTopic_IdOrderByCreatedAtDesc(Long studentId, Long topicId);
 

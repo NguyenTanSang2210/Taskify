@@ -9,6 +9,7 @@ const StudentMyRegistrationsPage = lazy(() => import("../pages/StudentMyRegistra
 const MyTeamPage = lazy(() => import("../pages/MyTeamPage"));
 const DefensePage = lazy(() => import("../pages/DefensePage"));
 const DefenseMinutesPage = lazy(() => import("../pages/DefenseMinutesPage"));
+const DossierPage = lazy(() => import("../pages/DossierPage"));
 const StudentProgressDetailPage = lazy(() => import("../pages/StudentProgressDetailPage"));
 const LecturerRegistrationsPage = lazy(() => import("../pages/LecturerRegistrationPage"));
 const LecturerTopicsPage = lazy(() => import("../pages/LecturerTopicsPage"));
@@ -66,6 +67,7 @@ export default function AppRoutes({ roleName }) {
         <Route path="/lecturer-topics" element={only("LECTURER", <LecturerTopicsPage />)} />
         <Route path="/lecturer-progress" element={only("LECTURER", <LecturerProgressPage />)} />
         <Route path="/defense" element={only("LECTURER", <DefensePage />)} />
+        <Route path="/dossier/:topicId" element={only(["STUDENT", "LECTURER", "DEPARTMENT_ADMIN", "ADMIN"], <DossierPage />)} />
         <Route path="/defense/minutes/:id" element={only(["LECTURER", "DEPARTMENT_ADMIN", "ADMIN"], <DefenseMinutesPage />)} />
         <Route path="/notifications" element={only(roleName || "STUDENT", <NotificationsPage />)} />
         <Route

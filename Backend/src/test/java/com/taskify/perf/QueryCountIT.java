@@ -231,6 +231,9 @@ class QueryCountIT extends AbstractSecurityIT {
         report("Biên bản hội đồng (2 đề tài)", statements(get("/api/defense/committees/{id}/minutes", committeeId)
                 .header(AUTH, bearer(lecturer.getUser()))), 14);
         report("Nhóm của tôi (3 thành viên, 1 lời mời)", statements(get("/api/teams/mine").header(AUTH, bearer(student))), 12);
+        // P5-C5: số câu cố định (đề tài, đăng ký, báo cáo, bảng mốc, hội đồng) — không tăng theo số báo cáo
+        report("Hồ sơ đồ án (GV, 10 báo cáo)", statements(get("/api/dossier/{id}", topics.get(0).getId())
+                .header(AUTH, bearer(lecturer.getUser()))), 18);
     }
 
     /**
@@ -291,6 +294,8 @@ class QueryCountIT extends AbstractSecurityIT {
                 {deptAdmin, "/api/defense/committees?workspaceId=" + workspace.getId()},
                 {student, "/api/progress/student/" + student.getId()}, {student, "/api/topics?studentId=" + student.getId()},
                 {student, "/api/users/" + lec.getId()},
+                {lec, "/api/dossier/" + topicId}, {student, "/api/dossier/" + topicId},
+                {student, "/api/push/config"}, {student, "/api/calendar/feed-link"},
         };
         for (Object[] c : calls) {
             User as = (User) c[0];

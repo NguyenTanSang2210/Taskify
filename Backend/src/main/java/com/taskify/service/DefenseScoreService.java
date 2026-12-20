@@ -167,24 +167,8 @@ public class DefenseScoreService {
 
         List<DefenseDTO.MinutesTopic> out = new ArrayList<>();
         for (DefenseTopic d : topics) {
-            List<DefenseDTO.StudentSheet> sheets = new ArrayList<>();
-            for (TopicRegistration r : students.getOrDefault(d.getTopic().getId(), List.of())) {
-                List<DefenseScore> mine = scores.getOrDefault(d.getId() + ":" + r.getStudent().getId(), List.of());
-                DefenseScore rev = mine.stream().filter(s -> s.getKind() == DefenseScoreKind.REVIEWER).findFirst().orElse(null);
-                Map<Long, DefenseScore> councilBy = mine.stream().filter(s -> s.getKind() == DefenseScoreKind.COUNCIL)
-                        .collect(Collectors.toMap(s -> s.getGrader().getId(), s -> s, (a, b) -> a));
-                List<DefenseDTO.CouncilScore> council = members.stream().map(m -> {
-                    DefenseScore s = councilBy.get(m.getLecturer().getId());
-                    return new DefenseDTO.CouncilScore(m.getLecturer().getId(), m.getLecturer().getUser().getFullName(), m.getRole().label(),
-                            s == null ? null : s.getScore(), s == null ? null : s.getComment());
-                }).toList();
-                Double councilAvg = average(council.stream().map(DefenseDTO.CouncilScore::score).toList());
-                Double reviewer = rev == null ? null : rev.getScore();
-                Double finalScore = average(java.util.Arrays.asList(r.getScore(), reviewer, councilAvg));
-                sheets.add(new DefenseDTO.StudentSheet(r.getStudent().getId(), r.getStudent().getUser().getFullName(), r.getStudent().getStudentCode(),
-                        r.getScore(), reviewer, rev == null ? null : rev.getComment(), council, councilAvg, finalScore));
-            }
-            out.add(new DefenseDTO.MinutesTopic(DefenseService.row(d), sheets));
+            out.add(new DefenseDTO.MinutesTopic(DefenseService.row(d),
+                    sheets(d, students.getOrDefault(d.getTopic().getId(), List.of()), members, scores)));
         }
         return new DefenseDTO.Minutes(committee, c.getWorkspace().getName(), c.getWorkspace().getDepartment().getName(), FORMULA, out);
     }
@@ -204,6 +188,45 @@ public class DefenseScoreService {
                 d.getCommittee().getLocation(), d.getCommittee().getDefenseAt(), d.getSlotAt(), d.getTopic().getId(), d.getTopic().getTitle(),
                 DefenseService.nameOf(d.getReviewer()),
                 members.getOrDefault(d.getCommittee().getId(), List.of()).stream().map(DefenseService::member).toList())).toList();
+    }
+
+    /**
+     * P5-C5 — kết quả bảo vệ của một đề tài cho hồ sơ đồ án (người gọi đã kiểm quyền với đề tài). Chưa xếp hội đồng thì rỗng.
+     */
+    @Transactional(readOnly = true)
+    public java.util.Optional<DefenseDTO.TopicResult> forTopic(Long topicId, List<TopicRegistration> regs) {
+        List<DefenseTopic> found = defenseTopicRepo.findByTopicIds(List.of(topicId));
+        if (found.isEmpty()) return java.util.Optional.empty();
+        DefenseTopic d = found.get(0);
+        List<DefenseCommitteeMember> members = memberRepo.findByCommitteeIds(List.of(d.getCommittee().getId()));
+        Map<String, List<DefenseScore>> scores = scoreRepo.findByDefenseTopicIds(List.of(d.getId())).stream()
+                .collect(Collectors.groupingBy(s -> d.getId() + ":" + s.getStudent().getId()));
+        DefenseCommittee c = d.getCommittee();
+        return java.util.Optional.of(new DefenseDTO.TopicResult(c.getName(), c.getLocation(), c.getDefenseAt(), d.getSlotAt(),
+                DefenseService.nameOf(d.getReviewer()), members.stream().map(DefenseService::member).toList(), FORMULA,
+                sheets(d, regs, members, scores)));
+    }
+
+    private List<DefenseDTO.StudentSheet> sheets(DefenseTopic d, List<TopicRegistration> regs, List<DefenseCommitteeMember> members,
+                                                 Map<String, List<DefenseScore>> scores) {
+        List<DefenseDTO.StudentSheet> sheets = new ArrayList<>();
+        for (TopicRegistration r : regs) {
+            List<DefenseScore> mine = scores.getOrDefault(d.getId() + ":" + r.getStudent().getId(), List.of());
+            DefenseScore rev = mine.stream().filter(s -> s.getKind() == DefenseScoreKind.REVIEWER).findFirst().orElse(null);
+            Map<Long, DefenseScore> councilBy = mine.stream().filter(s -> s.getKind() == DefenseScoreKind.COUNCIL)
+                    .collect(Collectors.toMap(s -> s.getGrader().getId(), s -> s, (a, b) -> a));
+            List<DefenseDTO.CouncilScore> council = members.stream().map(m -> {
+                DefenseScore s = councilBy.get(m.getLecturer().getId());
+                return new DefenseDTO.CouncilScore(m.getLecturer().getId(), m.getLecturer().getUser().getFullName(), m.getRole().label(),
+                        s == null ? null : s.getScore(), s == null ? null : s.getComment());
+            }).toList();
+            Double councilAvg = average(council.stream().map(DefenseDTO.CouncilScore::score).toList());
+            Double reviewer = rev == null ? null : rev.getScore();
+            Double finalScore = average(java.util.Arrays.asList(r.getScore(), reviewer, councilAvg));
+            sheets.add(new DefenseDTO.StudentSheet(r.getStudent().getId(), r.getStudent().getUser().getFullName(), r.getStudent().getStudentCode(),
+                    r.getScore(), reviewer, rev == null ? null : rev.getComment(), council, councilAvg, finalScore));
+        }
+        return sheets;
     }
 
     private Map<Long, List<TopicRegistration>> approvedByTopic(java.util.Collection<DefenseTopic> topics) {

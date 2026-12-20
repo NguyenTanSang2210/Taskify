@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback, useMemo } from "react";
+import { useNavigate } from "react-router-dom";
 import { registrationApi } from "../api/registrationApi";
 import { progressApi } from "../api/progressApi";
 import { fileApi } from "../api/fileApi";
@@ -22,6 +23,7 @@ export default function ProjectSpacePage() {
   const isLecturer = role === "LECTURER";
 
   // P5-B2: mở thẳng đề tài từ hàng đợi giảng viên (/project-space?topicId=…)
+  const navigate = useNavigate();
   const [topicId, setTopicId] = useState(() => new URLSearchParams(window.location.search).get("topicId") || "");
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -215,7 +217,10 @@ export default function ProjectSpacePage() {
           </p>
           <h1 className="mt-1 text-[28px] md:text-[32px] font-bold tracking-tight text-on-surface">{isStudent ? "Nộp bài và mốc" : "Mốc và chấm điểm"}</h1>
         </div>
-        <Button variant="ghost" icon="refresh" onClick={loadProgress} aria-label="Làm mới" />
+        <div className="flex items-center gap-2">
+          {topicId && <Button variant="secondary" icon="description" onClick={() => navigate(`/dossier/${topicId}`)}>Hồ sơ đồ án</Button>}
+          <Button variant="ghost" icon="refresh" onClick={loadProgress} aria-label="Làm mới" />
+        </div>
       </header>
 
       {isLecturer && lecturerTopics.length > 0 && lecturerTopics.length <= 6 && (
