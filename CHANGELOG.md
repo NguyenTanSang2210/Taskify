@@ -18,6 +18,7 @@ Bản hoàn chỉnh đầu tiên, đang chạy tại https://taskifyvn.id.vn. G�
 - **Cài như ứng dụng (PWA) và thông báo đẩy:** bật thông báo trên từng thiết bị ở Hồ sơ, mục Thông báo. Cần cặp khóa VAPID khi triển khai (`scripts/gen-vapid.mjs`).
 - **Đăng nhập bằng tài khoản trường:** OpenID Connect với PKCE, tự ghép với tài khoản có sẵn theo email. Bật bằng các biến `SSO_*`.
 - **Triển khai production có HTTPS:** `docker-compose.prod.yml` với Caddy tự lấy chứng chỉ Let's Encrypt, `scripts/prod-env.sh` điền `.env`, `scripts/backup.sh` và `scripts/restore.sh` để sao lưu và khôi phục.
+- **Triển khai và phát hành tự động:** mỗi lần merge vào `main` và CI xanh, GitHub Actions sao lưu, cập nhật máy chủ, kiểm tra trang thật, rồi gắn tag phiên bản và tạo GitHub Release (`.github/workflows/deploy.yml`, `scripts/deploy.sh`, `scripts/release-notes.sh`).
 - **Kiểm thử E2E bằng Playwright** chạy trong CI cùng smoke test toàn luồng, chụp ảnh các màn chính theo vai trò (sáng, tối, điện thoại) và báo trang nào tràn ngang.
 - Script bash và `Makefile` cho Linux, macOS và WSL, song song với script PowerShell.
 - Từ các giai đoạn trước: nộp bài và chấm điểm theo mốc, bảng số liệu theo vai trò, nhật ký hệ thống, nhập sinh viên và giảng viên từ Excel, cài đặt email thông báo và thư tổng hợp hằng ngày, lịch học thuật, kênh thảo luận nhóm, giám sát bằng Prometheus + Grafana, chạy nhiều backend với RabbitMQ.

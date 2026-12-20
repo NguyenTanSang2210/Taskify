@@ -125,6 +125,52 @@ docker compose logs --tail=100 backend      # tìm "Successfully applied N migra
 
 **Quay lui:** migration Flyway không tự đảo ngược. Muốn về phiên bản cũ: `git checkout v<cũ>`, khôi phục bản sao lưu vừa tạo ở bước 1 (mục 4), rồi `docker compose up -d --build`.
 
+## 5b. Triển khai và phát hành tự động từ `main`
+
+`develop` là nhánh làm nháp: chỉ chạy CI. Khi merge vào `main` và CI xanh, workflow [`deploy.yml`](../.github/workflows/deploy.yml) tự làm:
+
+1. SSH vào máy chủ bằng một khóa triển khai riêng. Khóa này bị gắn cứng với [`scripts/deploy.sh`](../scripts/deploy.sh): sao lưu (`scripts/backup.sh`), chuyển checkout sang `main` và kéo code mới (chỉ fast-forward), `docker compose up -d --build --wait`, in phiên bản đang chạy.
+2. Kiểm tra trang thật (giao diện và API) trả lời bình thường.
+3. Tính số phiên bản bằng [`scripts/release-notes.sh`](../scripts/release-notes.sh), gắn tag `vX.Y.Z` vào commit vừa triển khai và tạo GitHub Release. Ghi chú phát hành lấy từ mục tương ứng trong `CHANGELOG.md`, không có thì liệt kê các commit.
+
+Cách đánh số: tự tăng từ tag mới nhất. Commit có `!:` hoặc `BREAKING CHANGE` tăng số lớn; commit `feat…` hoặc mã chức năng kiểu `[P6-A1]` tăng số giữa; còn lại (fix, docs, `[P5-QA]`…) tăng số cuối. Muốn chọn số có chủ đích (vd. `1.1.0`), sửa phiên bản trong `Backend/pom.xml` và `frontend/package.json` trên `develop`, thêm mục `## [1.1.0]` vào `CHANGELOG.md`, rồi merge.
+
+Triển khai lỗi ở bước nào thì dừng ở bước đó, không tạo bản phát hành. Có thể chạy lại ở tab **Actions → Deploy production → Run workflow**.
+
+### Cài đặt một lần
+
+Trên máy chủ, đăng nhập bằng user `taskify` (user chạy Docker, không phải `root`):
+
+```bash
+# 1. Lấy scripts/deploy.sh về máy chủ (làm TRƯỚC khi merge develop vào main lần đầu)
+cd ~/taskify && git pull
+
+# 2. Tạo khóa triển khai riêng, không đặt passphrase (GitHub Actions dùng không người trông)
+ssh-keygen -t ed25519 -N "" -C "github-actions-deploy" -f ~/.ssh/taskify_deploy
+
+# 3. Cho phép khóa này đăng nhập, nhưng chỉ được chạy deploy.sh: không shell, không chuyển tiếp cổng
+echo "restrict,command=\"$HOME/taskify/scripts/deploy.sh\" $(cat ~/.ssh/taskify_deploy.pub)" >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+
+# 4. In dòng known_hosts của máy chủ (thay 123.30.48.44 bằng IP máy chủ của bạn)
+awk '{print "123.30.48.44", $1, $2}' /etc/ssh/ssh_host_ed25519_key.pub
+
+# 5. In khóa riêng để chép vào GitHub, chép xong thì xóa khỏi máy chủ
+cat ~/.ssh/taskify_deploy
+rm ~/.ssh/taskify_deploy
+```
+
+Trên GitHub: repo → **Settings → Secrets and variables → Actions → New repository secret**, thêm 4 secret:
+
+| Tên | Giá trị |
+|---|---|
+| `DEPLOY_HOST` | IP máy chủ, vd. `123.30.48.44` |
+| `DEPLOY_USER` | `taskify` |
+| `DEPLOY_SSH_KEY` | toàn bộ nội dung in ra ở bước 5, gồm cả dòng `-----BEGIN OPENSSH PRIVATE KEY-----` và `-----END OPENSSH PRIVATE KEY-----` |
+| `DEPLOY_KNOWN_HOSTS` | dòng in ra ở bước 4 |
+
+Cấu hình SSH của máy chủ giữ nguyên: chỉ đăng nhập bằng khóa, không cho `root`. Khóa triển khai không mở được shell, nên lộ khóa thì kẻ gian cũng chỉ chạy lại được một lần triển khai `main`. Muốn thu hồi: xóa dòng có `github-actions-deploy` trong `~/.ssh/authorized_keys` và xóa secret `DEPLOY_SSH_KEY`.
+
 ## 6. Vận hành hằng ngày
 
 | Việc | Lệnh / nơi xem |

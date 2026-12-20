@@ -104,7 +104,7 @@ CI chạy mỗi lần push hoặc mở PR vào `develop` và `main`: backend, fr
 
 ## Triển khai
 
-Production dùng thêm `docker-compose.prod.yml`: Caddy tự lấy chứng chỉ Let's Encrypt, `scripts/backup.sh` sao lưu hằng ngày. Hướng dẫn đầy đủ về máy chủ, tên miền, `.env`, thông báo đẩy, đăng nhập bằng tài khoản trường và giám sát: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+Production dùng thêm `docker-compose.prod.yml`: Caddy tự lấy chứng chỉ Let's Encrypt, `scripts/backup.sh` sao lưu hằng ngày. Mỗi lần merge vào `main` và CI xanh, GitHub Actions tự sao lưu, cập nhật máy chủ, rồi gắn tag phiên bản và tạo bản phát hành; `develop` chỉ chạy CI. Hướng dẫn đầy đủ về máy chủ, tên miền, `.env`, triển khai tự động, thông báo đẩy, đăng nhập bằng tài khoản trường và giám sát: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Tài liệu khác
 

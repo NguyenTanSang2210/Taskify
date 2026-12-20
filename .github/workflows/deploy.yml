@@ -1,0 +1,147 @@
+# Triển khai và phát hành tự động từ nhánh main.
+#
+# Khi CI ("Project CI Pipeline") xanh trên một lần push vào main:
+#   1. deploy:  SSH vào VPS bằng khóa triển khai riêng; khóa này bị gắn cứng với scripts/deploy.sh
+#               (sao lưu → chuyển sang main, kéo code → build, chờ healthy), rồi kiểm tra trang thật.
+#   2. release: tính số phiên bản (scripts/release-notes.sh), gắn tag vX.Y.Z vào đúng commit vừa
+#               triển khai và tạo GitHub Release. Triển khai lỗi thì không phát hành.
+# develop chỉ chạy CI, không đụng tới máy chủ.
+#
+# Cần các secret của repo (Settings → Secrets and variables → Actions), xem docs/DEPLOYMENT.md mục 5b:
+#   DEPLOY_HOST         IP hoặc tên máy chủ
+#   DEPLOY_USER         user trên máy chủ (vd. taskify)
+#   DEPLOY_SSH_KEY      khóa riêng (private key) của khóa triển khai
+#   DEPLOY_KNOWN_HOSTS  dòng known_hosts của máy chủ (chống giả mạo máy chủ)
+# Có thể chạy lại bằng tay ở tab Actions (Run workflow) để triển khai lại commit mới nhất của main.
+
+name: Deploy production
+
+on:
+  workflow_run:
+    workflows: ["Project CI Pipeline"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  SITE_URL: https://taskifyvn.id.vn
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      sha: ${{ steps.ssh.outputs.sha }}
+    steps:
+      - name: Kiểm tra secret
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          missing=""
+          for name in DEPLOY_HOST DEPLOY_USER DEPLOY_SSH_KEY DEPLOY_KNOWN_HOSTS; do
+            [ -n "${!name}" ] || missing="$missing $name"
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::Thiếu secret:$missing (xem docs/DEPLOYMENT.md mục 5b)"
+            exit 1
+          fi
+
+      - name: Cài khóa SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          chmod 644 ~/.ssh/known_hosts
+
+      - name: Triển khai trên máy chủ
+        id: ssh
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+        run: |
+          # Lệnh thật do authorized_keys quyết định (command="…/scripts/deploy.sh"), chữ "deploy" ở đây chỉ để ghi log.
+          ssh -i ~/.ssh/deploy_key \
+              -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o BatchMode=yes \
+              -o ServerAliveInterval=30 -o ConnectTimeout=20 \
+              "$DEPLOY_USER@$DEPLOY_HOST" deploy | tee deploy.log
+          sha="$(sed -n 's/^DEPLOYED_SHA=\([0-9a-f]\{40\}\)$/\1/p' deploy.log | tail -n 1)"
+          if [ -z "$sha" ]; then
+            echo "::error::Máy chủ không báo commit đã triển khai"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Kiểm tra trang thật
+        run: |
+          for i in $(seq 1 20); do
+            if curl -fsS -o /dev/null "$SITE_URL/" && curl -fsS -o /dev/null "$SITE_URL/api/auth/sso/config"; then
+              echo "$SITE_URL trả lời bình thường (giao diện + API)."
+              exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::$SITE_URL không trả lời sau 5 phút"
+          exit 1
+
+      - name: Xóa khóa SSH
+        if: always()
+        run: rm -f ~/.ssh/deploy_key
+
+  release:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout commit đã triển khai
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ needs.deploy.outputs.sha }}
+          fetch-depth: 0
+
+      - name: Tạo tag và GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ needs.deploy.outputs.sha }}
+        run: |
+          ./scripts/release-notes.sh > notes.raw
+          version="$(sed -n '1s/^VERSION=//p' notes.raw)"
+          tail -n +2 notes.raw > notes.md
+          tag="v$version"
+
+          existing="$(git tag --points-at "$SHA" | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true)"
+          if [ -n "$existing" ]; then
+            echo "Commit này đã có tag $existing, bỏ qua phát hành."
+            exit 0
+          fi
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
+            echo "::error::Tag $tag đã có ở commit khác. Nâng phiên bản trong Backend/pom.xml hoặc xóa tag cũ."
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a "$tag" -m "Taskify $tag" "$SHA"
+          git push origin "refs/tags/$tag"
+          gh release create "$tag" --verify-tag --latest --title "Taskify $tag" --notes-file notes.md
+          echo "Đã phát hành $tag: $(gh release view "$tag" --json url --jq .url)"
