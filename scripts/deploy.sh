@@ -10,7 +10,7 @@
 #                         ./scripts/deploy.sh <sha>      (đúng commit đó, phải nằm trên main)
 #
 # Các bước: khóa chống chạy chồng → sao lưu (scripts/backup.sh) → chuyển sang main, tiến tới đúng
-# commit cần triển khai (chỉ fast-forward) → build image mới trong khi bản cũ vẫn chạy → thay container,
+# commit cần triển khai (chỉ commit nằm trên main, không lùi về bản cũ hơn) → build image mới trong khi bản cũ vẫn chạy → thay container,
 # chờ healthy → in phiên bản.
 # - Build lỗi: trả code về commit cũ, bản đang chạy không bị đụng tới.
 # - Container mới không lên được (vd. migration lỗi): trang ngừng phục vụ cho tới khi xử lý tay.
@@ -74,21 +74,20 @@ main() {
   log "Sao lưu trước khi triển khai..."
   ./scripts/backup.sh
 
-  if [ "$(git rev-parse --abbrev-ref HEAD)" != "$branch" ]; then
-    if git show-ref --verify --quiet "refs/heads/$branch"; then
-      git checkout -q "$branch"
-    else
-      git checkout -q -b "$branch" "$target"
-    fi
+  # Đặt nhánh main ở máy chủ đúng vào commit cần triển khai (đã kiểm tra: nằm trên main, không cũ hơn bản đang chạy)
+  git checkout -q -B "$branch" "$target"
+  if [ "$(git rev-parse HEAD)" != "$target" ]; then
+    echo "Không chuyển được code sang $target, dừng." >&2
+    git checkout -q -B "$branch" "$before"
+    exit 1
   fi
-  git merge --ff-only -q "$target"
   log "Code: $(git rev-parse --short "$before") → $(git rev-parse --short HEAD) ($(git log -1 --format=%s))"
 
   log "Build image mới (bản cũ vẫn đang chạy)..."
   # COMPOSE_FILE trong .env đã gồm docker-compose.prod.yml (Caddy + HTTPS)
   if ! docker compose build; then
     log "Build lỗi, trả code về $(git rev-parse --short "$before"); bản đang chạy giữ nguyên."
-    git checkout -q --detach "$before"
+    git checkout -q -B "$branch" "$before"
     exit 1
   fi
 
@@ -99,7 +98,7 @@ main() {
     cat >&2 <<EOF
 Container mới chưa healthy, trang có thể đang ngừng. Xử lý tay trên máy chủ:
   1. Xem log:            docker compose logs --tail 200 backend
-  2. Quay về bản trước:  git checkout --detach $before && docker compose up -d --build --wait
+  2. Quay về bản trước:  git checkout -B $branch $before && docker compose up -d --build --wait
   3. Nếu migration đã đổi CSDL: khôi phục bản sao lưu mới nhất trong backup/ bằng scripts/restore.sh
 EOF
     exit 1

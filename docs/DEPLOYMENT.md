@@ -129,7 +129,7 @@ docker compose logs --tail=100 backend      # tìm "Successfully applied N migra
 
 `develop` là nhánh làm nháp: chỉ chạy CI. Khi merge vào `main` và CI xanh, workflow [`deploy.yml`](../.github/workflows/deploy.yml) tự làm:
 
-1. SSH vào máy chủ bằng một khóa triển khai riêng, gửi kèm đúng commit đã qua CI. Khóa này bị gắn cứng với [`scripts/deploy.sh`](../scripts/deploy.sh): sao lưu (`scripts/backup.sh`), chuyển checkout sang `main` và tiến tới commit đó (chỉ fast-forward; máy chủ đã chạy bản mới hơn thì bỏ qua), build image mới trong khi bản cũ vẫn chạy, rồi thay container và chờ healthy.
+1. SSH vào máy chủ bằng một khóa triển khai riêng, gửi kèm đúng commit đã qua CI. Khóa này bị gắn cứng với [`scripts/deploy.sh`](../scripts/deploy.sh): sao lưu (`scripts/backup.sh`), chuyển checkout sang `main` đúng commit đó (commit phải nằm trên `main`; máy chủ đã chạy bản mới hơn thì bỏ qua), build image mới trong khi bản cũ vẫn chạy, rồi thay container và chờ healthy.
 2. Kiểm tra trang thật (giao diện và API) trả lời bình thường.
 3. Tính số phiên bản bằng [`scripts/release-notes.sh`](../scripts/release-notes.sh), gắn tag `vX.Y.Z` vào commit vừa triển khai và tạo GitHub Release. Ghi chú phát hành lấy từ mục tương ứng trong `CHANGELOG.md`, không có thì liệt kê các commit.
 

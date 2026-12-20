@@ -25,6 +25,7 @@ on:
 
 permissions:
   contents: read
+  actions: read
 
 concurrency:
   group: production
@@ -53,6 +54,7 @@ jobs:
           RUN_SHA: ${{ github.event.workflow_run.head_sha }}
           EVENT: ${{ github.event_name }}
           REF: ${{ github.ref }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           # Đúng commit đã qua CI, không phải đầu nhánh main lúc job chạy (main có thể đã có commit mới chưa qua CI)
           if [ "$EVENT" = workflow_dispatch ]; then
@@ -61,6 +63,13 @@ jobs:
               exit 1
             fi
             RUN_SHA="$GITHUB_SHA"
+            # Chạy tay cũng chỉ triển khai commit đã có CI xanh trên push vào main
+            ok="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$RUN_SHA&event=push&status=success&per_page=50" \
+                  --jq '[.workflow_runs[] | select(.name == "Project CI Pipeline" and .head_branch == "main")] | length')"
+            if [ "$ok" = 0 ]; then
+              echo "::error::Commit $RUN_SHA chưa có CI xanh trên main; chờ CI chạy xong rồi chạy lại"
+              exit 1
+            fi
           fi
           if ! [[ "$RUN_SHA" =~ ^[0-9a-f]{40}$ ]]; then
             echo "::error::Mã commit không hợp lệ: $RUN_SHA"
