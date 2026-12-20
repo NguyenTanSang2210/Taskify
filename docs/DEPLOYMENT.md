@@ -53,6 +53,18 @@ APP_BOOTSTRAP_ADMIN_EMAIL=quantri@truong.edu.vn
 
 Khi backend khởi động mà chưa có tài khoản ADMIN nào, nó tạo tài khoản này ở trạng thái **chưa kích hoạt** và gửi mã kích hoạt tới email trên. Mở trang đăng nhập → *Kích hoạt tài khoản* → nhập mã và tự đặt mật khẩu. Không có mật khẩu nào nằm trong `.env`. Khi đã có Admin, hai biến này bị bỏ qua — xóa chúng đi sau lần chạy đầu. Kiểm tra trong log: `docker compose logs backend | grep "ADMIN đầu tiên"`.
 
+## 2b. Cài nhanh trên VPS Ubuntu 24.04 (một máy, có HTTPS)
+
+Đã trỏ bản ghi `A` của tên miền (và `www`) về IP máy chủ, đăng nhập bằng user có quyền `sudo` và thuộc nhóm `docker`:
+
+```bash
+git clone --branch develop https://github.com/NguyenTanSang2210/Taskify.git ~/taskify && cd ~/taskify
+./scripts/prod-env.sh          # hỏi tên miền, email, Admin đầu tiên, Gmail gửi thư (mật khẩu ứng dụng); tự sinh mật khẩu MySQL, JWT
+docker compose up -d --build --wait --wait-timeout 900
+```
+
+Admin đầu tiên nhận mã kích hoạt qua email. Email chưa gửi được thì lấy mã trên máy chủ: `./scripts/get-otp.sh <tên đăng nhập> ACTIVATION` (mã đăng nhập OTP: bỏ tham số thứ hai).
+
 ## 3. HTTPS
 
 Dùng `docker-compose.prod.yml`: thêm container `taskify-caddy` ([Caddy](https://caddyserver.com)) đứng trước nginx, tự xin và gia hạn chứng chỉ Let's Encrypt. nginx không còn mở cổng ra máy chủ; chỉ Caddy nhận cổng 80 và 443.

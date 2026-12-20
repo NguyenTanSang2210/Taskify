@@ -17,3 +17,8 @@
 		format console
 	}
 }
+
+# www.<tên miền> chuyển hẳn về tên miền chính (cần bản ghi A "www" trỏ về cùng máy chủ để có chứng chỉ)
+www.{$TASKIFY_DOMAIN} {
+	redir https://{$TASKIFY_DOMAIN}{uri} permanent
+}
