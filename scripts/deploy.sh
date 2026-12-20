@@ -9,9 +9,9 @@
 # Chạy tay trên máy chủ:  ./scripts/deploy.sh            (bản mới nhất của main)
 #                         ./scripts/deploy.sh <sha>      (đúng commit đó, phải nằm trên main)
 #
-# Các bước: khóa chống chạy chồng → sao lưu (scripts/backup.sh) → chuyển sang main, tiến tới đúng
-# commit cần triển khai (chỉ commit nằm trên main, không lùi về bản cũ hơn) → build image mới trong khi bản cũ vẫn chạy → thay container,
-# chờ healthy → in phiên bản.
+# Các bước: khóa chống chạy chồng → chuyển sang main đúng commit cần triển khai (commit phải nằm trên
+# main và chứa bản đang chạy) → build image mới trong khi bản cũ vẫn chạy → sao lưu ngay trước khi thay
+# (scripts/backup.sh) → thay container, chờ healthy → nạp lại nginx → in phiên bản.
 # - Build lỗi: trả code về commit cũ, bản đang chạy không bị đụng tới.
 # - Container mới không lên được (vd. migration lỗi): trang ngừng phục vụ cho tới khi xử lý tay.
 #   Script in sẵn lệnh quay về commit cũ và khôi phục bản sao lưu vừa tạo.
@@ -70,9 +70,12 @@ main() {
     echo "DEPLOY_SKIPPED=newer"
     exit 0
   fi
-
-  log "Sao lưu trước khi triển khai..."
-  ./scripts/backup.sh
+  # Commit mới phải chứa bản đang chạy, không thì sẽ mất thay đổi đang có trên máy chủ
+  if ! git merge-base --is-ancestor "$before" "$target" && [ "${DEPLOY_ALLOW_DIVERGED:-}" != 1 ]; then
+    echo "Commit $target không chứa bản đang chạy $(git rev-parse --short "$before"), dừng." >&2
+    echo "Chắc chắn muốn triển khai thì chạy tay: DEPLOY_ALLOW_DIVERGED=1 ./scripts/deploy.sh $target" >&2
+    exit 1
+  fi
 
   # Đặt nhánh main ở máy chủ đúng vào commit cần triển khai (đã kiểm tra: nằm trên main, không cũ hơn bản đang chạy)
   git checkout -q -B "$branch" "$target"
@@ -91,18 +94,32 @@ main() {
     exit 1
   fi
 
+  # Sao lưu sát lúc thay container, để nếu phải khôi phục thì mất ít dữ liệu nhất
+  log "Sao lưu trước khi thay container..."
+  if ! ./scripts/backup.sh; then
+    log "Sao lưu lỗi, trả code về $(git rev-parse --short "$before"); bản đang chạy giữ nguyên."
+    git checkout -q -B "$branch" "$before"
+    exit 1
+  fi
+  local backup_ts
+  backup_ts="$(ls -t "${BACKUP_DIR:-$root/backup}"/taskify-db-*.sql.gz 2>/dev/null | head -n 1 | sed -n 's/.*taskify-db-\([0-9-]*\)\.sql\.gz$/\1/p' || true)"
+
   log "Thay container và chờ healthy..."
   if ! docker compose up -d --wait --wait-timeout 900; then
     docker compose ps >&2 || true
     docker compose logs --tail 80 backend >&2 || true
     cat >&2 <<EOF
-Container mới chưa healthy, trang có thể đang ngừng. Xử lý tay trên máy chủ:
-  1. Xem log:            docker compose logs --tail 200 backend
-  2. Quay về bản trước:  git checkout -B $branch $before && docker compose up -d --build --wait
-  3. Nếu migration đã đổi CSDL: khôi phục bản sao lưu mới nhất trong backup/ bằng scripts/restore.sh
+Container mới chưa healthy, trang có thể đang ngừng. Xử lý tay trên máy chủ, theo đúng thứ tự:
+  1. Xem log:                        docker compose logs --tail 200 backend
+  2. Dừng backend:                   docker compose stop backend
+  3. Khôi phục CSDL và file tải lên: ./scripts/restore.sh ${backup_ts:-<mốc trong backup/>} --yes
+  4. Chạy lại bản trước:             git checkout -B $branch $before && docker compose up -d --build --wait
 EOF
     exit 1
   fi
+
+  # nginx chỉ phân giải tên "backend" lúc khởi động; backend mới có thể đổi IP nên nạp lại nginx
+  docker compose exec -T frontend nginx -s reload >/dev/null || docker compose restart frontend
 
   docker image prune -f >/dev/null || true
 

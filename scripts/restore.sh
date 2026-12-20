@@ -36,7 +36,11 @@ backends="$(docker ps --format '{{.Names}}' | grep -E '^taskify-backend(-[0-9]+)
 [ -n "$backends" ] && docker stop $backends
 
 echo "Khôi phục database..."
-gzip -dc "$db_file" | docker exec -i "$DB_CONTAINER" sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot'
+[[ "$DB_NAME" =~ ^[A-Za-z0-9_]+$ ]] || { echo "Tên database không hợp lệ: $DB_NAME" >&2; exit 1; }
+# Xóa hẳn database trước khi nạp, để bảng do migration mới tạo sau lúc sao lưu không còn sót lại.
+# Quyền của user ứng dụng trên database này vẫn giữ (MySQL không xóa quyền khi DROP DATABASE).
+{ echo "DROP DATABASE IF EXISTS \`$DB_NAME\`;"; gzip -dc "$db_file"; } \
+  | docker exec -i "$DB_CONTAINER" sh -c 'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" mysql -uroot'
 
 echo "Khôi phục file tải lên..."
 if [ -d Backend/uploads ]; then mv Backend/uploads "Backend/uploads.before-$TS"; fi
