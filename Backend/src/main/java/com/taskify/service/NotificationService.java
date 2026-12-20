@@ -8,6 +8,7 @@ import com.taskify.entity.enums.NotificationType;
 import com.taskify.repository.NotificationRepository;
 import com.taskify.repository.TopicRegistrationRepository;
 import com.taskify.repository.UserRepository;
+import com.taskify.service.push.PushService;
 import com.taskify.util.Pages;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
@@ -34,16 +35,19 @@ public class NotificationService {
     private final EventPublisher events;
     private final AuditLogService auditLogService;
     private final SecurityScopeService scope;
+    private final PushService push;
 
     public NotificationService(NotificationRepository notificationRepo, UserRepository userRepo,
                                TopicRegistrationRepository regRepo, EventPublisher events,
-                               AuditLogService auditLogService, SecurityScopeService scope) {
+                               AuditLogService auditLogService, SecurityScopeService scope,
+                               PushService push) {
         this.notificationRepo = notificationRepo;
         this.userRepo = userRepo;
         this.regRepo = regRepo;
         this.events = events;
         this.auditLogService = auditLogService;
         this.scope = scope;
+        this.push = push;
     }
 
     // ------------------------------------------------------------------ tạo
@@ -62,11 +66,12 @@ public class NotificationService {
         return publish(n);
     }
 
-    /** Lưu một thông báo đã dựng sẵn (vd. nhắc hạn có mức độ, hạn chót) và đẩy realtime. */
+    /** Lưu một thông báo đã dựng sẵn (vd. nhắc hạn có mức độ, hạn chót), đẩy realtime và đẩy ra thiết bị. */
     @Transactional
     public Notification publish(Notification n) {
         Notification saved = notificationRepo.save(n);
         events.notificationCreated(saved);
+        push.queue(saved); // P5-C1: đẩy ra điện thoại / máy tính đã bật thông báo
         return saved;
     }
 

@@ -154,6 +154,20 @@ docker compose --profile monitoring up -d
 - Cảnh báo (`monitoring/prometheus/alerts.yml`): backend không trả lời, CSDL mất kết nối, 5xx > 1% trong 5 phút, > 5 email lỗi trong 15 phút, p95 > 1 giây trong 10 phút. Muốn nhận cảnh báo qua email/Slack: thêm Alertmanager (chưa cấu hình sẵn).
 - `/actuator/prometheus` chỉ trả số liệu khi có header `X-Metrics-Token` đúng `METRICS_TOKEN`; để trống token là tắt hẳn endpoint. Xem từ xa: dùng SSH tunnel (`ssh -L 3000:127.0.0.1:3000 may-chu`), không mở cổng 9090/3000 ra Internet.
 
+## 7b. Thông báo đẩy và cài ứng dụng (P5-C1)
+
+Taskify cài được lên điện thoại / máy tính như một ứng dụng (cần HTTPS). Thông báo đẩy cần thêm một cặp khóa VAPID:
+
+```bash
+node scripts/gen-vapid.mjs   # in ra PUSH_VAPID_PUBLIC_KEY=... và PUSH_VAPID_PRIVATE_KEY=...
+# dán hai dòng vào .env, thêm PUSH_SUBJECT=mailto:<email quản trị>, rồi: docker compose up -d backend
+```
+
+- Để trống hai khóa là tắt thông báo đẩy; thông báo trong ứng dụng và email vẫn chạy như cũ.
+- Người dùng bật trong Hồ sơ → Thông báo → "Bật thông báo" trên từng thiết bị. Trên iPhone (iOS 16.4 trở lên) phải thêm Taskify vào Màn hình chính trước.
+- Giữ nguyên khóa sau khi đã dùng: đổi khóa thì mọi thiết bị phải bật lại. Khóa riêng là bí mật, không đưa lên Git.
+- Máy chủ chỉ gửi tới dịch vụ đẩy của trình duyệt (Google, Mozilla, Apple, Microsoft) qua HTTPS cổng 443; tường lửa chiều ra cần cho phép.
+
 ## 8. Chạy nhiều instance backend (P4-10)
 
 Một instance đủ cho một khoa/trường cỡ vừa. Cần chịu tải cao hơn hoặc muốn nâng cấp không gián đoạn thì chạy 2 instance sau nginx trên cùng máy chủ ([ADR-0011](adr/0011-chay-nhieu-instance.md)):

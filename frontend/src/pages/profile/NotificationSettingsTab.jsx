@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import { notificationsApi } from "../../api/notificationsApi";
 import InlineNotice from "../../components/InlineNotice";
 import useLoadEffect from "../../hooks/useLoadEffect";
+import DeviceNotificationsCard from "../../components/DeviceNotificationsCard";
 
 const CATEGORIES = [
     { key: "registration", label: "Kết quả đăng ký đề tài", hint: "Đăng ký được duyệt hoặc bị từ chối" },
@@ -43,6 +44,8 @@ export default function NotificationSettingsTab() {
     const toggle = (key) => setSettings((s) => ({ ...s, [key]: !s[key] }));
 
     return (
+        <div className="space-y-8">
+        <DeviceNotificationsCard />
         <form onSubmit={save} className="space-y-8">
             <div>
                 <h3 className="text-xl font-semibold text-on-surface tracking-tight font-headline">Thông báo qua email</h3>
@@ -87,5 +90,6 @@ export default function NotificationSettingsTab() {
                 {saving ? "Đang lưu..." : "Lưu cài đặt"}
             </button>
         </form>
+        </div>
     );
 }

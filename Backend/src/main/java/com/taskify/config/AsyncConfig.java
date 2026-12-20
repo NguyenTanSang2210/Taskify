@@ -17,6 +17,8 @@ import java.util.concurrent.ThreadPoolExecutor;
 public class AsyncConfig {
 
     public static final String MAIL_EXECUTOR = "mailExecutor";
+    /** P5-C1: gửi thông báo đẩy tới dịch vụ đẩy của trình duyệt (không chung hàng đợi với email). */
+    public static final String PUSH_EXECUTOR = "pushExecutor";
 
     @Bean(name = MAIL_EXECUTOR)
     public Executor mailExecutor(@Value("${app.mail.queue-capacity:5000}") int queueCapacity) {
@@ -43,6 +45,21 @@ public class AsyncConfig {
         // Tắt ứng dụng: gửi nốt email đang chờ (tối đa 10 giây)
         executor.setWaitForTasksToCompleteOnShutdown(true);
         executor.setAwaitTerminationSeconds(10);
+        executor.initialize();
+        return executor;
+    }
+
+    @Bean(name = PUSH_EXECUTOR)
+    public Executor pushExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(2);
+        executor.setMaxPoolSize(4);
+        executor.setQueueCapacity(2000);
+        // Đầy hàng đợi thì bỏ bớt thông báo đẩy (thông báo vẫn có trong ứng dụng), không làm chậm request
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.DiscardPolicy());
+        executor.setThreadNamePrefix("push-");
+        executor.setWaitForTasksToCompleteOnShutdown(true);
+        executor.setAwaitTerminationSeconds(5);
         executor.initialize();
         return executor;
     }

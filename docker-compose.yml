@@ -43,6 +43,10 @@ services:
       APP_BOOTSTRAP_ADMIN_USERNAME: ${APP_BOOTSTRAP_ADMIN_USERNAME:-}
       APP_BOOTSTRAP_ADMIN_EMAIL: ${APP_BOOTSTRAP_ADMIN_EMAIL:-}
       METRICS_TOKEN: ${METRICS_TOKEN:-}
+      # P5-C1: thông báo đẩy ra điện thoại / máy tính — tạo khóa bằng: node scripts/gen-vapid.mjs (trống = tắt)
+      PUSH_VAPID_PUBLIC_KEY: ${PUSH_VAPID_PUBLIC_KEY:-}
+      PUSH_VAPID_PRIVATE_KEY: ${PUSH_VAPID_PRIVATE_KEY:-}
+      PUSH_SUBJECT: ${PUSH_SUBJECT:-mailto:admin@taskify.local}
       # P4-10: chạy nhiều instance — bật bằng docker-compose.scale.yml (xem docs/DEPLOYMENT.md §8)
       APP_REALTIME_RELAY_ENABLED: ${APP_REALTIME_RELAY_ENABLED:-false}
       APP_REALTIME_RELAY_HOST: ${APP_REALTIME_RELAY_HOST:-rabbitmq}

@@ -1958,6 +1958,7 @@ team_invitations(id, team_id, student_id, status PENDING/ACCEPTED/DECLINED, crea
 | P5-B4 | Hội đồng bảo vệ & phản biện: quản trị khoa lập hội đồng (3–7 GV, 1 chủ tịch, 1 thư ký), xếp đề tài + GV phản biện (không phải GVHD) + giờ; thành viên và phản biện chấm thang 10; biên bản in được (Lưu thành PDF từ trình duyệt) với điểm tổng hợp; SV xem lịch bảo vệ | ✅ |
 | P5-B5 | Đăng ký theo nguyện vọng: đợt chọn tự đăng ký hoặc nguyện vọng; SV / nhóm trưởng nộp tối đa 3 đề tài; khoa xếp tự động theo vòng NV1 → NV3, ai nộp trước xét trước, đủ chỗ cho cả nhóm; người chưa xếp được hiện để khoa xử lý | ✅ |
 | P5-C2 | Lịch iCal: đường dẫn riêng (mã bí mật 256 bit, chỉ lưu SHA-256) để Google Calendar, Outlook, lịch điện thoại tự đồng bộ sự kiện, hạn mốc, giờ bảo vệ; tạo lại / tắt làm đường dẫn cũ hết hiệu lực | ✅ |
+| P5-C1 | Cài Taskify như ứng dụng (PWA: manifest, biểu tượng, service worker giữ giao diện khi mất mạng) và thông báo đẩy Web Push (RFC 8291 + VAPID, tự viết bằng thư viện mã hóa có sẵn của Java, không thêm thư viện); bật / tắt theo từng thiết bị trong Hồ sơ → Thông báo | ✅ |
 | P5-C1, C3–C5 | PWA + thông báo đẩy, đăng nhập tài khoản trường, xuất hồ sơ PDF, trợ lý AI | ⬜ |
 
 ---
@@ -2151,6 +2152,7 @@ git tag -a v0.2.0-security -m "Hoàn thành Giai đoạn 1"; git push --tags
 | 19/12/2026 | P5-B5 | V15 (`workspaces.registration_mode`, `topic_preferences`); `/api/preferences` (SV: `mine`, PUT nộp/sửa, giữ thời điểm nộp đầu; khoa: `summary`, `allocate`); đăng ký trực tiếp bị chặn ở đợt nguyện vọng; xếp lại chỉ xét người chưa có đề tài, không xếp lại vào đề tài từng bị từ chối; thẻ Nguyện vọng ở Đăng ký của tôi, tab Nguyện vọng của quản trị khoa | xem `git log` | 386 test backend (`PreferenceIT`) · 84 test Vitest |
 | 20/12/2026 | P5-QA | E2E `screens.spec.js` chụp 4 vai trò × sáng / tối / điện thoại (artifact `ui-screens`), ghi trang tràn ngang vào log; đo sau khi hiệu ứng xuất hiện chạy xong (trước đó báo nhầm do hiệu ứng trượt); Quản trị khoa gọn hơn trên điện thoại (thanh tab cuộn ngang, giảm lề) | xem `git log` | E2E CI |
 | 20/12/2026 | P5-C2 | V16 (`users.calendar_token_hash`); `GET/POST/DELETE /api/calendar/feed-link`, `GET /api/calendar/feed/{token}.ics` công khai (text/calendar, RFC 5545: thoát ký tự, gập dòng 75 byte, giờ UTC); thẻ Đồng bộ với lịch của bạn ở trang Lịch | xem `git log` | 389 test backend (`CalendarFeedIT`, `CalendarFeedFormatTest`, `SecurityEndpointsIT`) · 86 test Vitest |
+| 20/12/2026 | P5-C1 | `manifest.webmanifest`, `sw.js` (giao diện network-first, `/assets` cache-first, không cache `/api`); V17 `push_subscriptions`; `GET /api/push/config`, `POST/DELETE /api/push/subscriptions` (chỉ nhận endpoint của dịch vụ đẩy trình duyệt); gửi sau commit trên luồng riêng, 404/410 thì xóa thiết bị; `scripts/gen-vapid.mjs`, biến `PUSH_VAPID_*` | xem `git log` | `PushCryptoTest` (khớp ví dụ RFC 8291 phụ lục A), `PushDispatcherTest`, `PushIT` · 90 test Vitest |
 | | | | | |
 
 ---
