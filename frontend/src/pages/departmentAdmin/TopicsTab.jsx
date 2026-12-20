@@ -3,7 +3,7 @@ import { getTopicStatusLabel } from './helpers';
 /** Tab "topics" của DepartmentAdminPage (tách ở P3-11; dữ liệu + xử lý ở useDepartmentAdmin). */
 export default function TopicsTab({ topics, page, setPage, totalPages, toggleTopicStatus }) {
     return (
-                    <div className="p-10 space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+                    <div className="p-4 md:p-10 space-y-8 animate-in slide-in-from-bottom-4 duration-500">
                         <div className="flex justify-between items-center mb-4">
                            <h3 className="text-sm font-semibold text-outline px-4">Đề tài Nghiên cứu thuộc Khoa</h3>
                            <span className="px-4 py-2 bg-primary/10 text-primary rounded-xl text-[13px] font-semibold ">Trang {page + 1} / {totalPages || 1}</span>

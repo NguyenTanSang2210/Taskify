@@ -1,7 +1,7 @@
 /** Tab "stats" của DepartmentAdminPage (tách ở P3-11; dữ liệu + xử lý ở useDepartmentAdmin). */
 export default function StatsTab({ deptStats, fillRateLabel }) {
     return (
-                    <div className="p-10 space-y-12 animate-in fade-in duration-500">
+                    <div className="p-4 md:p-10 space-y-12 animate-in fade-in duration-500">
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-6 text-center">
                             {[
                                 { label: 'SỐ ĐỢT (WORKSPACE)', value: deptStats?.totalWorkspaces, icon: 'hub', color: 'text-primary' },
@@ -10,7 +10,7 @@ export default function StatsTab({ deptStats, fillRateLabel }) {
                                 { label: 'DANH MỤC ĐỀ TÀI', value: deptStats?.totalTopics, icon: 'inventory', color: 'text-warning' },
                                 { label: 'ĐỀ TÀI ĐANG MỞ', value: deptStats?.openTopics, icon: 'bolt', color: 'text-success' }
                             ].map((s, idx) => (
-                                <div key={idx} className="p-8 bg-surface-container-low/20 rounded-2xl border border-outline-variant/5 shadow-sm group hover:scale-[1.05] transition-all duration-300">
+                                <div key={idx} className="p-4 md:p-8 bg-surface-container-low/20 rounded-2xl border border-outline-variant/5 shadow-sm group hover:scale-[1.05] transition-all duration-300">
                                    <div className={`w-12 h-12 rounded-2xl ${s.color} bg-current/10 flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform`}>
                                       <span className="material-symbols-outlined text-2xl">{s.icon}</span>
                                    </div>

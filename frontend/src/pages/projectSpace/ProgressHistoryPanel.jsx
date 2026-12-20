@@ -12,7 +12,7 @@ export default function ProgressHistoryPanel({ filteredItems, handleLecturerUpda
                 <p className="text-[13px] text-outline font-bold mt-1 ">Danh sách các báo cáo tiến độ và phản hồi</p>
              </div>
              <div className="flex items-center gap-2">
-                <span className="text-xs font-semibold text-outline mr-2">{recentCount} MỤC</span>
+                <span className="text-xs font-semibold text-outline mr-2">{recentCount} mục</span>
                 <div className="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center">
                    <span className="material-symbols-outlined text-outline">view_agenda</span>
                 </div>

@@ -3,8 +3,8 @@ import { getWorkspaceStatusLabel } from './helpers';
 /** Tab "workspaceClasses" của DepartmentAdminPage (tách ở P3-11; dữ liệu + xử lý ở useDepartmentAdmin). */
 export default function WorkspaceClassesTab({ workspaces, selectedWorkspaceId, setSelectedWorkspaceId, workspaceClasses, selectedWorkspace, canConfigureSelectedWorkspace, loadWorkspaceClasses, assignClassToWorkspace, unassignClassFromWorkspace, availableClassesToAssign }) {
     return (
-                    <div className="p-10 space-y-10 animate-in slide-in-from-bottom-4 duration-500">
-                        <section className="bg-surface-container-low/40 p-8 rounded-2xl border border-outline-variant/10 flex flex-col md:flex-row items-center gap-8">
+                    <div className="p-4 md:p-10 space-y-10 animate-in slide-in-from-bottom-4 duration-500">
+                        <section className="bg-surface-container-low/40 p-4 md:p-8 rounded-2xl border border-outline-variant/10 flex flex-col md:flex-row items-center gap-8">
                              <div className="flex-grow space-y-1.5">
                                 <label htmlFor="workspaceclassestab-select-10" className="text-[13px] font-semibold text-outline ml-1">Chọn đối tượng Workspace</label>
                                 <select id="workspaceclassestab-select-10" 

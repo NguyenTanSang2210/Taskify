@@ -3,8 +3,8 @@ import { REGISTRATION_MODE_OPTIONS, TEAM_OPTIONS, canChangeTeamMode, getWorkspac
 /** Tab "workspaces" của DepartmentAdminPage (tách ở P3-11; dữ liệu + xử lý ở useDepartmentAdmin). */
 export default function WorkspacesTab({ workspaces, wsCreate, setWsCreate, createWorkspace, updateWorkspaceTeam, updateWorkspaceRegistrationMode, transitionWorkspace, nextWorkspaceStatus }) {
     return (
-                    <div className="p-10 space-y-12 animate-in slide-in-from-bottom-4 duration-500">
-                        <section className="bg-surface-container-low/30 p-8 rounded-2xl border border-outline-variant/5">
+                    <div className="p-4 md:p-10 space-y-12 animate-in slide-in-from-bottom-4 duration-500">
+                        <section className="bg-surface-container-low/30 p-4 md:p-8 rounded-2xl border border-outline-variant/5">
                             <div className="flex items-center gap-4 mb-8">
                                <div className="w-12 h-12 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
                                   <span className="material-symbols-outlined text-2xl">add_circle</span>

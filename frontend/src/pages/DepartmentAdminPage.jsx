@@ -48,7 +48,7 @@ export default function DepartmentAdminPage() {
             )}
 
             {/* Navigation Tabs Layer */}
-            <div className="bg-card p-2 rounded-2xl border border-outline-variant/10 shadow-sm flex flex-wrap gap-1 sticky top-0 z-20">
+            <div className="bg-card p-2 rounded-2xl border border-outline-variant/10 shadow-sm flex gap-1 overflow-x-auto md:flex-wrap sticky top-0 z-20">
                 {[
                     { id: 'workspaces', label: 'Không gian (Workspace)', icon: 'auto_mode' },
                     { id: 'classes', label: 'Danh mục Lớp', icon: 'school' },
@@ -64,7 +64,7 @@ export default function DepartmentAdminPage() {
                     <button 
                         key={tab.id}
                         onClick={() => setActiveTab(tab.id)}
-                        className={`flex items-center gap-2.5 px-6 py-3 rounded-2xl text-[13px] font-semibold transition-all duration-300 ${
+                        className={`flex shrink-0 items-center gap-2.5 px-4 md:px-6 py-3 rounded-2xl text-[13px] font-semibold whitespace-nowrap transition-all duration-300 ${
  activeTab === tab.id 
  ? "bg-primary text-on-primary shadow-lg shadow-primary/20" 
                             : "hover:bg-surface-container text-outline hover:text-on-surface"

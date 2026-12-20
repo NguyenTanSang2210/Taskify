@@ -21,6 +21,8 @@ async function capture(page, label, routes) {
     for (const route of routes) {
       await page.goto(route);
       await page.waitForLoadState("networkidle");
+      // chờ hiệu ứng xuất hiện chạy xong: lúc trượt vào, phần tử tạm lệch khỏi khung làm số đo tràn ngang sai
+      await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
       await page.waitForTimeout(300);
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
       if (overflow > 1) {

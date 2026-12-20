@@ -1,8 +1,8 @@
 /** Tab "assignments" của DepartmentAdminPage (tách ở P3-11; dữ liệu + xử lý ở useDepartmentAdmin). */
 export default function AssignmentsTab({ workspaces, selectedWorkspaceId, setSelectedWorkspaceId, lecturers, assignments, assignForm, setAssignForm, canConfigureSelectedWorkspace, loadAssignments, assignLecturer, revokeAssignment }) {
     return (
-                    <div className="p-10 space-y-10 animate-in slide-in-from-bottom-4 duration-500">
-                        <section className="bg-surface-container-low/40 p-8 rounded-2xl border border-outline-variant/10 flex flex-col md:flex-row items-center gap-8">
+                    <div className="p-4 md:p-10 space-y-10 animate-in slide-in-from-bottom-4 duration-500">
+                        <section className="bg-surface-container-low/40 p-4 md:p-8 rounded-2xl border border-outline-variant/10 flex flex-col md:flex-row items-center gap-8">
                              <div className="flex-grow space-y-1.5">
                                 <label htmlFor="assignmentstab-select-8" className="text-[13px] font-semibold text-outline ml-1">Chọn Workspace Cấu hình</label>
                                 <select id="assignmentstab-select-8" 
@@ -18,7 +18,7 @@ export default function AssignmentsTab({ workspaces, selectedWorkspaceId, setSel
 
                         {selectedWorkspaceId && (
                            <div className="space-y-10">
-                              <section className="bg-surface-container-low/30 p-8 rounded-2xl border border-outline-variant/5">
+                              <section className="bg-surface-container-low/30 p-4 md:p-8 rounded-2xl border border-outline-variant/5">
                                  <div className="flex items-center justify-between mb-8">
                                     <h3 className="text-lg font-semibold text-on-surface tracking-tight">Phân quyền & Đăng ký Quota Giảng viên</h3>
                                     <div className={`px-4 py-1.5 rounded-full text-[13px] font-semibold ${canConfigureSelectedWorkspace ? 'bg-primary/10 text-primary' : 'bg-error/10 text-error'}`}>
