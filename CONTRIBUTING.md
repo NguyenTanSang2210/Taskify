@@ -6,13 +6,13 @@
 develop  ← mọi thay đổi được commit/push ở đây; CI chạy trên mỗi push
    │  PR develop → main (chủ dự án review và merge)
    ▼
-main     ← bản ổn định; gắn tag khi kết thúc một giai đoạn (v0.3.0-business, v0.4.0-hardening, …)
+main     ← bản ổn định; mỗi lần merge + CI xanh: tự triển khai lên máy chủ, tự gắn tag vX.Y.Z và tạo GitHub Release (docs/DEPLOYMENT.md mục 5b)
 ```
 
 - Mỗi task trong [`Plan/plan1.md`](Plan/plan1.md) có mã (`P3-11`, `P4-03`…). Một task = một commit (task lớn có thể nhiều commit, mỗi commit vẫn build và test được).
 - **Không viết lại lịch sử** đã push (`rebase`, `commit --amend`, `push --force`). Sửa lỗi bằng commit mới.
 - Người đóng góp bên ngoài: fork, tạo nhánh từ `develop`, mở PR vào `develop`.
-- Chỉ chủ dự án merge vào `main` và tạo tag.
+- Chỉ chủ dự án merge vào `main`; tag và bản phát hành do GitHub Actions tạo. Commit `feat…` hoặc mã chức năng mới (`[P6-A1]`) tăng số giữa, `!:` hoặc `BREAKING CHANGE` tăng số lớn, còn lại tăng số cuối.
 
 ## 2. Quy ước commit
 
