@@ -24,8 +24,31 @@ async function capture(page, label, routes) {
       // chờ hiệu ứng xuất hiện chạy xong: lúc trượt vào, phần tử tạm lệch khỏi khung làm số đo tràn ngang sai
       await page.evaluate(() => Promise.all(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished.catch(() => {}))));
       await page.waitForTimeout(300);
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      if (overflow > 1) {
+      // Tràn thật = người dùng kéo ngang được cả trang (scrollWidth có thể lớn hơn mà trang vẫn không cuộn ngang)
+      const { overflow, scrollable, widest } = await page.evaluate(() => {
+        const y = window.scrollY;
+        window.scrollTo(10000, y);
+        const sx = window.scrollX;
+        window.scrollTo(0, y);
+        const clipped = (el) => {
+          for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
+            if (getComputedStyle(a).overflowX !== "visible") return true;
+          }
+          return false;
+        };
+        const far = [];
+        for (const el of document.querySelectorAll("body *")) {
+          const r = el.getBoundingClientRect();
+          if (r.width > 0 && r.right > window.innerWidth + 1 && !clipped(el)) {
+            const cs = getComputedStyle(el);
+            far.push({ right: Math.round(r.right), d: `${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).slice(0, 80)} pos=${cs.position} vis=${cs.visibility} op=${cs.opacity} "${(el.textContent || "").trim().slice(0, 30)}"` });
+          }
+        }
+        far.sort((a, b) => b.right - a.right);
+        return { overflow: document.documentElement.scrollWidth - window.innerWidth, scrollable: sx, widest: far.slice(0, 5).map((f) => `right=${f.right} ${f.d}`) };
+      });
+      if (overflow > 1) console.log(`[ui-screens-debug] ${label} ${route} (${variant.name}): scrollWidth vượt ${overflow}px, cuộn ngang được ${scrollable}px\n    ${widest.join("\n    ")}`);
+      if (scrollable > 1) {
         // phần tử thủ phạm: phần tử vượt mép phải mà phần tử cha của nó vẫn nằm trong khung (chỗ bắt đầu tràn)
         const culprits = await page.evaluate(() => {
           const out = [];
@@ -49,7 +72,7 @@ async function capture(page, label, routes) {
           }
           return out;
         });
-        findings.push(`${label} ${route} (${variant.name}): tràn ngang ${overflow}px\n    ${culprits.join("\n    ")}`);
+        findings.push(`${label} ${route} (${variant.name}): tràn ngang ${scrollable}px\n    ${culprits.join("\n    ")}`);
       }
       const slug = route === "/" ? "home" : route.replace(/^\//, "").replace(/\//g, "-");
       await page.screenshot({ path: join(OUT, `${label}-${slug}-${variant.name}.png`), fullPage: true });
