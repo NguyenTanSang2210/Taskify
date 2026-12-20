@@ -2158,6 +2158,7 @@ git tag -a v0.2.0-security -m "Hoàn thành Giai đoạn 1"; git push --tags
 | 20/12/2026 | P5-C5 | `GET /api/dossier/{topicId}` (thành viên đề tài; dùng lại bảng mốc và bảng điểm bảo vệ); trang `/dossier/:topicId` in được, nút Hồ sơ đồ án ở trang Nộp bài và mốc | xem `git log` | `DossierIT`, `QueryCountIT` (15 câu SQL, không tăng theo số báo cáo) · 92 test Vitest |
 | 20/12/2026 | P5-C3 | `GET /api/auth/sso/config`, `POST /api/auth/sso/start`, `POST /api/auth/sso/callback` (công khai); phiên dở trong cookie HttpOnly ký HMAC 10 phút; kiểm iss / aud / exp / nonce của id_token; nút ở trang đăng nhập, trang quay về `/login/sso`; biến `SSO_*` | xem `git log` | `SsoIT`, `SsoEmailRuleTest`, `SecurityEndpointsIT` · 94 test Vitest |
 | 20/12/2026 | P5-QA | Ô mật khẩu có nút hiện / ẩn (đăng nhập, kích hoạt, quên mật khẩu, đổi mật khẩu, tạo người dùng); ô "Nhập lại mật khẩu" báo lỗi ngay và khóa nút gửi khi không khớp; API kích hoạt / đặt lại / đổi mật khẩu nhận `confirmPassword` (không bắt buộc) và từ chối khi không khớp | xem `git log` | `AccountActivationIT`, `PasswordInput.test` · 96 test Vitest |
+| 20/12/2026 | P5-QA | Chữ trong ô nhập dùng độ đậm 500 (Be Vietnam Pro 700 cỡ 14px làm chấm chữ "i" dính thân chữ, "gmail" thành "gmall"); lời chào không gọi tên khi họ tên là chức danh ("Quản trị viên" → "Chào buổi chiều") | xem `git log` | `personName.test` · 98 test Vitest |
 | | | | | |
 
 ---

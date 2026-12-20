@@ -8,6 +8,7 @@ import LecturerSection from './dashboard/LecturerSection';
 import OverviewSection from './dashboard/OverviewSection';
 import StudentSection from './dashboard/StudentSection';
 import { daysUntil } from './projectSpace/milestoneUtils';
+import { givenName } from '../utils/personName';
 
 const ROLE_SUBTITLES = {
     ADMIN: 'Số liệu toàn hệ thống',
@@ -23,8 +24,6 @@ const getGreeting = () => {
     return 'Chào buổi tối';
 };
 
-/** Tên gọi: chữ cuối của họ tên tiếng Việt ("Trần Minh Khang" → "Khang"). */
-const givenName = (fullName) => (fullName || '').trim().split(/\s+/).pop() || 'bạn';
 
 /** Câu mở đầu trả lời "tôi cần làm gì tiếp" (P5-A3). */
 function headline(roleName, stats) {
@@ -74,7 +73,7 @@ export default function DashboardPage() {
             <header>
                 <p className="text-[15px] text-on-surface-variant first-letter:uppercase">{today}, {ROLE_SUBTITLES[roleName]?.toLowerCase() || 'tổng quan'}</p>
                 <h1 className="mt-1 text-[28px] md:text-[32px] font-bold tracking-tight text-on-surface">
-                    {getGreeting()}, {givenName(user.fullName)}{line ? `. ${line}` : ''}
+                    {getGreeting()}{givenName(user.fullName) ? `, ${givenName(user.fullName)}` : ''}{line ? `. ${line}` : ''}
                 </h1>
             </header>
 

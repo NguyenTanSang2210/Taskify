@@ -292,3 +292,10 @@
   .data-table tbody tr:last-child td, .data-table tbody tr:last-child th { @apply border-b-0; }
   .data-table tbody tr:hover { @apply bg-surface-container-low; }
 }
+
+/* Chữ trong ô nhập: Be Vietnam Pro đậm (700) ở cỡ 14px làm dấu chấm của chữ "i" dính vào thân chữ trên màn hình
+   thường, "gmail" trông như "gmall". Ô nhập dùng độ đậm 500. Đặt ngoài @layer để thắng các lớp font-bold / font-semibold. */
+input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"]),
+textarea {
+  font-weight: 500;
+}
