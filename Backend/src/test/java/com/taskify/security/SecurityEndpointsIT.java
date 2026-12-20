@@ -38,6 +38,9 @@ class SecurityEndpointsIT extends AbstractSecurityIT {
             "/api/auth/refresh",           // P3-14: xác thực bằng cookie refresh token
             "/api/auth/logout");           // P3-14
 
+    /** GET công khai: lịch iCal (P5-C2) — quyền truy cập là mã bí mật 256 bit trong đường dẫn, mã sai trả 404. */
+    private static final Set<String> PUBLIC_GET = Set.of("/api/calendar/feed/1.ics");
+
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping mapping;
 
     @Test
@@ -58,7 +61,7 @@ class SecurityEndpointsIT extends AbstractSecurityIT {
                 for (HttpMethod m : httpMethods) {
                     checked++;
                     int s = mvc.perform(request(m, url)).andReturn().getResponse().getStatus();
-                    boolean isPublic = m == HttpMethod.POST && PUBLIC_POST.contains(url);
+                    boolean isPublic = (m == HttpMethod.POST && PUBLIC_POST.contains(url)) || (m == HttpMethod.GET && PUBLIC_GET.contains(url));
                     if (isPublic && url.equals("/api/auth/refresh")) {
                         // không có cookie refresh → 401 là đúng nghiệp vụ; RefreshTokenIT kiểm tra gọi được không cần access token
                         assertEquals(401, s);

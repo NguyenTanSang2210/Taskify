@@ -30,6 +30,10 @@ public interface TopicRepository extends JpaRepository<Topic, Long>, JpaSpecific
 
     List<Topic> findByStatus(TopicStatus status);
 
+    /** P5-C2: id các đề tài giảng viên hướng dẫn. */
+    @Query("select t.id from Topic t where t.lecturer.id = :lecturerId")
+    List<Long> findIdsByLecturer(@Param("lecturerId") Long lecturerId);
+
     /** P5-B4: đề tài của một đợt (kèm giảng viên) để xếp vào hội đồng. */
     @Query("select t from Topic t left join fetch t.lecturer l left join fetch l.user where t.workspace.id = :workspaceId order by t.title")
     List<Topic> findByWorkspaceWithLecturer(@Param("workspaceId") Long workspaceId);

@@ -20,6 +20,8 @@ public interface UserRepository extends JpaRepository<User, Long>, JpaSpecificat
     /** Mỗi request xác thực đều gọi: nạp khoa + vai trò + quyền trong MỘT câu thay vì 3. */
     @EntityGraph(type = EntityGraph.EntityGraphType.LOAD, attributePaths = {"department", "role", "role.privileges"})
     Optional<User> findByUsername(String username);
+
+    Optional<User> findByCalendarTokenHash(String calendarTokenHash);
     Optional<User> findByEmail(String email);
 
     boolean existsByRole_Name(String roleName);

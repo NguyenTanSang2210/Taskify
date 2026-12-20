@@ -54,6 +54,10 @@ public class User {
     @ColumnDefault("0")
     private int tokenVersion = 0;
 
+    /** P5-C2: SHA-256 (hex) của mã bí mật trong đường dẫn lịch iCal; null = chưa bật. */
+    @Column(name = "calendar_token_hash", length = 64, unique = true)
+    private String calendarTokenHash;
+
     /** false = tài khoản do quản trị viên tạo, người dùng chưa kích hoạt (chưa tự đặt mật khẩu). */
     @Column(nullable = false)
     @ColumnDefault("1")

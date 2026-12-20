@@ -1,3 +1,4 @@
+import CalendarSyncCard from "../components/CalendarSyncCard";
 import { useCallback, useMemo, useState } from "react";
 import { calendarApi } from "../api/calendarApi";
 import InlineNotice from "../components/InlineNotice";
@@ -132,6 +133,8 @@ export default function CalendarPage() {
           )}
         </div>
       </div>
+
+      <CalendarSyncCard />
 
       {notice && <InlineNotice type={notice.type} message={notice.message} onClose={() => setNotice(null)} autoHideMs={3000} />}
 
