@@ -1,138 +1,115 @@
-# Taskify — Hệ thống quản lý đề tài và tiến độ đồ án
+# Taskify — Quản lý đề tài và tiến độ đồ án
 
 [![CI](https://github.com/NguyenTanSang2210/Taskify/actions/workflows/CI.yml/badge.svg?branch=develop)](https://github.com/NguyenTanSang2210/Taskify/actions/workflows/CI.yml)
 [![CodeQL](https://github.com/NguyenTanSang2210/Taskify/actions/workflows/codeql.yml/badge.svg?branch=develop)](https://github.com/NguyenTanSang2210/Taskify/actions/workflows/codeql.yml)
-![Coverage gate](https://img.shields.io/badge/coverage%20gate-%E2%89%A575%25%20(service%20%E2%89%A580%25)-brightgreen)
+![Phiên bản](https://img.shields.io/badge/phi%C3%AAn%20b%E1%BA%A3n-1.0.0-1f4e79)
 ![Java](https://img.shields.io/badge/Java-21-orange) ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-4.2-6db33f) ![React](https://img.shields.io/badge/React-19-61dafb)
 
-Taskify hỗ trợ khoa, giảng viên và sinh viên quản lý trọn vòng đời đồ án: mở đợt, ra đề tài, đăng ký – duyệt, theo dõi tiến độ theo mốc, trao đổi realtime và chấm điểm (có khóa điểm và quy trình chấm lại).
+Taskify giúp khoa, giảng viên và sinh viên đi hết vòng đời một đợt đồ án ở cùng một chỗ: mở đợt, ra và duyệt đề tài, đăng ký (cá nhân, theo nhóm hoặc theo nguyện vọng), theo dõi tiến độ theo mốc, chấm điểm theo tiêu chí, lập hội đồng bảo vệ và xuất hồ sơ đồ án.
 
-| Đăng nhập (OTP 2 bước cho vai trò quản trị) | Kanban tiến độ của sinh viên | Báo cáo số liệu của khoa |
-|---|---|---|
-| ![Đăng nhập](docs/images/login.png) | ![Kanban](docs/images/student-kanban.png) | ![Thống kê khoa](docs/images/department-stats.png) |
+**Bản đang chạy:** https://taskifyvn.id.vn · **Ghi chú phát hành:** [`CHANGELOG.md`](CHANGELOG.md)
 
-## 1. Vai trò và chức năng
+## Chức năng chính
 
 | Vai trò | Làm được gì |
 |---|---|
-| `ADMIN` | Quản lý tài khoản, vai trò & quyền, khoa; thông báo toàn hệ thống; xem nhật ký kiểm toán; duyệt yêu cầu chấm lại |
-| `DEPARTMENT_ADMIN` | Quản lý đợt đồ án (workspace) và vòng đời của đợt, lớp, phân công giảng viên + quota, duyệt đề tài, báo cáo số liệu khoa |
-| `LECTURER` | Ra đề tài, duyệt đăng ký, chấm điểm (cả theo mốc), nhận xét tiến độ, đặt mốc và sự kiện trên lịch học thuật, nhắn tin/thảo luận nhóm với sinh viên |
-| `STUDENT` | Đăng ký đề tài trong đợt của lớp mình, nộp báo cáo tiến độ (Kanban) và bài theo mốc, xem lịch học thuật, thảo luận nhóm, nhận phản hồi, trao đổi với giảng viên |
+| Sinh viên | Tổng quan mở bằng việc cần làm tiếp và lộ trình mốc; đăng ký đề tài một mình, theo nhóm (mời bạn bằng mã) hoặc chọn 3 nguyện vọng; cập nhật tiến độ trên bảng Kanban (dùng được bằng bàn phím và cảm ứng); nộp bài theo mốc, xem trước tiêu chí chấm; xem lịch bảo vệ; nhắn tin và thảo luận nhóm với giảng viên |
+| Giảng viên | Ra đề tài; hàng đợi gom mọi việc chờ xử lý (đăng ký chờ duyệt, bài chưa chấm, báo cáo chưa nhận xét); duyệt đăng ký của cả nhóm; chấm theo mốc và theo từng tiêu chí, có nút "Lưu và sang bài tiếp"; phản biện và chấm trong hội đồng bảo vệ; đặt mốc và sự kiện trên lịch học thuật |
+| Quản trị khoa | Quản lý đợt đồ án và vòng đời của đợt, lớp, phân công giảng viên và chỉ tiêu; nhập sinh viên, giảng viên từ Excel; duyệt đề tài; xếp nguyện vọng tự động; lập hội đồng bảo vệ và in biên bản; xem số liệu của khoa |
+| Quản trị hệ thống | Quản lý tài khoản, vai trò và quyền, khoa; thông báo toàn hệ thống; nhật ký hệ thống; duyệt yêu cầu chấm lại |
 
-Chi tiết từng quy trình: [`documentation_vận_hành.md`](documentation_vận_hành.md). Ma trận phân quyền: [`docs/SECURITY.md`](docs/SECURITY.md).
+Dùng chung cho mọi vai trò:
 
-## 2. Kiến trúc
+- **Hồ sơ đồ án** in được hoặc lưu PDF: đề tài, sinh viên, điểm từng mốc, báo cáo và kết quả bảo vệ.
+- **Đồng bộ lịch** qua đường dẫn iCal riêng cho Google Calendar, Outlook và lịch điện thoại.
+- **Cài như ứng dụng** (PWA) và nhận **thông báo đẩy** trên từng thiết bị, cùng thông báo trong ứng dụng và email tổng hợp hằng ngày.
+- **Đăng nhập bằng tài khoản trường** (OpenID Connect) nếu trường có; tài khoản quản trị và giảng viên nhập thêm mã OTP gửi qua email.
+- Giao diện "Sổ đồ án" dùng phông Be Vietnam Pro, có chế độ Sáng, Tối và Theo máy, dùng tốt trên điện thoại và đạt WCAG 2.1 AA.
+
+Quy trình chi tiết từng vai trò: [`documentation_vận_hành.md`](documentation_vận_hành.md). Ma trận phân quyền: [`docs/SECURITY.md`](docs/SECURITY.md).
+
+## Công nghệ
+
+| Phần | Công nghệ |
+|---|---|
+| Backend (`Backend/`) | Java 21, Spring Boot 4.2 (Spring 7, Security 7, Jackson 3, Hibernate 7), Flyway, WebSocket STOMP, Actuator |
+| Frontend (`frontend/`) | React 19, Vite 8, Tailwind CSS 4, Node.js 24 LTS |
+| Cơ sở dữ liệu | MySQL 8.4 |
+| Hạ tầng | Docker Compose, nginx, Caddy (HTTPS tự động); tùy chọn Prometheus + Grafana, và RabbitMQ khi chạy nhiều backend |
+| Kiểm thử | JUnit 5 + Testcontainers + JaCoCo, Vitest + Testing Library, Playwright, CodeQL |
 
 ```mermaid
 flowchart LR
-  B[Trình duyệt<br/>React 19 SPA] -- HTTPS --> N[nginx<br/>taskify-frontend]
+  B[Trình duyệt<br/>React 19 SPA] -- HTTPS --> C[Caddy<br/>chỉ ở production]
+  C --> N[nginx<br/>taskify-frontend]
   N -- /api, /ws --> S[Spring Boot 4.2<br/>taskify-backend]
   S -- JPA + Flyway --> D[(MySQL 8.4<br/>taskify-db)]
   S -- SMTP --> M[Mail server]
-  S -. STOMP/SockJS .-> B
+  S -. STOMP .-> B
 ```
 
-- **Backend** (`Backend/`, Spring Boot 4.2, Jackson 3, Hibernate 7): REST API + WebSocket (STOMP), Spring Security (JWT 15 phút + refresh token xoay vòng trong cookie HttpOnly), Bean Validation, Flyway, Actuator.
-- **Frontend** (`frontend/`): React 19 + Vite 8 + Tailwind 4, route tải lười (lazy), mọi lời gọi API qua `src/api/*`.
-- **Hạ tầng**: Docker Compose (3 container `taskify-db`, `taskify-backend`, `taskify-frontend`) có healthcheck; tùy chọn Prometheus + Grafana (`--profile monitoring`) và chạy 2 instance backend với RabbitMQ (`docker-compose.scale.yml`, xem `docs/DEPLOYMENT.md` §8).
+Đăng nhập dùng access token JWT 15 phút giữ trong bộ nhớ và refresh token xoay vòng trong cookie HttpOnly. Kiến trúc chi tiết: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md). Các quyết định kiến trúc: [`docs/adr/`](docs/adr/).
 
-Tài liệu kỹ thuật: [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) (sơ đồ thành phần, ERD, vòng đời trạng thái) · [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md) · [`docs/error-codes.md`](docs/error-codes.md) (định dạng lỗi API) · [`docs/adr/`](docs/adr/) (các quyết định kiến trúc) · [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+## Chạy thử trên máy
 
-## 3. Cấu trúc thư mục
+Cần Docker Desktop, hoặc Docker Engine với Compose v2.
 
-```text
-Taskify/
-  Backend/            # Spring Boot (Java 21): controller → service → repository, db/migration (Flyway)
-  frontend/           # React + Vite: pages/, components/, api/, hooks/, layouts/, routes/
-  docs/               # Tài liệu kỹ thuật, ADR, ảnh chụp màn hình
-    design/stitch/    # Mockup giao diện (HTML + ảnh) dùng khi làm UI
-    business/         # Sơ đồ nghiệp vụ, ERD đợt đồ án – đề tài
-  scripts/            # Script tạo .env, chạy nhanh, smoke test, kiểm thử giao diện
-  Plan/               # Kế hoạch phát triển và báo cáo theo giai đoạn
-  docker-compose.yml  # Chạy toàn bộ hệ thống
-  docker-compose.prod.yml # Lớp production: Caddy + HTTPS tự động (deploy/caddy/Caddyfile)
-  Makefile            # Lệnh tắt cho Linux/macOS/WSL (make help)
-  .env.docker.example # Mẫu biến môi trường cho Docker
+```bash
+./scripts/init-env.sh                 # Windows: .\scripts\init-env.ps1
+docker compose up --build -d --wait   # chờ tới khi backend "healthy"
 ```
 
-## 4. Chạy nhanh bằng Docker (khuyến nghị)
+Script tạo `.env` và `Backend/.env` với `JWT_SECRET` và mật khẩu MySQL ngẫu nhiên, mặc định profile `dev` kèm dữ liệu demo, và không ghi đè file đã có. Trên Linux, macOS và WSL có thêm lệnh tắt: `make help`.
 
-Yêu cầu: Docker Desktop (hoặc Docker Engine + Compose v2).
+| Thành phần | Địa chỉ |
+|---|---|
+| Giao diện | http://localhost:5175 |
+| API | http://localhost:8081/api |
+| Health | http://localhost:8081/actuator/health/readiness |
+| MySQL | `localhost:3307` |
 
-```powershell
-# Tạo .env và Backend/.env với JWT_SECRET + mật khẩu MySQL ngẫu nhiên (không ghi đè file đã có).
-# Mặc định profile dev + dữ liệu demo; thêm -Profile prod khi triển khai thật, -OtpEmail ban@gmail.com để nhận OTP demo.
-.\scripts\init-env.ps1
-
-docker compose up --build -d --wait   # --wait: chờ tới khi backend "healthy"
-```
-
-Linux, macOS, WSL hoặc Git Bash: `./scripts/init-env.sh` (cùng tham số `--profile prod`, `--otp-email ban@gmail.com`), hoặc dùng `make env` rồi `make up`. Gõ `make help` để xem mọi lệnh tắt.
-
-| Thành phần | Địa chỉ mặc định | Đổi cổng bằng biến |
-|---|---|---|
-| Giao diện | http://localhost:5175 | `FRONTEND_HOST_PORT` |
-| API | http://localhost:8081/api | `BACKEND_HOST_PORT` |
-| Health | http://localhost:8081/actuator/health/readiness | — |
-| MySQL | `localhost:3307` | `MYSQL_HOST_PORT` |
-| Prometheus / Grafana (tùy chọn) | http://127.0.0.1:9090 · http://127.0.0.1:3000 — `docker compose --profile monitoring up -d` | `PROMETHEUS_HOST_PORT`, `GRAFANA_HOST_PORT` |
-
-> **Bắt buộc:** `JWT_SECRET`, `MYSQL_PASSWORD`, `MYSQL_ROOT_PASSWORD` không có giá trị mặc định — thiếu thì `docker compose` từ chối chạy, và profile `prod` không khởi động với secret công khai trong repo. Tự tạo `.env` bằng tay (`Copy-Item .env.docker.example .env`) thì phải điền đủ ba giá trị này.
-
-> **Triển khai thật có HTTPS:** điền `TASKIFY_DOMAIN`, `ACME_EMAIL` trong `.env` rồi chạy `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait` (Caddy tự lấy chứng chỉ Let's Encrypt). Sao lưu hằng ngày bằng `./scripts/backup.sh`. Hướng dẫn đầy đủ: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
-
-> **Cookie phiên đăng nhập:** ở profile `prod` cookie refresh có cờ `Secure`, nên phải truy cập qua **HTTPS** (xem `docs/DEPLOYMENT.md`). Chạy thử qua `http://` bằng IP LAN thì đặt `APP_AUTH_REFRESH_COOKIE_SECURE=false` (`init-env.ps1` tự đặt như vậy cho profile `dev`).
-
-**Tài khoản demo** (profile `dev` + `APP_SEED_ENABLED=true`), mật khẩu `123456`:
+Tài khoản demo, mật khẩu `123456`:
 
 | Tài khoản | Vai trò | Ghi chú |
 |---|---|---|
-| `admin` | ADMIN | cần OTP (gửi tới `APP_SEED_OTP_EMAIL`, hoặc lấy bằng `.\scripts\get-otp.ps1 admin`) |
-| `deptadmin` | DEPARTMENT_ADMIN | cần OTP |
-| `lecturer` | LECTURER | cần OTP |
-| `student`, `student2` | STUDENT | lớp CNTT-K15 |
+| `admin` | Quản trị hệ thống | cần OTP: gửi tới `APP_SEED_OTP_EMAIL`, hoặc lấy bằng `./scripts/get-otp.sh admin` |
+| `deptadmin` | Quản trị khoa | cần OTP |
+| `lecturer` | Giảng viên | cần OTP |
+| `student`, `student2` | Sinh viên | lớp CNTT-K15 |
 
-Lệnh thường dùng:
+`docker compose down` dừng và giữ dữ liệu; `docker compose down -v` xóa luôn dữ liệu.
 
-```powershell
-docker compose ps                  # backend phải ở trạng thái (healthy)
-docker compose logs -f backend
-docker compose down                # dừng, giữ dữ liệu
-docker compose down -v             # dừng + XÓA dữ liệu DB (cẩn thận)
+### Chạy từng phần khi phát triển
+
+Cần Java 21, Node.js 24 LTS và MySQL 8 (hoặc `docker compose up -d db`).
+
+```bash
+./scripts/run-backend.sh    # http://localhost:8080, đọc Backend/.env
+./scripts/run-frontend.sh   # http://localhost:5175, proxy /api và /ws
 ```
 
-## 5. Chạy từng phần khi phát triển
+Schema do Flyway quản lý: thay đổi schema bằng một file `V<n>__mo_ta.sql` mới, không sửa migration đã phát hành.
 
-Yêu cầu: Java 21, Node.js 24 LTS (tối thiểu 22.12), MySQL 8 (hoặc dùng MySQL trong compose: `docker compose up -d db`).
-
-```powershell
-.\scripts\run-backend.ps1     # backend local, đọc Backend/.env (http://localhost:8080)
-.\scripts\run-frontend.ps1    # Vite dev server http://localhost:5175 (proxy /api, /ws)
-```
-
-Hoặc chạy trực tiếp: `cd Backend; .\mvnw.cmd spring-boot:run` và `cd frontend; npm ci; npm run dev`.
-
-Linux, macOS, WSL: `./scripts/run-backend.sh` và `./scripts/run-frontend.sh` (hoặc `make backend`, `make frontend`).
-
-Schema do **Flyway** quản lý (`Backend/src/main/resources/db/migration`, `ddl-auto=validate`). Thay đổi schema = thêm file `V<n>__mo_ta.sql` mới, không sửa migration đã phát hành. **Sao lưu DB trước khi nâng cấp** (lệnh ở `docs/DEPLOYMENT.md`).
-
-## 6. Kiểm thử và chất lượng
+## Kiểm thử
 
 | Lệnh | Làm gì |
 |---|---|
-| `cd Backend; .\mvnw.cmd verify` | 369 test (unit + tích hợp trên MySQL thật qua **Testcontainers** — cần Docker; hoặc dùng MySQL có sẵn qua `DB_URL`) + kiểm tra ngưỡng JaCoCo. Báo cáo: `Backend/target/site/jacoco/index.html` |
-| `cd frontend; npm run check` | `lint` (0 cảnh báo) → `test` (Vitest + Testing Library) → `build` |
-| `node scripts/smoke-test.mjs` | Smoke test toàn luồng nghiệp vụ trên stack Docker profile dev |
-| `cd e2e; npm ci; npx playwright install chromium; npm test` | E2E bằng Playwright: đăng nhập 4 vai trò (kể cả OTP đọc từ CSDL), mở các trang chính, kiểm tra không lỗi JavaScript/CSP. Chạy trên stack Docker profile dev |
-| `node scripts/ui-check*.mjs` | Kiểm thử giao diện bằng Playwright (đăng nhập theo vai trò, phân trang, realtime, quét mọi trang/tab) |
-| `node scripts/a11y-check.mjs` | Kiểm tra accessibility WCAG 2.1 AA bằng axe-core trên 21 trang, chế độ sáng và tối (cần `axe-core`, xem đầu file) |
-| `.\scripts\pre-demo-check.ps1` | Kiểm tra nhanh trước buổi demo |
+| `cd Backend && ./mvnw verify` | Test unit và tích hợp trên MySQL thật qua Testcontainers (cần Docker), kèm ngưỡng phủ JaCoCo |
+| `cd frontend && npm run check` | Lint (0 cảnh báo), Vitest, build |
+| `cd e2e && npm ci && npx playwright install chromium && npm test` | E2E: đăng nhập 4 vai trò, mở các trang chính, chụp ảnh giao diện sáng, tối và điện thoại |
+| `node scripts/smoke-test.mjs` | Smoke test toàn luồng nghiệp vụ trên stack Docker |
+| `node scripts/a11y-check.mjs` | Kiểm tra WCAG 2.1 AA bằng axe-core |
 
-CI (GitHub Actions, mỗi push/PR vào `develop`, `main`): backend `verify` + upload báo cáo JaCoCo; frontend lint/test/build; dựng cả stack bằng `docker compose up --wait` rồi gọi thử health, đăng nhập và trang chủ qua nginx. Job `e2e` dựng stack profile dev + dữ liệu demo, chạy smoke test và bộ Playwright, đính kèm báo cáo khi lỗi. CodeQL chạy mỗi tuần.
+CI chạy mỗi lần push hoặc mở PR vào `develop` và `main`: backend, frontend, dựng cả stack Docker, smoke test và E2E. CodeQL chạy hằng tuần.
 
-## 7. Đóng góp
+## Triển khai
 
-Quy trình nhánh, quy ước commit và checklist trước khi push: [`CONTRIBUTING.md`](CONTRIBUTING.md). Báo lỗ hổng bảo mật: [`docs/SECURITY.md`](docs/SECURITY.md).
+Production dùng thêm `docker-compose.prod.yml`: Caddy tự lấy chứng chỉ Let's Encrypt, `scripts/backup.sh` sao lưu hằng ngày. Hướng dẫn đầy đủ về máy chủ, tên miền, `.env`, thông báo đẩy, đăng nhập bằng tài khoản trường và giám sát: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
-Lộ trình và tiến độ: [`Plan/plan1.md`](Plan/plan1.md).
+## Tài liệu khác
+
+- [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md): báo cáo kỹ thuật
+- [`docs/error-codes.md`](docs/error-codes.md): định dạng lỗi API
+- [`docs/design/`](docs/design/) và [`docs/business/`](docs/business/): mockup giao diện và sơ đồ nghiệp vụ
+- [`Plan/plan1.md`](Plan/plan1.md): kế hoạch và nhật ký các giai đoạn phát triển
+- [`CONTRIBUTING.md`](CONTRIBUTING.md): quy trình nhánh và quy ước commit. Báo lỗ hổng bảo mật theo [`docs/SECURITY.md`](docs/SECURITY.md)

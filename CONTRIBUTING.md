@@ -6,7 +6,7 @@
 develop  ← mọi thay đổi được commit/push ở đây; CI chạy trên mỗi push
    │  PR develop → main (chủ dự án review và merge)
    ▼
-main     ← bản ổn định; gắn tag khi kết thúc một giai đoạn (v0.3.0-business, v0.4.0-hardening, …)
+main     ← bản ổn định; gắn tag theo Semantic Versioning khi phát hành (v1.0.0, v1.1.0, …), ghi lại trong CHANGELOG.md
 ```
 
 - Mỗi task trong [`Plan/plan1.md`](Plan/plan1.md) có mã (`P3-11`, `P4-03`…). Một task = một commit (task lớn có thể nhiều commit, mỗi commit vẫn build và test được).

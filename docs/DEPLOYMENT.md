@@ -16,7 +16,7 @@ Hướng dẫn chạy Taskify cho người dùng thật trên một máy chủ L
 
 ```bash
 git clone https://github.com/NguyenTanSang2210/Taskify.git && cd Taskify
-git checkout v0.4.0-hardening          # luôn triển khai từ một tag, không từ nhánh đang phát triển
+git checkout v1.0.0                    # triển khai từ một tag phát hành
 
 cp .env.docker.example .env
 chmod 600 .env
