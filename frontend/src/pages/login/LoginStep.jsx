@@ -1,3 +1,4 @@
+import PasswordInput from "../../components/PasswordInput";
 /** Tách từ LoginPage.jsx (P3-11). */
 export default function LoginStep({ loading, password, setError, setPassword, setStep, setSuccessMsg, setUsername, username }) {
   return (
@@ -20,9 +21,8 @@ export default function LoginStep({ loading, password, setError, setPassword, se
         <label htmlFor="loginstep-input-23" className="block text-xs font-semibold text-outline ml-2 mb-1">Mật khẩu</label>
         <div className="relative group">
           <span className="material-symbols-outlined absolute left-4 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-primary transition-colors">lock</span>
-          <input id="loginstep-input-23"
-            type="password"
-            className="w-full pl-12 pr-4 py-3.5 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-bold transition-all duration-300 outline-none"
+          <PasswordInput id="loginstep-input-23"
+            className="w-full pl-12 py-3.5 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-bold transition-all duration-300 outline-none"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"

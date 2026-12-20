@@ -1,5 +1,6 @@
 import PasswordChecklist from '../../components/PasswordChecklist';
 import { getRoleLabel } from './helpers';
+import PasswordInput from "../../components/PasswordInput";
 
 /** Tab "createUser" của AdminPage (tách ở P3-11; dữ liệu + xử lý ở useAdmin). */
 export default function CreateUserTab({ roles, departments, academicClasses, userCreate, setUserCreate, createRoleName, createRoleKey, createUser }) {
@@ -23,7 +24,7 @@ export default function CreateUserTab({ roles, departments, academicClasses, use
                                 </div>
                                 <div className="space-y-1.5">
                                     <label htmlFor="createusertab-input-26" className="text-[13px] font-semibold text-outline ml-1">Mật khẩu tạm (không bắt buộc)</label>
-                                    <input id="createusertab-input-26" type="password" autoComplete="new-password" className="w-full px-6 py-4 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-2xl text-sm font-semibold transition-all duration-300 outline-none" value={userCreate.password} onChange={(e) => setUserCreate(s => ({ ...s, password: e.target.value }))} placeholder="Để trống = gửi mã kích hoạt qua email" />
+                                    <PasswordInput id="createusertab-input-26" autoComplete="new-password" className="w-full pl-6 py-4 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-2xl text-sm font-semibold transition-all duration-300 outline-none" value={userCreate.password} onChange={(e) => setUserCreate(s => ({ ...s, password: e.target.value }))} placeholder="Để trống = gửi mã kích hoạt qua email" />
                                     <p className="text-[13px] text-outline font-bold ml-1 leading-snug">
                                         {userCreate.password
                                             ? 'Người dùng sẽ bị buộc đổi mật khẩu ở lần đăng nhập đầu.'

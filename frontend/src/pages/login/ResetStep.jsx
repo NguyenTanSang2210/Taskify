@@ -1,3 +1,4 @@
+import PasswordInput, { PasswordMatchHint, passwordsMismatch } from "../../components/PasswordInput";
 import PasswordChecklist, { isPasswordValid } from "../../components/PasswordChecklist";
 
 /** Tách từ LoginPage.jsx (P3-11). */
@@ -29,9 +30,8 @@ export default function ResetStep({ backToLogin, confirmPassword, loading, newPa
       </div>
       <div className="space-y-1.5">
         <label htmlFor="resetstep-input-32" className="block text-xs font-semibold text-outline ml-2 mb-1">Mật khẩu mới</label>
-        <input id="resetstep-input-32"
-          type="password"
-          className="w-full px-4 py-3.5 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-bold transition-all duration-300 outline-none"
+        <PasswordInput id="resetstep-input-32"
+          className="w-full pl-4 py-3.5 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-bold transition-all duration-300 outline-none"
           value={newPassword}
           onChange={(e) => setNewPassword(e.target.value)}
           autoComplete="new-password"
@@ -41,18 +41,20 @@ export default function ResetStep({ backToLogin, confirmPassword, loading, newPa
       </div>
       <div className="space-y-1.5">
         <label htmlFor="resetstep-input-44" className="block text-xs font-semibold text-outline ml-2 mb-1">Nhập lại mật khẩu mới</label>
-        <input id="resetstep-input-44"
-          type="password"
-          className="w-full px-4 py-3.5 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-bold transition-all duration-300 outline-none"
+        <PasswordInput id="resetstep-input-44"
+          className="w-full pl-4 py-3.5 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-xl text-sm font-bold transition-all duration-300 outline-none"
           value={confirmPassword}
           onChange={(e) => setConfirmPassword(e.target.value)}
           autoComplete="new-password"
+          aria-invalid={passwordsMismatch(newPassword, confirmPassword)}
+          aria-describedby="resetstep-input-44-hint"
           required
         />
+        <PasswordMatchHint id="resetstep-input-44-hint" password={newPassword} confirm={confirmPassword} />
       </div>
       <button
         className="w-full py-4 bg-primary text-on-primary rounded-xl font-semibold text-sm shadow-xl shadow-primary/20 active:scale-[0.98] transition-all duration-300 disabled:opacity-50"
-        disabled={loading || resetCode.length !== 6 || !isPasswordValid(newPassword, username) || !confirmPassword}
+        disabled={loading || resetCode.length !== 6 || !isPasswordValid(newPassword, username) || !confirmPassword || passwordsMismatch(newPassword, confirmPassword)}
         type="submit"
       >
         {loading ? "Đang xử lý..." : "Đặt lại mật khẩu"}

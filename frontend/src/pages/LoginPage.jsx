@@ -159,7 +159,7 @@ export default function LoginPage() {
 
   const passwordsOk = () => {
     if (newPassword !== confirmPassword) {
-      setError("Mật khẩu xác nhận không khớp");
+      setError("Mật khẩu nhập lại chưa khớp với mật khẩu mới.");
       return false;
     }
     return true;
@@ -172,7 +172,7 @@ export default function LoginPage() {
     if (!passwordsOk()) return;
     setLoading(true);
     try {
-      handleNextStep(await authApi.changeInitialPassword(preAuthToken, newPassword));
+      handleNextStep(await authApi.changeInitialPassword(preAuthToken, newPassword, confirmPassword));
     } catch (err) {
       if (err.status === 401) {
         backToLogin(err.message);
@@ -191,7 +191,7 @@ export default function LoginPage() {
     if (!passwordsOk()) return;
     setLoading(true);
     try {
-      await authApi.activate(username.trim(), activationCode.trim(), newPassword);
+      await authApi.activate(username.trim(), activationCode.trim(), newPassword, confirmPassword);
       backToLogin();
       setSuccessMsg("Kích hoạt thành công! Vui lòng đăng nhập bằng mật khẩu vừa đặt.");
     } catch (err) {
@@ -227,7 +227,7 @@ export default function LoginPage() {
     if (!passwordsOk()) return;
     setLoading(true);
     try {
-      await authApi.resetPassword(username.trim(), resetCode.trim(), newPassword);
+      await authApi.resetPassword(username.trim(), resetCode.trim(), newPassword, confirmPassword);
       backToLogin();
       setSuccessMsg("Đặt lại mật khẩu thành công! Vui lòng đăng nhập bằng mật khẩu mới.");
     } catch (err) {

@@ -6,6 +6,7 @@ import NotificationSettingsTab from './profile/NotificationSettingsTab';
 import InlineNotice from '../components/InlineNotice';
 import PasswordChecklist, { isPasswordValid } from '../components/PasswordChecklist';
 import ThemeSwitch from '../components/ThemeSwitch';
+import PasswordInput, { PasswordMatchHint, passwordsMismatch } from '../components/PasswordInput';
 
 export default function ProfilePage() {
     const { user, updateUser, updateToken } = useAuth();
@@ -80,7 +81,7 @@ export default function ProfilePage() {
 
         setLoading(true);
         try {
-            const res = await userApi.changePassword(user.id, { oldPassword, newPassword });
+            const res = await userApi.changePassword(user.id, { oldPassword, newPassword, confirmPassword });
             // Đổi mật khẩu làm mọi token cũ mất hiệu lực; server cấp token mới cho phiên này
             updateToken(res?.token);
             setNotice({ type: 'success', message: 'Mật khẩu đã được thay đổi thành công!' });
@@ -274,9 +275,8 @@ export default function ProfilePage() {
                                     <label htmlFor="profilepage-input-278" className="text-[13px] font-semibold text-outline ml-1">Mật khẩu hiện tại</label>
                                     <div className="relative group">
                                        <span className="material-symbols-outlined absolute left-6 top-1/2 -translate-y-1/2 text-outline group-focus-within:text-error transition-colors">lock_open</span>
-                                       <input id="profilepage-input-278" 
-                                          type="password" 
-                                          className="w-full pl-16 pr-6 py-4 bg-surface-container-low border-transparent focus:border-error focus:ring-0 focus:bg-surface-container-lowest rounded-2xl text-sm font-semibold transition-all duration-300 outline-none" 
+                                       <PasswordInput id="profilepage-input-278"
+                                          className="w-full pl-16 py-4 bg-surface-container-low border-transparent focus:border-error focus:ring-0 focus:bg-surface-container-lowest rounded-2xl text-sm font-semibold transition-all duration-300 outline-none" 
                                           value={oldPassword}
                                           onChange={(e) => setOldPassword(e.target.value)}
                                           required
@@ -288,9 +288,8 @@ export default function ProfilePage() {
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                                    <div className="space-y-1.5">
                                        <label htmlFor="profilepage-input-292" className="text-[13px] font-semibold text-outline ml-1">Mật khẩu mới</label>
-                                       <input id="profilepage-input-292" 
-                                          type="password" 
-                                          className="w-full px-6 py-4 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-2xl text-sm font-semibold transition-all duration-300 outline-none" 
+                                       <PasswordInput id="profilepage-input-292"
+                                          className="w-full pl-6 py-4 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-2xl text-sm font-semibold transition-all duration-300 outline-none" 
                                           value={newPassword}
                                           onChange={(e) => setNewPassword(e.target.value)}
                                           required
@@ -300,14 +299,16 @@ export default function ProfilePage() {
                                    </div>
                                    <div className="space-y-1.5">
                                        <label htmlFor="profilepage-input-304" className="text-[13px] font-semibold text-outline ml-1">Xác nhận lại</label>
-                                       <input id="profilepage-input-304" 
-                                          type="password" 
-                                          className="w-full px-6 py-4 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-2xl text-sm font-semibold transition-all duration-300 outline-none" 
+                                       <PasswordInput id="profilepage-input-304"
+                                          className="w-full pl-6 py-4 bg-surface-container-low border-transparent focus:border-primary focus:ring-0 focus:bg-surface-container-lowest rounded-2xl text-sm font-semibold transition-all duration-300 outline-none" 
                                           value={confirmPassword}
                                           onChange={(e) => setConfirmPassword(e.target.value)}
                                           required
                                           placeholder="Nhập lại mật khẩu mới"
+                                          aria-invalid={passwordsMismatch(newPassword, confirmPassword)}
+                                          aria-describedby="profile-confirm-hint"
                                        />
+                                       <PasswordMatchHint id="profile-confirm-hint" password={newPassword} confirm={confirmPassword} />
                                    </div>
                                 </div>
 
@@ -322,7 +323,7 @@ export default function ProfilePage() {
                                     <button 
                                        type="submit" 
                                        className="px-10 py-4 bg-primary text-on-primary rounded-2xl font-semibold text-xs shadow-xl shadow-primary/20 hover:scale-105 active:scale-95 transition-all flex items-center gap-3 disabled:opacity-50" 
-                                       disabled={loading}
+                                       disabled={loading || passwordsMismatch(newPassword, confirmPassword)}
                                     >
                                         {loading ? <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span> : <span className="material-symbols-outlined">key</span>}
                                         Cập nhật mật khẩu mới

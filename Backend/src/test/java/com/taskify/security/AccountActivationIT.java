@@ -177,10 +177,13 @@ class AccountActivationIT extends AbstractSecurityIT {
         String code = activationCodeOf(name);
         // mật khẩu yếu: 400 và KHÔNG làm mất mã
         postJson("/api/auth/activate", Map.of("identifier", name, "code", code, "newPassword", "yeu")).andExpect(status().isBadRequest());
+        // nhập lại mật khẩu không khớp: chặn ngay, mã kích hoạt vẫn còn dùng được
+        postJson("/api/auth/activate", Map.of("identifier", name, "code", code, "newPassword", "MatKhauMoi2026", "confirmPassword", "MatKhauKhac2026"))
+                .andExpect(status().isBadRequest()).andExpect(errorMessageContains("chưa khớp"));
         // sai mã
         postJson("/api/auth/activate", Map.of("identifier", name, "code", wrong(code), "newPassword", "MatKhauMoi2026")).andExpect(status().isUnauthorized());
         // đúng mã (dùng email làm định danh)
-        postJson("/api/auth/activate", Map.of("identifier", email, "code", code, "newPassword", "MatKhauMoi2026")).andExpect(status().isOk())
+        postJson("/api/auth/activate", Map.of("identifier", email, "code", code, "newPassword", "MatKhauMoi2026", "confirmPassword", "MatKhauMoi2026")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.activated").value(true));
 
         assertEquals("NONE", read(login(name, "MatKhauMoi2026").andExpect(status().isOk())).get("nextStep").asString());
