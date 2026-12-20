@@ -15,6 +15,7 @@ import com.taskify.security.RateLimiter;
 import com.taskify.service.OtpService.VerifyOutcome;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.DisabledException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -40,6 +41,8 @@ public class AuthService {
 
     /** Thông báo dùng chung cho sai mật khẩu / sai tên / tài khoản khóa / chưa kích hoạt — không cho dò tài khoản. */
     static final String INVALID_CREDENTIALS = "Sai tên đăng nhập hoặc mật khẩu";
+    static final String ACCOUNT_LOCKED = "Tài khoản đang bị tạm khóa. Vui lòng liên hệ quản trị viên.";
+    static final String ACCOUNT_NOT_ACTIVATED = "Tài khoản chưa được kích hoạt. Dùng \"Kích hoạt tài khoản\" với mã đã gửi qua email.";
     static final String PREAUTH_EXPIRED = "Phiên xác thực đã hết hạn. Vui lòng đăng nhập lại.";
     static final String ACTIVATION_FAILED = "Mã kích hoạt không đúng hoặc đã hết hạn.";
     static final String RESET_FAILED = "Mã xác nhận không đúng hoặc đã hết hạn.";
@@ -50,7 +53,7 @@ public class AuthService {
     private static final Duration RESET_WINDOW = Duration.ofMinutes(15);
 
     /** Các vai trò bắt buộc xác thực 2 bước bằng OTP. */
-    private static final Set<String> OTP_ROLES = Set.of("ADMIN", "LECTURER", "DEPARTMENT_ADMIN");
+    public static final Set<String> OTP_ROLES = Set.of("ADMIN", "LECTURER", "DEPARTMENT_ADMIN");
 
     private final AuthenticationManager authenticationManager;
     private final JwtTokenProvider tokenProvider;
@@ -96,6 +99,22 @@ public class AuthService {
 
         try {
             authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, request.getPassword()));
+        } catch (DisabledException ex) {
+            // Spring kiểm tra "bị khóa / chưa kích hoạt" TRƯỚC mật khẩu. Chỉ báo rõ lý do khi mật khẩu cũng đúng,
+            // để người không biết mật khẩu vẫn không dò được tài khoản nào tồn tại.
+            Optional<User> disabled = userRepository.findByUsername(username);
+            if (disabled.isPresent() && request.getPassword() != null
+                    && passwordEncoder.matches(request.getPassword(), disabled.get().getPassword())) {
+                auditLogService.log("LOGIN_DISABLED", "User", disabled.get().getId().toString(), "ip=" + clientIp, username);
+                throw unauthorized(disabled.get().isActivated() ? ACCOUNT_LOCKED : ACCOUNT_NOT_ACTIVATED);
+            }
+            boolean lockedNow = throttle.recordFailure(username, clientIp);
+            auditLogService.log("LOGIN_FAILED", "User", username, "ip=" + clientIp, username);
+            if (lockedNow) {
+                auditLogService.log("LOGIN_LOCKED", "User", username,
+                        "ip=" + clientIp + ", khóa " + props.getLogin().getLockMinutes() + " phút", username);
+            }
+            throw unauthorized(INVALID_CREDENTIALS);
         } catch (AuthenticationException ex) {
             boolean lockedNow = throttle.recordFailure(username, clientIp);
             auditLogService.log("LOGIN_FAILED", "User", username, "ip=" + clientIp, username);

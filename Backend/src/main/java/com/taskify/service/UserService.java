@@ -190,6 +190,11 @@ public class UserService {
         Role role = roleRepository.findById(roleId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy vai trò."));
         String roleName = role.getName() != null ? role.getName().trim().toUpperCase(Locale.ROOT) : "";
+        // Vai trò cần OTP: mã đăng nhập gửi qua email, thiếu email thì người dùng không bao giờ đăng nhập được
+        if (AuthService.OTP_ROLES.contains(roleName) && (email == null || !isValidEmail(email))) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "Vai trò này phải đăng nhập bằng mã OTP gửi qua email: vui lòng nhập email hợp lệ.");
+        }
 
         Department dept = null;
         if (body.departmentId() != null) {

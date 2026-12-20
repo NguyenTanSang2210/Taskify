@@ -197,6 +197,15 @@ export function useAdmin() {
         const roleName = normalizeKey(role?.name);
         const departmentIdRaw = userCreate.departmentId || selectedDepartmentId;
 
+        // ADMIN / GIẢNG VIÊN / QUẢN TRỊ KHOA đăng nhập bằng OTP gửi qua email: thiếu email là không bao giờ vào được
+        if (['ADMIN', 'LECTURER', 'DEPARTMENT_ADMIN'].includes(roleName) && !userCreate.email.trim()) {
+            setNotice({ type: 'warning', message: 'Vai trò này đăng nhập bằng mã OTP gửi qua email: vui lòng nhập email.' });
+            return;
+        }
+        if (!userCreate.active && !window.confirm('Tài khoản sẽ được tạo ở trạng thái TẠM KHÓA và chưa đăng nhập được cho tới khi bạn mở khóa. Tiếp tục?')) {
+            return;
+        }
+
         const payload = {
             username,
             ...(password ? { password } : {}),
