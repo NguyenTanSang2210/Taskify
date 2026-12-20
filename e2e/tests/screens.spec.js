@@ -45,7 +45,31 @@ async function capture(page, label, routes) {
           }
         }
         far.sort((a, b) => b.right - a.right);
-        return { overflow: document.documentElement.scrollWidth - window.innerWidth, scrollable: sx, widest: far.slice(0, 5).map((f) => `right=${f.right} ${f.d}`) };
+        // Tìm thủ phạm bằng cách ẩn thử: đi từ body xuống, ẩn từng con, con nào ẩn đi hết tràn thì đi tiếp vào nó
+        const over = () => document.documentElement.scrollWidth - window.innerWidth;
+        const desc = (el) => {
+          const cs = getComputedStyle(el);
+          return `${el.tagName.toLowerCase()}.${String(el.className?.baseVal ?? el.className).slice(0, 100)} pos=${cs.position} w=${Math.round(el.getBoundingClientRect().width)} scrollW=${el.scrollWidth} ovx=${cs.overflowX} minW=${cs.minWidth} "${(el.textContent || "").trim().slice(0, 25)}"`;
+        };
+        const trail = [];
+        if (over() > 1) {
+          let node = document.body;
+          for (let depth = 0; depth < 40; depth++) {
+            let found = null;
+            for (const c of node.children) {
+              const prev = c.style.display;
+              c.style.display = "none";
+              const o = over();
+              c.style.display = prev;
+              if (o <= 1) { found = c; break; }
+            }
+            if (!found) break;
+            trail.push(desc(found));
+            node = found;
+          }
+        }
+        far.push(...trail.slice(-6).map((t) => ({ right: -1, d: `đường tới thủ phạm: ${t}` })));
+        return { overflow: document.documentElement.scrollWidth - window.innerWidth, scrollable: sx, widest: [...far.filter((f) => f.right >= 0).slice(0, 5), ...far.filter((f) => f.right < 0)].map((f) => `right=${f.right} ${f.d}`) };
       });
       if (overflow > 1) console.log(`[ui-screens-debug] ${label} ${route} (${variant.name}): scrollWidth vượt ${overflow}px, cuộn ngang được ${scrollable}px\n    ${widest.join("\n    ")}`);
       if (scrollable > 1) {
