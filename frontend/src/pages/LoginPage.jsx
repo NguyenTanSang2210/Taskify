@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { authApi } from "../api/auth";
 import { useAuth } from "../context/AuthContext";
@@ -7,6 +7,8 @@ import OtpStep from "./login/OtpStep";
 import ChangePasswordStep from "./login/ChangePasswordStep";
 import ForgotStep from "./login/ForgotStep";
 import ResetStep from "./login/ResetStep";
+import SsoButton from "./login/SsoButton";
+import useLoadEffect from "../hooks/useLoadEffect";
 import ActivateStep from "./login/ActivateStep";
 import BrandMark from "../components/BrandMark";
 
@@ -92,6 +94,33 @@ export default function LoginPage() {
     }
     finishLogin(data);
   };
+  const handleNextStepRef = useRef(handleNextStep);
+  useEffect(() => {
+    handleNextStepRef.current = handleNextStep;
+  });
+
+  // P5-C3: trường chuyển về /login/sso?code=…&state=… sau khi đăng nhập; xử lý một lần rồi xóa mã khỏi thanh địa chỉ
+  const ssoHandled = useRef(false);
+  const handleSsoReturn = useCallback(async () => {
+    if (ssoHandled.current || window.location.pathname !== "/login/sso") return;
+    ssoHandled.current = true;
+    const q = new URLSearchParams(window.location.search);
+    window.history.replaceState(null, "", "/login");
+    if (q.get("error")) {
+      setError("Đăng nhập bằng tài khoản trường đã bị hủy hoặc bị trường từ chối.");
+      return;
+    }
+    if (!q.get("code") || !q.get("state")) return;
+    setLoading(true);
+    try {
+      handleNextStepRef.current(await authApi.ssoCallback(q.get("code"), q.get("state")));
+    } catch (err) {
+      setError(err.message || "Không đăng nhập được bằng tài khoản trường.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+  useLoadEffect(handleSsoReturn);
 
   const handleLoginSubmit = async (e) => {
     e.preventDefault();
@@ -255,7 +284,10 @@ export default function LoginPage() {
           onSubmit={{ login: handleLoginSubmit, otp: handleVerifyOtp, changePassword: handleChangeInitialPassword, activate: handleActivate, forgot: handleForgot, reset: handleReset }[step]}
         >
           {step === "login" ? (
-            <LoginStep loading={loading} password={password} setError={setError} setPassword={setPassword} setStep={setStep} setSuccessMsg={setSuccessMsg} setUsername={setUsername} username={username} />
+            <>
+              <LoginStep loading={loading} password={password} setError={setError} setPassword={setPassword} setStep={setStep} setSuccessMsg={setSuccessMsg} setUsername={setUsername} username={username} />
+              <SsoButton disabled={loading} setError={setError} />
+            </>
           ) : step === "otp" ? (
             <OtpStep backToLogin={backToLogin} handleResendOtp={handleResendOtp} loading={loading} maskedEmail={maskedEmail} otpCode={otpCode} resendIn={resendIn} resending={resending} setOtpCode={setOtpCode} />
           ) : step === "changePassword" ? (

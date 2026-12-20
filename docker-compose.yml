@@ -47,6 +47,12 @@ services:
       PUSH_VAPID_PUBLIC_KEY: ${PUSH_VAPID_PUBLIC_KEY:-}
       PUSH_VAPID_PRIVATE_KEY: ${PUSH_VAPID_PRIVATE_KEY:-}
       PUSH_SUBJECT: ${PUSH_SUBJECT:-mailto:admin@taskify.local}
+      # P5-C3: đăng nhập bằng tài khoản trường (OpenID Connect) — trống = tắt, xem docs/DEPLOYMENT.md §7c
+      SSO_ISSUER: ${SSO_ISSUER:-}
+      SSO_CLIENT_ID: ${SSO_CLIENT_ID:-}
+      SSO_CLIENT_SECRET: ${SSO_CLIENT_SECRET:-}
+      SSO_DISPLAY_NAME: ${SSO_DISPLAY_NAME:-}
+      SSO_EMAIL_DOMAIN: ${SSO_EMAIL_DOMAIN:-}
       # P4-10: chạy nhiều instance — bật bằng docker-compose.scale.yml (xem docs/DEPLOYMENT.md §8)
       APP_REALTIME_RELAY_ENABLED: ${APP_REALTIME_RELAY_ENABLED:-false}
       APP_REALTIME_RELAY_HOST: ${APP_REALTIME_RELAY_HOST:-rabbitmq}

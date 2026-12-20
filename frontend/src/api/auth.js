@@ -30,6 +30,10 @@ export const authApi = {
     const res = await api.post("/auth/password/forgot", { identifier });
     return res.data;
   },
+  // P5-C3: đăng nhập bằng tài khoản trường (OpenID Connect)
+  ssoConfig: async () => (await api.get("/auth/sso/config")).data,
+  ssoStart: async () => (await api.post("/auth/sso/start")).data,
+  ssoCallback: async (code, state) => (await api.post("/auth/sso/callback", { code, state })).data,
   resetPassword: async (identifier, code, newPassword) => {
     const res = await api.post("/auth/password/reset", { identifier, code, newPassword });
     return res.data;

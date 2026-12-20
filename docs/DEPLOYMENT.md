@@ -168,6 +168,26 @@ node scripts/gen-vapid.mjs   # in ra PUSH_VAPID_PUBLIC_KEY=... và PUSH_VAPID_PR
 - Giữ nguyên khóa sau khi đã dùng: đổi khóa thì mọi thiết bị phải bật lại. Khóa riêng là bí mật, không đưa lên Git.
 - Máy chủ chỉ gửi tới dịch vụ đẩy của trình duyệt (Google, Mozilla, Apple, Microsoft) qua HTTPS cổng 443; tường lửa chiều ra cần cho phép.
 
+## 7c. Đăng nhập bằng tài khoản trường (P5-C3)
+
+Taskify nhận đăng nhập qua chuẩn OpenID Connect, dùng được với Google Workspace, Microsoft Entra ID (Office 365) hoặc cổng đăng nhập riêng của trường (Keycloak…). Chỉ ghép với tài khoản Taskify đã có, theo email; không tự tạo tài khoản mới.
+
+1. Nhờ bộ phận CNTT của trường (hoặc tự làm nếu bạn quản trị) tạo một ứng dụng web, khai **Redirect URI** là `https://<tên miền Taskify>/login/sso`.
+2. Điền vào `.env` rồi `docker compose up -d backend`:
+
+```bash
+SSO_ISSUER=https://login.microsoftonline.com/<mã tenant>/v2.0   # Google: https://accounts.google.com
+SSO_CLIENT_ID=<client id>
+SSO_CLIENT_SECRET=<client secret>
+SSO_DISPLAY_NAME=Tài khoản Trường ĐH ...                       # chữ trên nút đăng nhập
+SSO_EMAIL_DOMAIN=truong.edu.vn                                 # nên đặt: chỉ nhận email của trường
+```
+
+- Email trong tài khoản Taskify phải trùng email tài khoản trường (sửa ở trang quản trị người dùng nếu khác).
+- Không đặt `SSO_EMAIL_DOMAIN` thì chỉ nhận email mà máy chủ đăng nhập xác nhận đã xác minh (`email_verified`).
+- Quản trị và giảng viên vẫn nhập mã OTP sau khi đăng nhập bằng tài khoản trường, như khi dùng mật khẩu.
+- Đăng nhập bằng mật khẩu vẫn dùng được song song.
+
 ## 8. Chạy nhiều instance backend (P4-10)
 
 Một instance đủ cho một khoa/trường cỡ vừa. Cần chịu tải cao hơn hoặc muốn nâng cấp không gián đoạn thì chạy 2 instance sau nginx trên cùng máy chủ ([ADR-0011](adr/0011-chay-nhieu-instance.md)):

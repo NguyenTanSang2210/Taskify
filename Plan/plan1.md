@@ -1960,6 +1960,7 @@ team_invitations(id, team_id, student_id, status PENDING/ACCEPTED/DECLINED, crea
 | P5-C2 | Lịch iCal: đường dẫn riêng (mã bí mật 256 bit, chỉ lưu SHA-256) để Google Calendar, Outlook, lịch điện thoại tự đồng bộ sự kiện, hạn mốc, giờ bảo vệ; tạo lại / tắt làm đường dẫn cũ hết hiệu lực | ✅ |
 | P5-C1 | Cài Taskify như ứng dụng (PWA: manifest, biểu tượng, service worker giữ giao diện khi mất mạng) và thông báo đẩy Web Push (RFC 8291 + VAPID, tự viết bằng thư viện mã hóa có sẵn của Java, không thêm thư viện); bật / tắt theo từng thiết bị trong Hồ sơ → Thông báo | ✅ |
 | P5-C5 | Hồ sơ đồ án: một trang in / lưu PDF gom thông tin đề tài, sinh viên và điểm hướng dẫn, điểm từng mốc, báo cáo tiến độ, lịch và kết quả bảo vệ; sinh viên chỉ thấy phần mình, điểm bảo vệ hiện cho sinh viên khi đợt kết thúc | ✅ |
+| P5-C3 | Đăng nhập bằng tài khoản trường (OpenID Connect, authorization code + PKCE; Google Workspace / Microsoft Entra / Keycloak): ghép tài khoản có sẵn theo email đã xác minh hoặc thuộc tên miền trường, quản trị và giảng viên vẫn qua OTP; không thêm thư viện | ✅ |
 | P5-C1, C3–C5 | PWA + thông báo đẩy, đăng nhập tài khoản trường, xuất hồ sơ PDF, trợ lý AI | ⬜ |
 
 ---
@@ -2155,6 +2156,7 @@ git tag -a v0.2.0-security -m "Hoàn thành Giai đoạn 1"; git push --tags
 | 20/12/2026 | P5-C2 | V16 (`users.calendar_token_hash`); `GET/POST/DELETE /api/calendar/feed-link`, `GET /api/calendar/feed/{token}.ics` công khai (text/calendar, RFC 5545: thoát ký tự, gập dòng 75 byte, giờ UTC); thẻ Đồng bộ với lịch của bạn ở trang Lịch | xem `git log` | 389 test backend (`CalendarFeedIT`, `CalendarFeedFormatTest`, `SecurityEndpointsIT`) · 86 test Vitest |
 | 20/12/2026 | P5-C1 | `manifest.webmanifest`, `sw.js` (giao diện network-first, `/assets` cache-first, không cache `/api`); V17 `push_subscriptions`; `GET /api/push/config`, `POST/DELETE /api/push/subscriptions` (chỉ nhận endpoint của dịch vụ đẩy trình duyệt); gửi sau commit trên luồng riêng, 404/410 thì xóa thiết bị; `scripts/gen-vapid.mjs`, biến `PUSH_VAPID_*` | xem `git log` | `PushCryptoTest` (khớp ví dụ RFC 8291 phụ lục A), `PushDispatcherTest`, `PushIT` · 90 test Vitest |
 | 20/12/2026 | P5-C5 | `GET /api/dossier/{topicId}` (thành viên đề tài; dùng lại bảng mốc và bảng điểm bảo vệ); trang `/dossier/:topicId` in được, nút Hồ sơ đồ án ở trang Nộp bài và mốc | xem `git log` | `DossierIT`, `QueryCountIT` (15 câu SQL, không tăng theo số báo cáo) · 92 test Vitest |
+| 20/12/2026 | P5-C3 | `GET /api/auth/sso/config`, `POST /api/auth/sso/start`, `POST /api/auth/sso/callback` (công khai); phiên dở trong cookie HttpOnly ký HMAC 10 phút; kiểm iss / aud / exp / nonce của id_token; nút ở trang đăng nhập, trang quay về `/login/sso`; biến `SSO_*` | xem `git log` | `SsoIT`, `SsoEmailRuleTest`, `SecurityEndpointsIT` · 94 test Vitest |
 | | | | | |
 
 ---

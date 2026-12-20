@@ -38,7 +38,9 @@ public class SecurityConfig {
             "/api/auth/password/forgot",
             "/api/auth/password/reset",
             "/api/auth/refresh",
-            "/api/auth/logout"
+            "/api/auth/logout",
+            "/api/auth/sso/start",
+            "/api/auth/sso/callback"
     };
 
     private final JwtAuthenticationFilter jwtAuthenticationFilter;
@@ -74,6 +76,7 @@ public class SecurityConfig {
                             .requestMatchers("/ws/**").permitAll()
                             // P5-C2: lịch iCal — ứng dụng lịch không gửi token; mã bí mật 256 bit trong đường dẫn là quyền truy cập
                             .requestMatchers(HttpMethod.GET, "/api/calendar/feed/*").permitAll()
+                            .requestMatchers(HttpMethod.GET, "/api/auth/sso/config").permitAll()
                             // P3-08: healthcheck Docker/giám sát (chi tiết thành phần chỉ hiện cho ADMIN)
                             .requestMatchers(HttpMethod.GET, "/actuator/health", "/actuator/health/**", "/actuator/info").permitAll()
                             // P4-08: số liệu Prometheus — chỉ với header X-Metrics-Token đúng METRICS_TOKEN

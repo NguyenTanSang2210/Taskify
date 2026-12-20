@@ -240,6 +240,23 @@ public class AuthService {
         return userRepository.findByUsername(id).or(() -> userRepository.findByEmail(id)).orElse(null);
     }
 
+    /**
+     * P5-C3 — đã xác thực bằng tài khoản trường (thay cho mật khẩu). Tài khoản khóa / chưa kích hoạt bị từ chối;
+     * vai trò quản trị và giảng viên vẫn qua bước OTP như đăng nhập bằng mật khẩu.
+     */
+    public LoginResponse loginWithSso(User user, String clientIp) {
+        if (!user.isActive() || !user.isActivated()) {
+            throw unauthorized("Tài khoản Taskify của bạn chưa kích hoạt hoặc đang bị khóa. Hãy liên hệ quản trị khoa.");
+        }
+        if (OTP_ROLES.contains(roleName(user))) {
+            otpService.issue(user, OtpPurpose.LOGIN);
+            String preAuth = tokenProvider.generatePreAuthToken(user.getUsername(), user.getId(), user.getTokenVersion(), Scope.OTP_PENDING);
+            return LoginResponse.otpRequired(preAuth, user, tokenProvider.getPreAuthTtlSeconds(),
+                    maskEmail(user.getEmail()), OtpService.RESEND_COOLDOWN_SECONDS);
+        }
+        return issueSession(user, clientIp);
+    }
+
     /** Sau khi mật khẩu đúng: quyết định bước kế tiếp. */
     private LoginResponse continueAfterPassword(User user, String clientIp) {
         String role = roleName(user);

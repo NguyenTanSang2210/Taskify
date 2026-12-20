@@ -67,4 +67,24 @@ describe("LoginPage", () => {
     expect(await screen.findByText(/Tên đăng nhập hoặc mật khẩu không đúng/)).toBeInTheDocument();
     expect(getAccessToken()).toBeNull();
   });
+
+  it("đăng nhập bằng tài khoản trường: hiện nút khi máy chủ bật, quay về thì đổi mã lấy phiên", async () => {
+    serve({
+      "/auth/sso/config": () => ({ data: { enabled: true, displayName: "Tài khoản ĐH Test" } }),
+      "/auth/sso/callback": (body) => (body.code === "ma-1" && body.state === "st-1"
+        ? { data: { nextStep: "NONE", token: "acc-sso", userId: 4, username: "sv", fullName: "Trần An", role: "STUDENT" } }
+        : { status: 400, data: { message: "Phiên không khớp" } }),
+    });
+    window.history.pushState({}, "", "/login/sso?code=ma-1&state=st-1");
+    renderLogin();
+    await vi.waitFor(() => expect(getAccessToken()).toBe("acc-sso"));
+    expect(window.location.search).toBe("");
+  });
+
+  it("hiện nút tài khoản trường khi máy chủ đã cấu hình", async () => {
+    serve({ "/auth/sso/config": () => ({ data: { enabled: true, displayName: "Tài khoản ĐH Test" } }) });
+    window.history.pushState({}, "", "/login");
+    renderLogin();
+    expect(await screen.findByRole("button", { name: "Đăng nhập bằng Tài khoản ĐH Test" })).toBeInTheDocument();
+  });
 });

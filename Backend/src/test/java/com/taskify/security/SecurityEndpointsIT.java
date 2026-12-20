@@ -36,10 +36,12 @@ class SecurityEndpointsIT extends AbstractSecurityIT {
             "/api/auth/password/forgot",   // P2-05
             "/api/auth/password/reset",    // P2-05
             "/api/auth/refresh",           // P3-14: xác thực bằng cookie refresh token
-            "/api/auth/logout");           // P3-14
+            "/api/auth/logout",            // P3-14
+            "/api/auth/sso/start",         // P5-C3: đăng nhập bằng tài khoản trường
+            "/api/auth/sso/callback");
 
     /** GET công khai: lịch iCal (P5-C2) — quyền truy cập là mã bí mật 256 bit trong đường dẫn, mã sai trả 404. */
-    private static final Set<String> PUBLIC_GET = Set.of("/api/calendar/feed/1.ics");
+    private static final Set<String> PUBLIC_GET = Set.of("/api/calendar/feed/1.ics", "/api/auth/sso/config");
 
     @Autowired @Qualifier("requestMappingHandlerMapping") private RequestMappingHandlerMapping mapping;
 
