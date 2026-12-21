@@ -3,8 +3,9 @@
 # Khi CI ("Project CI Pipeline") xanh trên một lần push vào main:
 #   1. deploy:  SSH vào VPS bằng khóa triển khai riêng; khóa này bị gắn cứng với scripts/deploy.sh
 #               (sao lưu → chuyển sang main, kéo code → build, chờ healthy), rồi kiểm tra trang thật.
-#   2. release: tính số phiên bản (scripts/release-notes.sh), gắn tag vX.Y.Z vào đúng commit vừa
-#               triển khai và tạo GitHub Release. Triển khai lỗi thì không phát hành.
+#   2. release: chỉ khi số phiên bản trong Backend/pom.xml đã được nâng (scripts/bump-version.sh) lên lớn
+#               hơn tag mới nhất: gắn tag vX.Y.Z vào đúng commit vừa triển khai và tạo GitHub Release
+#               (scripts/release-notes.sh). Merge không nâng số thì chỉ triển khai. Triển khai lỗi thì không phát hành.
 # develop chỉ chạy CI, không đụng tới máy chủ.
 #
 # Cần các secret của repo (Settings → Secrets and variables → Actions), xem docs/DEPLOYMENT.md mục 5b:
@@ -178,6 +179,11 @@ jobs:
 
           ./scripts/release-notes.sh > notes.raw
           version="$(sed -n '1s/^VERSION=//p' notes.raw)"
+          if [ -z "$version" ]; then
+            # Merge không nâng số phiên bản: đã triển khai, không phát hành
+            tail -n +2 notes.raw
+            exit 0
+          fi
           tail -n +2 notes.raw > notes.md
           tag="v$version"
           if git rev-parse -q --verify "refs/tags/$tag" >/dev/null; then
