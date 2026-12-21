@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>com.taskify</groupId>
 	<artifactId>taskify-backend</artifactId>
-	<version>1.0.0</version>
+	<version>1.0.1</version>
 	<name>Taskify Backend</name>
 	<description>Taskify — hệ thống quản lý đề tài và tiến độ đồ án</description>
 	<url/>

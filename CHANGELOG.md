@@ -2,6 +2,18 @@
 
 Ghi lại các thay đổi đáng chú ý của Taskify theo từng phiên bản. Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [1.0.1] - 2026-12-21
+
+### Bảo mật
+
+- Sinh viên chỉ xem được đề tài của các đợt đang gắn với lớp mình, cộng đề tài mình đã đăng ký (kể cả sau khi đổi lớp). Trước đây danh sách và trang chi tiết đề tài hiện đề tài của mọi đợt. Đề tài ngoài phạm vi trả 404.
+
+### Thay đổi
+
+- Phát hành theo ý chủ dự án: merge vào `main` luôn triển khai lên máy chủ, nhưng chỉ tạo tag và GitHub Release khi số phiên bản được nâng bằng `scripts/bump-version.sh`.
+- `scripts/restore.sh` xóa hẳn database trước khi nạp bản sao lưu, để bảng do bản mới tạo không sót lại.
+- Cập nhật thư viện: axios 1.22, react-router-dom 7.18, eslint 10.17, Tailwind postcss 4.3.5 và các bản vá khác ở frontend; dotenv-java 3.3.0, Maven wrapper 3.10.3; actions/upload-artifact 7 trong CI.
+
 ## [1.0.0] - 2026-12-20
 
 Bản hoàn chỉnh đầu tiên, đang chạy tại https://taskifyvn.id.vn. Gồm đợt nâng cấp nền tảng, giao diện mới "Sổ đồ án" và các chức năng còn thiếu cho trọn một đợt đồ án, cộng với toàn bộ phần sửa lỗi nghiệp vụ và củng cố kỹ thuật làm từ sau `v0.2.0-security`.
@@ -60,6 +72,7 @@ Bản hoàn chỉnh đầu tiên, đang chạy tại https://taskifyvn.id.vn. G�
 
 Đóng Giai đoạn 0: khôi phục môi trường chạy và đo hiện trạng ban đầu.
 
+[1.0.1]: https://github.com/NguyenTanSang2210/Taskify/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/NguyenTanSang2210/Taskify/compare/v0.2.0-security...v1.0.0
 [0.2.0-security]: https://github.com/NguyenTanSang2210/Taskify/compare/v0.1.0-baseline...v0.2.0-security
 [0.1.0-baseline]: https://github.com/NguyenTanSang2210/Taskify/releases/tag/v0.1.0-baseline
