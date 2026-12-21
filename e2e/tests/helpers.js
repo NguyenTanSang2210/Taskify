@@ -4,9 +4,6 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { expect } from "@playwright/test";
 
-// Mật khẩu của tài khoản demo do DataSeeder tạo (profile dev + APP_SEED_ENABLED=true)
-export const DEMO_PASSWORD = process.env.DEMO_PASSWORD || "123456";
-
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 
 function loadDotEnv(path) {
@@ -20,6 +17,10 @@ function loadDotEnv(path) {
 }
 
 const env = { ...loadDotEnv(join(ROOT, ".env")), ...process.env };
+
+// Mật khẩu của tài khoản demo do DataSeeder tạo (profile dev + APP_SEED_ENABLED=true): APP_SEED_DEMO_PASSWORD trong .env
+export const DEMO_PASSWORD = env.DEMO_PASSWORD || env.APP_SEED_DEMO_PASSWORD;
+if (!DEMO_PASSWORD) throw new Error("Thiếu APP_SEED_DEMO_PASSWORD trong .env (chạy scripts/init-env) hoặc biến DEMO_PASSWORD");
 
 /**
  * Mã OTP đăng nhập mới nhất chưa dùng của một tài khoản, đọc thẳng từ CSDL (môi trường dev không gửi email thật).

@@ -4,6 +4,15 @@
 !.env.example
 !.env.*.example
 
+# Khóa và chứng chỉ riêng — không bao giờ đưa lên git
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+id_rsa*
+id_ed25519*
+
 # IDE
 .idea/
 

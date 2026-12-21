@@ -68,7 +68,7 @@ Script tạo `.env` và `Backend/.env` với `JWT_SECRET` và mật khẩu MySQL
 | Health | http://localhost:8081/actuator/health/readiness |
 | MySQL | `localhost:3307` |
 
-Tài khoản demo, mật khẩu `123456`:
+Tài khoản demo dùng chung một mật khẩu ngẫu nhiên do script tạo, xem dòng `APP_SEED_DEMO_PASSWORD` trong `.env`:
 
 | Tài khoản | Vai trò | Ghi chú |
 |---|---|---|

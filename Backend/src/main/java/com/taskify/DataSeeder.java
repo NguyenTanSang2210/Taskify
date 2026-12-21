@@ -15,6 +15,8 @@ import com.taskify.repository.RoleRepository;
 import com.taskify.repository.StudentRepository;
 import com.taskify.repository.UserRepository;
 import com.taskify.repository.WorkspaceRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Profile;
@@ -26,7 +28,8 @@ import org.springframework.transaction.annotation.Transactional;
  * Seed dữ liệu demo cho profile dev (chỉ chạy khi app.seed.enabled=true).
  * Idempotent: chạy lại nhiều lần không nhân bản dữ liệu.
  *
- * Tài khoản demo (mật khẩu 123456): admin, deptadmin, lecturer, student, student2.
+ * Tài khoản demo: admin, deptadmin, lecturer, student, student2. Mật khẩu chung lấy từ app.seed.demo-password
+ * (biến APP_SEED_DEMO_PASSWORD, init-env tạo ngẫu nhiên); để trống thì bỏ qua toàn bộ việc seed.
  * Email nhận OTP của admin/deptadmin/lecturer lấy từ app.seed.otp-email (biến APP_SEED_OTP_EMAIL),
  * dùng plus-addressing của Gmail: ten+admin@gmail.com, ten+deptadmin@gmail.com, ten+lecturer@gmail.com.
  */
@@ -36,7 +39,7 @@ import org.springframework.transaction.annotation.Transactional;
 @SuppressWarnings("null")
 public class DataSeeder {
 
-    private static final String DEMO_PASSWORD = "123456";
+    private static final Logger log = LoggerFactory.getLogger(DataSeeder.class);
     private static final String DEPT_CODE = "CNTT";
     private static final String CLASS_CODE = "CNTT-K15";
     private static final String DEMO_WORKSPACE_NAME = "Đồ án CNPM HK1 2026-2027";
@@ -50,12 +53,14 @@ public class DataSeeder {
     private final WorkspaceRepository workspaceRepo;
     private final PasswordEncoder encoder;
     private final String otpEmail;
+    private final String demoPassword;
 
     public DataSeeder(RoleRepository roleRepo, UserRepository userRepo, StudentRepository studentRepo,
                       LecturerRepository lecturerRepo, DepartmentRepository departmentRepo,
                       AcademicClassRepository classRepo, WorkspaceRepository workspaceRepo,
                       PasswordEncoder encoder,
-                      @Value("${app.seed.otp-email:}") String otpEmail) {
+                      @Value("${app.seed.otp-email:}") String otpEmail,
+                      @Value("${app.seed.demo-password:}") String demoPassword) {
         this.roleRepo = roleRepo;
         this.userRepo = userRepo;
         this.studentRepo = studentRepo;
@@ -65,10 +70,15 @@ public class DataSeeder {
         this.workspaceRepo = workspaceRepo;
         this.encoder = encoder;
         this.otpEmail = otpEmail == null ? "" : otpEmail.trim();
+        this.demoPassword = demoPassword == null ? "" : demoPassword.trim();
     }
 
     @Transactional
     public void seed() {
+        if (demoPassword.isEmpty()) {
+            log.warn("Bỏ qua seed dữ liệu demo: chưa đặt APP_SEED_DEMO_PASSWORD (chạy ./scripts/init-env.sh hoặc .\\scripts\\init-env.ps1).");
+            return;
+        }
         // 1. Roles
         Role adminRole = ensureRole("ADMIN");
         Role deptAdminRole = ensureRole("DEPARTMENT_ADMIN");
@@ -144,7 +154,7 @@ public class DataSeeder {
     private User createUser(String username, String fullName, String email, Role role, Department dept) {
         User u = new User();
         u.setUsername(username);
-        u.setPassword(encoder.encode(DEMO_PASSWORD));
+        u.setPassword(encoder.encode(demoPassword));
         u.setFullName(fullName);
         u.setEmail(email);
         u.setRole(role);

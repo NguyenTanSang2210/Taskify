@@ -82,6 +82,8 @@ function Write-Utf8NoBom([string]$path, [string[]]$lines) {
 $jwtSecret = New-RandomSecretBase64 48
 $mysqlPassword = New-RandomAlphanumeric 24
 $mysqlRootPassword = New-RandomAlphanumeric 24
+# Mật khẩu chung của tài khoản demo (chỉ profile dev seed); xem trong .env khi cần đăng nhập thử
+$demoPassword = New-RandomAlphanumeric 16
 $mysqlHostPort = "3307"
 
 # ---------------------------------------------------------------- .env (Docker Compose)
@@ -93,6 +95,13 @@ if ((Test-Path $envPath) -and -not $Force) {
     if ($existing["JWT_SECRET"]) { $jwtSecret = $existing["JWT_SECRET"] }
     if ($existing["MYSQL_PASSWORD"]) { $mysqlPassword = $existing["MYSQL_PASSWORD"] }
     if ($existing["MYSQL_HOST_PORT"]) { $mysqlHostPort = $existing["MYSQL_HOST_PORT"] }
+    if ($existing["APP_SEED_DEMO_PASSWORD"]) {
+        $demoPassword = $existing["APP_SEED_DEMO_PASSWORD"]
+    } elseif ($existing["SPRING_PROFILES_ACTIVE"] -eq "dev") {
+        # .env cũ (trước khi bỏ mật khẩu demo cố định): bổ sung mật khẩu demo ngẫu nhiên
+        [IO.File]::AppendAllText($envPath, "`nAPP_SEED_DEMO_PASSWORD=$demoPassword`n", (New-Object Text.UTF8Encoding $false))
+        Write-Host "✓ Đã thêm APP_SEED_DEMO_PASSWORD ngẫu nhiên vào .env." -ForegroundColor Green
+    }
 } else {
     $values = @{
         SPRING_PROFILES_ACTIVE = $Profile
@@ -104,6 +113,7 @@ if ((Test-Path $envPath) -and -not $Force) {
         APP_AUTH_REFRESH_COOKIE_SECURE = $(if ($Profile -eq "dev") { "false" } else { "true" })
     }
     if ($OtpEmail) { $values["APP_SEED_OTP_EMAIL"] = $OtpEmail }
+    if ($Profile -eq "dev") { $values["APP_SEED_DEMO_PASSWORD"] = $demoPassword }
     Write-Utf8NoBom $envPath (Set-EnvValues (Get-Content $templatePath -Encoding UTF8) $values)
     Write-Host "✓ Đã tạo .env (profile=$Profile) với JWT_SECRET và mật khẩu MySQL ngẫu nhiên." -ForegroundColor Green
 }
@@ -123,6 +133,7 @@ if (-not $SkipBackendEnv) {
             APP_SEED_ENABLED       = $(if ($Profile -eq "dev") { "true" } else { "false" })
         }
         if ($OtpEmail) { $values["APP_SEED_OTP_EMAIL"] = $OtpEmail }
+        if ($Profile -eq "dev") { $values["APP_SEED_DEMO_PASSWORD"] = $demoPassword }
         Write-Utf8NoBom $backendEnvPath (Set-EnvValues (Get-Content $backendTemplatePath -Encoding UTF8) $values)
         Write-Host "✓ Đã tạo Backend/.env (nối MySQL của compose ở localhost:$mysqlHostPort)." -ForegroundColor Green
     }

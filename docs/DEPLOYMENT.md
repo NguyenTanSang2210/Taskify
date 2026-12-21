@@ -152,8 +152,8 @@ ssh-keygen -t ed25519 -N "" -C "github-actions-deploy" -f ~/.ssh/taskify_deploy
 echo "restrict,command=\"$HOME/taskify/scripts/deploy.sh\" $(cat ~/.ssh/taskify_deploy.pub)" >> ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
 
-# 4. In dòng known_hosts của máy chủ (thay 123.30.48.44 bằng IP máy chủ của bạn)
-awk '{print "123.30.48.44", $1, $2}' /etc/ssh/ssh_host_ed25519_key.pub
+# 4. In dòng known_hosts của máy chủ (thay IP_MAY_CHU bằng IP máy chủ của bạn)
+awk '{print "IP_MAY_CHU", $1, $2}' /etc/ssh/ssh_host_ed25519_key.pub
 
 # 5. In khóa riêng để chép vào GitHub, chép xong thì xóa khỏi máy chủ
 cat ~/.ssh/taskify_deploy
@@ -164,7 +164,7 @@ Trên GitHub: repo → **Settings → Secrets and variables → Actions → New 
 
 | Tên | Giá trị |
 |---|---|
-| `DEPLOY_HOST` | IP máy chủ, vd. `123.30.48.44` |
+| `DEPLOY_HOST` | IP máy chủ, vd. `203.0.113.10` |
 | `DEPLOY_USER` | `taskify` |
 | `DEPLOY_SSH_KEY` | toàn bộ nội dung in ra ở bước 5, gồm cả dòng `-----BEGIN OPENSSH PRIVATE KEY-----` và `-----END OPENSSH PRIVATE KEY-----` |
 | `DEPLOY_KNOWN_HOSTS` | dòng in ra ở bước 4 |

@@ -5,7 +5,7 @@
  *   node scripts/ws-check.mjs
  *
  * Biến môi trường: API_URL (mặc định http://localhost:8081/api), WS_URL (mặc định ws://localhost:8081/ws/websocket),
- * PASSWORD (mặc định mật khẩu tài khoản demo).
+ * PASSWORD (mặc định APP_SEED_DEMO_PASSWORD trong .env).
  *
  * Kịch bản (mỗi mục in PASS/FAIL, thoát mã 1 nếu có FAIL):
  *   1. CONNECT không token           → bị từ chối (ERROR)
@@ -17,9 +17,11 @@
  *   7. SUBSCRIBE /topic/registration.{id} (sinh viên)       → bị từ chối
  *   8. SEND lên /topic/...           → bị từ chối
  */
+import { demoPassword } from "./lib/dev-env.mjs";
+
 const API = process.env.API_URL || "http://localhost:8081/api";
 const WS = process.env.WS_URL || "ws://localhost:8081/ws/websocket";
-const PASSWORD = process.env.PASSWORD || "123456";
+const PASSWORD = demoPassword();
 
 let failed = 0;
 const report = (ok, name, detail = "") => {

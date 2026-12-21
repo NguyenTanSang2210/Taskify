@@ -18,6 +18,7 @@
  *   FAIL  — lỗi ngoài dự kiến → cần điều tra (script trả exit code 1)
  */
 import { execSync } from "node:child_process";
+import { demoPassword } from "./lib/dev-env.mjs";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -27,12 +28,12 @@ const API = process.env.API_URL || "http://localhost:8081/api";
 const WEB = process.env.WEB_URL || "http://localhost:5175";
 const API_ORIGIN = new URL(API).origin;
 const DB_CONTAINER = process.env.DB_CONTAINER || "taskify-db";
-const PASSWORD = "123456";
+const PASSWORD = demoPassword();
 const RUN = Date.now().toString().slice(-6);
 
 const env = loadDotEnv(join(ROOT, ".env"));
 const DB_USER = env.MYSQL_USER || "ktpm";
-const DB_PASS = env.MYSQL_PASSWORD || "ktpm123";
+const DB_PASS = env.MYSQL_PASSWORD || "";
 const DB_NAME = env.MYSQL_DATABASE || "doan_ltmmt";
 
 const results = [];

@@ -115,6 +115,8 @@ jobs:
           {
             echo "SPRING_PROFILES_ACTIVE=dev"
             echo "APP_SEED_ENABLED=true"
+            # mật khẩu tài khoản demo cho lượt chạy (smoke test và Playwright đọc lại từ .env)
+            echo "APP_SEED_DEMO_PASSWORD=$(openssl rand -hex 12)"
             echo "APP_AUTH_REFRESH_COOKIE_SECURE=false"
             echo "MYSQL_PASSWORD=$(openssl rand -hex 16)"
             echo "MYSQL_ROOT_PASSWORD=$(openssl rand -hex 16)"
