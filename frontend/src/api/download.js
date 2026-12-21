@@ -1,7 +1,7 @@
 import api from "../api";
 
 /** Tên file từ header Content-Disposition (ưu tiên filename* dạng UTF-8 cho tên tiếng Việt). */
-export const fileNameFrom = (disposition, fallback) => {
+const fileNameFrom = (disposition, fallback) => {
     if (!disposition) return fallback;
     const utf8 = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
     if (utf8) {

@@ -14,7 +14,7 @@ export const fmtDate = (d) =>
   new Date(d).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
 
 /** Việc chưa xong đã quá hạn chót. */
-export const isOverdue = (item, now = new Date()) =>
+const isOverdue = (item, now = new Date()) =>
   item.status !== "DONE" && item.deadline != null && daysUntil(item.deadline, now) < 0;
 
 /** Nhãn hạn của một việc: [tone StatusChip, chữ] hoặc null khi không có hạn. */

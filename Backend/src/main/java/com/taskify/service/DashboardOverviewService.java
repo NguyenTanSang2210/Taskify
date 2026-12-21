@@ -1,6 +1,5 @@
 package com.taskify.service;
 
-import com.taskify.dto.response.DashboardDTO;
 import com.taskify.dto.response.DashboardDTO.Bin;
 import com.taskify.dto.response.DashboardDTO.Feedback;
 import com.taskify.dto.response.DashboardDTO.LecturerLoad;

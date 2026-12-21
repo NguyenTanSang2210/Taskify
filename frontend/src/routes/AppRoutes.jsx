@@ -28,7 +28,7 @@ const DiscussionPage = lazy(() => import("../pages/DiscussionPage"));
 const TopicDetailPage = lazy(() => import("../pages/TopicDetailPage"));
 const LoginPage = lazy(() => import("../pages/LoginPage"));
 
-export function PageFallback() {
+function PageFallback() {
   return (
     <div className="py-24 flex justify-center" role="status" aria-label="Đang tải trang">
       <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
