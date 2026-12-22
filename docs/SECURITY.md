@@ -71,9 +71,6 @@ Response là DTO (không trả entity), nên không lộ hash mật khẩu hay t
 | | Tạo / sửa / xóa | ✅ | ❌ | 🔸 Own | ❌ |
 | **Thảo luận** | Xem / đăng bài | ✅ | 🔸 Dept | 🔸 Own | 🔸 Mem |
 | **Tin nhắn** | Gửi (cả hai bên cùng đề tài) | ✅ | 🔸 Dept | 🔸 Own | 🔸 Mem |
-| **Thông báo chung (announcement)** | Toàn hệ thống | ✅ | ❌ | ❌ | ❌ |
-| | Theo đề tài — tạo | ✅ | 🔸 Dept | 🔸 Own | ❌ |
-| | Theo đề tài — xem | ✅ | 🔸 Dept | 🔸 Own | 🔸 Mem |
 | **Notification cá nhân** | Xem / đánh dấu đã đọc | 🔸 Self | 🔸 Self | 🔸 Self | 🔸 Self |
 | | Gửi thủ công | ✅ | ❌ | 🔸 Own (tới SV của đề tài) | ❌ |
 | **File** | Upload | ✅ | ✅ | ✅ | ✅ |

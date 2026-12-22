@@ -110,6 +110,4 @@ Production dùng thêm `docker-compose.prod.yml`: Caddy tự lấy chứng chỉ
 
 - [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md): báo cáo kỹ thuật
 - [`docs/error-codes.md`](docs/error-codes.md): định dạng lỗi API
-- [`docs/design/`](docs/design/) và [`docs/business/`](docs/business/): mockup giao diện và sơ đồ nghiệp vụ
-- [`Plan/plan1.md`](Plan/plan1.md): kế hoạch và nhật ký các giai đoạn phát triển
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): quy trình nhánh và quy ước commit. Báo lỗ hổng bảo mật theo [`docs/SECURITY.md`](docs/SECURITY.md)

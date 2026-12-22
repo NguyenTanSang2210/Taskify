@@ -15,6 +15,7 @@ id_ed25519*
 
 # IDE
 .idea/
+.vscode/
 
 # Uploaded files (runtime data). The app / docker volume create this folder on demand.
 Backend/uploads/

@@ -66,7 +66,7 @@ Bản hoàn chỉnh đầu tiên, đang chạy tại https://taskifyvn.id.vn. G�
 
 ## [0.2.0-security] - 2026-10-22
 
-Đóng Giai đoạn 1: vá bảo mật (đăng nhập 2 bước với OTP, chống dò mật khẩu, thu hồi token, kiểm tra quyền theo đối tượng, kiểm tra file tải lên, bảo vệ WebSocket, bỏ đăng ký công khai, header bảo mật và CSP). Chi tiết ở [`Plan/plan1.md`](Plan/plan1.md).
+Đóng Giai đoạn 1: vá bảo mật (đăng nhập 2 bước với OTP, chống dò mật khẩu, thu hồi token, kiểm tra quyền theo đối tượng, kiểm tra file tải lên, bảo vệ WebSocket, bỏ đăng ký công khai, header bảo mật và CSP).
 
 ## [0.1.0-baseline] - 2026-09-25
 

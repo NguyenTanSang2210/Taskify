@@ -45,7 +45,7 @@ import java.time.LocalDateTime;
  * <p>Mỗi test chạy trong MỘT transaction và bị rollback ở cuối ⇒ dữ liệu mẫu tự tạo ở đây không để lại rác.
  * {@link EmailService} được mock ⇒ không bao giờ gửi email thật.
  *
- * <p>Cần MySQL (xem {@code scripts/run-tests.ps1} — dùng DB test riêng {@code doan_ltmmt_test}).
+ * <p>Cần MySQL: không đặt DB_URL thì tự chạy MySQL trong Docker (Testcontainers, xem {@code support/TestDatabase}).
  */
 @SpringBootTest
 @AutoConfigureMockMvc

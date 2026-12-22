@@ -116,7 +116,7 @@ Chép thêm thư mục `backup/` ra ngoài máy chủ (rclone lên Google Drive/
 # 1. Sao lưu (mục 4) — bắt buộc: migration Flyway chạy tự động khi backend khởi động
 # 2. Lấy phiên bản mới
 git fetch --tags && git checkout v<phiên-bản-mới>
-# 3. Đọc ghi chú phát hành / Plan/reports: biến môi trường mới? migration mới?
+# 3. Đọc ghi chú phát hành (CHANGELOG.md): biến môi trường mới? migration mới?
 diff <(grep -o '^[A-Z_]*' .env.docker.example | sort) <(grep -o '^[A-Z_]*' .env | sort)
 # 4. Build và khởi động lại
 docker compose up -d --build --wait
