@@ -1,6 +1,7 @@
 import React, { createContext, useState, useContext, useEffect, useCallback } from 'react';
 import { getAccessToken, onAccessTokenChange, refreshSession, revokeSession, setAccessToken, tokenExpiresAt } from '../auth/session';
 import { SESSION_SIGNAL_KEY, hasSessionSignal, removeLegacyKeys, signalSignedIn, signalSignedOut } from '../auth/sessionSignal';
+import { rememberCurrentPage, takeReturnTo } from '../auth/returnTo';
 
 const AuthContext = createContext(null);
 
@@ -50,6 +51,7 @@ export const AuthProvider = ({ children }) => {
     const logout = useCallback(() => {
         revokeSession();
         clearLocal();
+        takeReturnTo(); // tự đăng xuất: người đăng nhập sau không bị đưa về trang của người trước
     }, [clearLocal]);
 
     // Thông tin người dùng chỉ giữ trong bộ nhớ; tải lại trang sẽ lấy lại từ /auth/refresh
@@ -71,6 +73,7 @@ export const AuthProvider = ({ children }) => {
         const timer = setTimeout(() => {
             refreshSession().catch(() => {
                 clearLocal();
+                rememberCurrentPage();
                 window.location.assign("/login?reason=expired");
             });
         }, Math.min(delay, 2147483647));

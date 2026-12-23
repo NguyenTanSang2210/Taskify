@@ -11,6 +11,7 @@ import SsoButton from "./login/SsoButton";
 import useLoadEffect from "../hooks/useLoadEffect";
 import ActivateStep from "./login/ActivateStep";
 import BrandMark from "../components/BrandMark";
+import { takeReturnTo } from "../auth/returnTo";
 
 export default function LoginPage() {
   const [username, setUsername] = useState("");
@@ -56,8 +57,8 @@ export default function LoginPage() {
       role: data.role,
     };
     login(userData, data.token);
-    if (data.role === "LECTURER") navigate("/lecturer");
-    else navigate("/");
+    // về trang đang mở trước khi phải đăng nhập (liên kết trong email, phiên hết hạn); không có thì về Tổng quan
+    navigate(takeReturnTo() || "/dashboard", { replace: true });
   };
 
   const backToLogin = (message = "") => {
