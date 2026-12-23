@@ -110,6 +110,7 @@ public class DefenseScoreService {
     @Transactional
     public DefenseDTO.MyStudent score(Long defenseTopicId, Long studentId, DefenseScoreRequest body) {
         Long me = scope.requireCurrentUser().getId();
+        defenseTopicRepo.lockById(defenseTopicId);
         DefenseTopic d = defenseTopicRepo.findFull(defenseTopicId).orElseThrow(() -> ApiException.notFound("Không tìm thấy đề tài trong hội đồng."));
         if (d.getCommittee().getWorkspace().getStatus() != WorkspaceStatus.IN_PROGRESS) {
             throw ApiException.badRequest(ErrorCodes.WORKSPACE_PHASE, "Chỉ chấm điểm bảo vệ khi đợt đang thực hiện.");

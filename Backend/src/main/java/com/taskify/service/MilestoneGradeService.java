@@ -118,7 +118,7 @@ public class MilestoneGradeService {
 
     @Transactional
     public MilestoneBoardDTO.Cell grade(Long milestoneId, Long studentId, MilestoneGradeRequest body) {
-        Milestone m = milestoneRepo.findById(milestoneId).orElseThrow(() -> ApiException.notFound("Không tìm thấy mốc"));
+        Milestone m = milestoneRepo.findByIdForUpdate(milestoneId).orElseThrow(() -> ApiException.notFound("Không tìm thấy mốc"));
         Topic topic = m.getTopic();
         topicAccess.requireOwner(topic);
         if (topic.getWorkspace() == null || topic.getWorkspace().getStatus() != WorkspaceStatus.IN_PROGRESS) {

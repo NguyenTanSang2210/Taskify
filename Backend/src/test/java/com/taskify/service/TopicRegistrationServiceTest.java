@@ -72,7 +72,7 @@ public class TopicRegistrationServiceTest {
     void registerTopic_StudentHasPending_ShouldThrowException() {
         when(scope.requireCurrentUser()).thenReturn(studentUser);
         when(topicRepo.findById(100L)).thenReturn(Optional.of(topic));
-        when(studentRepo.findById(3L)).thenReturn(Optional.of(student));
+        when(studentRepo.findByIdForUpdate(3L)).thenReturn(Optional.of(student));
         when(workspaceClassRepo.existsByWorkspace_IdAndAcademicClass_IdAndActiveTrue(1L, 10L)).thenReturn(true);
         
         // Already has a pending registration
@@ -87,7 +87,7 @@ public class TopicRegistrationServiceTest {
     void registerTopic_Success_ShouldReturnDTO() {
         when(scope.requireCurrentUser()).thenReturn(studentUser);
         when(topicRepo.findById(100L)).thenReturn(Optional.of(topic));
-        when(studentRepo.findById(3L)).thenReturn(Optional.of(student));
+        when(studentRepo.findByIdForUpdate(3L)).thenReturn(Optional.of(student));
         when(workspaceClassRepo.existsByWorkspace_IdAndAcademicClass_IdAndActiveTrue(1L, 10L)).thenReturn(true);
         when(regRepo.existsByStudent_IdAndTopic_Workspace_IdAndApprovedTrue(3L, 1L)).thenReturn(false);
         when(regRepo.existsByStudent_IdAndTopic_Workspace_IdAndApprovedIsNull(3L, 1L)).thenReturn(false);
