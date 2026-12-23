@@ -147,6 +147,10 @@ jobs:
           cd e2e
           npm test
 
+      - name: Flow test (API — nhóm, nguyện vọng, tiêu chí chấm, hội đồng, hồ sơ, iCal, bấm đúp)
+        if: ${{ !cancelled() }}
+        run: node scripts/flow-test.mjs
+
       - name: Upload E2E reports
         if: always()
         uses: actions/upload-artifact@v7
