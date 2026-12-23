@@ -49,7 +49,7 @@ cd frontend; npm run check              # lint 0 cảnh báo + Vitest + build
 
 - [ ] Hai lệnh trên đều đạt.
 - [ ] Có test tự động cho thay đổi (bắt buộc với thay đổi bảo mật/nghiệp vụ: cả chiều "được phép" và "bị chặn").
-- [ ] Đã thử luồng liên quan trên giao diện (stack Docker profile dev; `node scripts/smoke-test.mjs`, Playwright trong `e2e/`).
+- [ ] Đã thử luồng liên quan trên giao diện (stack Docker profile dev; `node scripts/smoke-test.mjs`, `node scripts/flow-test.mjs`, Playwright trong `e2e/`).
 - [ ] Không commit secret, `.env`, file trong `uploads/`, file tạm của công cụ.
 - [ ] Đã cập nhật tài liệu nếu đổi API, cấu hình hoặc biến môi trường (`.env.docker.example`, `Backend/.env.example`, `docs/`).
 - [ ] Đã cập nhật `CHANGELOG.md` nếu thay đổi người dùng thấy được.

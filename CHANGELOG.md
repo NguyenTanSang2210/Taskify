@@ -2,6 +2,23 @@
 
 Ghi lại các thay đổi đáng chú ý của Taskify theo từng phiên bản. Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [Chưa phát hành]
+
+### Sửa lỗi
+
+- Bấm đúp hoặc hai người cùng thao tác (đăng ký đề tài, lập/vào nhóm, nộp nguyện vọng, chấm điểm mốc, chấm bảo vệ, xếp đề tài theo nguyện vọng) không còn báo "Dữ liệu không hợp lệ hoặc bị trùng"; lần sau nhận đúng lý do hoặc cập nhật điểm bình thường. CSDL chạy ở mức cô lập READ COMMITTED.
+- Lỗi khi hiển thị một trang không còn làm trắng cả ứng dụng. Ngay sau khi máy chủ cập nhật bản mới, trang tự tải lại một lần thay vì đứng im.
+- Mở liên kết (vd. trong email thông báo) khi chưa đăng nhập hoặc phiên hết hạn: đăng nhập xong quay lại đúng trang đó. Đường dẫn không tồn tại hiện trang "Không tìm thấy trang".
+- Biểu tượng nhận đúng cỡ đã đặt trong giao diện (trước đây mọi biểu tượng luôn 24px).
+
+### Thay đổi
+
+- Phông chữ và biểu tượng nằm sẵn trong ứng dụng, không tải từ Google Fonts nữa; phông biểu tượng từ 1,1 MB còn 20 KB. CSP bỏ hai tên miền của Google. Thêm biểu tượng mới: `node scripts/sync-fonts.mjs`.
+- Đăng nhập xong mọi vai trò về trang Tổng quan (trước đây giảng viên về trang duyệt đăng ký).
+- Service worker chỉ giữ 150 tệp tĩnh gần nhất.
+- Kiểm thử luồng nghiệp vụ đầy đủ `scripts/flow-test.mjs` (17 bước: nhóm, nguyện vọng, tiêu chí chấm, hội đồng, hồ sơ, iCal, bấm đúp) chạy trong CI.
+- Cập nhật thư viện: ShedLock 7.13, axios 1.23, Vite 8.4.5, plugin-react 6.4, jsdom 31.
+
 ## [1.0.1] - 2026-12-21
 
 ### Bảo mật

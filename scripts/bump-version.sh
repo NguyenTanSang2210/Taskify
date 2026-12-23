@@ -44,8 +44,11 @@ for dir in frontend e2e; do
     }' "$dir" "$new"
 done
 
-if ! grep -q "^## \[$new\]" CHANGELOG.md; then
-  today="$(date +%F)"
+today="$(date +%F)"
+if grep -q "^## \[Chưa phát hành\]" CHANGELOG.md && ! grep -q "^## \[$new\]" CHANGELOG.md; then
+  # mục "Chưa phát hành" (ghi dần trong lúc làm) trở thành mục của phiên bản mới
+  sed "s/^## \[Chưa phát hành\].*/## [$new] - $today/" CHANGELOG.md > CHANGELOG.md.tmp && mv CHANGELOG.md.tmp CHANGELOG.md
+elif ! grep -q "^## \[$new\]" CHANGELOG.md; then
   awk -v v="$new" -v d="$today" '
     !done && /^## \[/ { print "## [" v "] - " d "\n\n### Thay đổi\n\n- (ghi các thay đổi chính ở đây)\n"; done = 1 }
     { print }

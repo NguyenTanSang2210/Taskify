@@ -98,9 +98,10 @@ Schema do Flyway quản lý: thay đổi schema bằng một file `V<n>__mo_ta.s
 | `cd frontend && npm run check` | Lint (0 cảnh báo), Vitest, build |
 | `cd e2e && npm ci && npx playwright install chromium && npm test` | E2E: đăng nhập 4 vai trò, mở các trang chính, chụp ảnh giao diện sáng, tối và điện thoại |
 | `node scripts/smoke-test.mjs` | Smoke test toàn luồng nghiệp vụ trên stack Docker |
+| `node scripts/flow-test.mjs` | Luồng đợt theo nhóm + nguyện vọng, tiêu chí chấm, hội đồng, hồ sơ, iCal, bấm đúp |
 | `node scripts/a11y-check.mjs` | Kiểm tra WCAG 2.1 AA bằng axe-core |
 
-CI chạy mỗi lần push hoặc mở PR vào `develop` và `main`: backend, frontend, dựng cả stack Docker, smoke test và E2E. CodeQL chạy hằng tuần.
+CI chạy mỗi lần push hoặc mở PR vào `develop` và `main`: backend, frontend, dựng cả stack Docker, smoke test, flow test và E2E. CodeQL chạy hằng tuần.
 
 ## Triển khai
 
