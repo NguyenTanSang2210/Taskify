@@ -33,7 +33,7 @@
 		<argLine></argLine>
 		<jacoco.min.bundle>0.75</jacoco.min.bundle>
 		<jacoco.min.service>0.80</jacoco.min.service>
-		<shedlock.version>7.12.0</shedlock.version>
+		<shedlock.version>7.13.0</shedlock.version>
 	</properties>
 	<dependencies>
 		<dependency>
