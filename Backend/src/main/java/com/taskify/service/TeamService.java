@@ -115,7 +115,7 @@ public class TeamService {
 
     @Transactional
     public TeamDTO create(TeamCreateRequest body) {
-        Student me = currentStudent();
+        Student me = lockedCurrentStudent();
         Workspace w = workspaceRepo.findById(body.workspaceId()).orElseThrow(() -> ApiException.notFound("Không tìm thấy đợt."));
         requireTeamWorkspace(w);
         requireEligible(me, w, "Lớp của bạn không thuộc đợt này.");
@@ -141,7 +141,7 @@ public class TeamService {
 
     @Transactional
     public TeamDTO invite(Long teamId, String studentCode) {
-        Student me = currentStudent();
+        Student me = lockedCurrentStudent();
         Team team = lockTeam(teamId);
         requireLeader(team, me);
         requireMembershipChangeable(team);
@@ -181,7 +181,7 @@ public class TeamService {
 
     @Transactional
     public TeamDTO accept(Long invitationId) {
-        Student me = currentStudent();
+        Student me = lockedCurrentStudent();
         TeamInvitation inv = pendingInvitation(invitationId);
         if (!inv.getStudent().getId().equals(me.getId())) throw ApiException.forbidden("Lời mời này không dành cho bạn.");
         Team team = lockTeam(inv.getTeam().getId());
@@ -205,7 +205,7 @@ public class TeamService {
     /** Người được mời từ chối, hoặc nhóm trưởng rút lại lời mời. */
     @Transactional
     public void decline(Long invitationId) {
-        Student me = currentStudent();
+        Student me = lockedCurrentStudent();
         TeamInvitation inv = pendingInvitation(invitationId);
         boolean invitee = inv.getStudent().getId().equals(me.getId());
         boolean leader = inv.getTeam().getLeader().getId().equals(me.getId());
@@ -221,7 +221,7 @@ public class TeamService {
      */
     @Transactional
     public TeamDTO removeMember(Long teamId, Long studentId) {
-        Student me = currentStudent();
+        Student me = lockedCurrentStudent();
         Team team = lockTeam(teamId);
         boolean self = me.getId().equals(studentId);
         if (!self) requireLeader(team, me);
@@ -299,6 +299,12 @@ public class TeamService {
     private Student currentStudent() {
         Long id = scope.requireCurrentUser().getId();
         return studentRepo.findById(id).orElseThrow(() -> ApiException.forbidden("Chỉ sinh viên mới dùng được nhóm."));
+    }
+
+    /** Như {@link #currentStudent()} nhưng khóa dòng sinh viên: dùng cho thao tác thay đổi nhóm (chống bấm đúp). */
+    private Student lockedCurrentStudent() {
+        Long id = scope.requireCurrentUser().getId();
+        return studentRepo.findByIdForUpdate(id).orElseThrow(() -> ApiException.forbidden("Chỉ sinh viên mới dùng được nhóm."));
     }
 
     private Team lockTeam(Long teamId) {

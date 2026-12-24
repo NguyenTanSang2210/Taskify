@@ -55,6 +55,8 @@ read_env_value() { { grep -E "^[[:space:]]*$2[[:space:]]*=" "$1" || true; } | ta
 JWT_SECRET="$(random_base64 48)"
 MYSQL_PASSWORD="$(random_alnum 24)"
 MYSQL_ROOT_PASSWORD="$(random_alnum 24)"
+# Mật khẩu chung của tài khoản demo (chỉ profile dev seed); xem trong .env khi cần đăng nhập thử
+DEMO_PASSWORD="$(random_alnum 16)"
 MYSQL_HOST_PORT="3307"
 if [ "$PROFILE" = "dev" ]; then SEED="true"; COOKIE_SECURE="false"; else SEED="false"; COOKIE_SECURE="true"; fi
 
@@ -65,6 +67,14 @@ if [ -f "$ENV_FILE" ] && [ "$FORCE" -eq 0 ]; then
   v="$(read_env_value "$ENV_FILE" JWT_SECRET)"; [ -n "$v" ] && JWT_SECRET="$v"
   v="$(read_env_value "$ENV_FILE" MYSQL_PASSWORD)"; [ -n "$v" ] && MYSQL_PASSWORD="$v"
   v="$(read_env_value "$ENV_FILE" MYSQL_HOST_PORT)"; [ -n "$v" ] && MYSQL_HOST_PORT="$v"
+  v="$(read_env_value "$ENV_FILE" APP_SEED_DEMO_PASSWORD)"
+  if [ -n "$v" ]; then
+    DEMO_PASSWORD="$v"
+  elif [ "$(read_env_value "$ENV_FILE" SPRING_PROFILES_ACTIVE)" = "dev" ]; then
+    # .env cũ (trước khi bỏ mật khẩu demo cố định): bổ sung mật khẩu demo ngẫu nhiên
+    printf '\nAPP_SEED_DEMO_PASSWORD=%s\n' "$DEMO_PASSWORD" >> "$ENV_FILE"
+    echo "✓ Đã thêm APP_SEED_DEMO_PASSWORD ngẫu nhiên vào .env."
+  fi
 else
   pairs=(
     "SPRING_PROFILES_ACTIVE=$PROFILE"
@@ -76,6 +86,7 @@ else
     "APP_AUTH_REFRESH_COOKIE_SECURE=$COOKIE_SECURE"
   )
   [ -n "$OTP_EMAIL" ] && pairs+=("APP_SEED_OTP_EMAIL=$OTP_EMAIL")
+  [ "$PROFILE" = "dev" ] && pairs+=("APP_SEED_DEMO_PASSWORD=$DEMO_PASSWORD")
   (umask 077; set_env_values "$TEMPLATE" "${pairs[@]}" > "$ENV_FILE")
   echo "✓ Đã tạo .env (profile=$PROFILE) với JWT_SECRET và mật khẩu MySQL ngẫu nhiên."
 fi
@@ -94,6 +105,7 @@ if [ "$SKIP_BACKEND_ENV" -eq 0 ]; then
       "APP_SEED_ENABLED=$SEED"
     )
     [ -n "$OTP_EMAIL" ] && pairs+=("APP_SEED_OTP_EMAIL=$OTP_EMAIL")
+    [ "$PROFILE" = "dev" ] && pairs+=("APP_SEED_DEMO_PASSWORD=$DEMO_PASSWORD")
     (umask 077; set_env_values "$BACKEND_TEMPLATE" "${pairs[@]}" > "$BACKEND_ENV")
     echo "✓ Đã tạo Backend/.env (nối MySQL của compose ở localhost:$MYSQL_HOST_PORT)."
   fi

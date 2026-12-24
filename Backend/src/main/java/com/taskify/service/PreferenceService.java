@@ -100,7 +100,7 @@ public class PreferenceService {
 
     @Transactional
     public PreferenceDTO.Mine submit(PreferenceRequest body) {
-        Student me = currentStudent();
+        Student me = lockedCurrentStudent();
         Workspace w = workspaceRepo.findById(body.workspaceId()).orElseThrow(() -> ApiException.notFound("Không tìm thấy đợt."));
         if (!w.isPreferenceMode()) throw Inputs.badRequest("Đợt này sinh viên tự đăng ký đề tài, không nộp nguyện vọng.");
         if (me.getAcademicClass() == null
@@ -165,7 +165,9 @@ public class PreferenceService {
 
     @Transactional
     public PreferenceDTO.AllocationResult allocate(Long workspaceId) {
-        Workspace w = requireAdminWorkspace(workspaceId);
+        // khóa đợt trước khi đọc ai đã có đề tài: lượt xếp thứ hai (bấm đúp, hai người cùng bấm) chờ lượt đầu xong
+        Workspace w = workspaceRepo.findByIdForUpdate(workspaceId).orElseThrow(() -> ApiException.notFound("Không tìm thấy đợt."));
+        scope.requireDepartmentAccess(w.getDepartment().getId());
         if (!w.isPreferenceMode()) throw Inputs.badRequest("Đợt này không xếp theo nguyện vọng.");
         if (w.getStatus() != WorkspaceStatus.OPEN_REGISTRATION && w.getStatus() != WorkspaceStatus.LOCK_REGISTRATION) {
             throw ApiException.badRequest(ErrorCodes.WORKSPACE_PHASE, "Chỉ xếp đề tài khi đợt đang mở hoặc đã khóa đăng ký.");
@@ -297,6 +299,12 @@ public class PreferenceService {
     private Student currentStudent() {
         Long id = scope.requireCurrentUser().getId();
         return studentRepo.findById(id).orElseThrow(() -> ApiException.forbidden("Chỉ sinh viên mới nộp nguyện vọng."));
+    }
+
+    /** Khóa dòng sinh viên: nộp nguyện vọng hai lần cùng lúc chạy lần lượt (xóa rồi ghi lại không đè nhau). */
+    private Student lockedCurrentStudent() {
+        Long id = scope.requireCurrentUser().getId();
+        return studentRepo.findByIdForUpdate(id).orElseThrow(() -> ApiException.forbidden("Chỉ sinh viên mới nộp nguyện vọng."));
     }
 
     private static String lecturerName(Topic t) {

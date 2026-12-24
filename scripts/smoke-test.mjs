@@ -17,58 +17,22 @@
  *   FIXED — lỗi đã biết không còn tái hiện (đã được sửa) → cập nhật Plan
  *   FAIL  — lỗi ngoài dự kiến → cần điều tra (script trả exit code 1)
  */
-import { execSync } from "node:child_process";
-import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { API, DB_CONTAINER, call, expectStatus, latestOtp, login } from "./lib/api-client.mjs";
+import { demoPassword } from "./lib/dev-env.mjs";
+import { readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const API = process.env.API_URL || "http://localhost:8081/api";
 const WEB = process.env.WEB_URL || "http://localhost:5175";
 const API_ORIGIN = new URL(API).origin;
-const DB_CONTAINER = process.env.DB_CONTAINER || "taskify-db";
-const PASSWORD = "123456";
+const PASSWORD = demoPassword();
 const RUN = Date.now().toString().slice(-6);
-
-const env = loadDotEnv(join(ROOT, ".env"));
-const DB_USER = env.MYSQL_USER || "ktpm";
-const DB_PASS = env.MYSQL_PASSWORD || "ktpm123";
-const DB_NAME = env.MYSQL_DATABASE || "doan_ltmmt";
 
 const results = [];
 const ctx = {};
 
 // ───────────────────────── helpers ─────────────────────────
-
-function loadDotEnv(path) {
-  if (!existsSync(path)) return {};
-  const out = {};
-  for (const line of readFileSync(path, "utf8").split(/\r?\n/)) {
-    const m = line.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*)\s*$/);
-    if (m) out[m[1]] = m[2];
-  }
-  return out;
-}
-
-async function call(method, path, { token, body, query, form, base = API, timeoutMs = 30000 } = {}) {
-  const url = new URL(base + path);
-  for (const [k, v] of Object.entries(query || {})) url.searchParams.set(k, String(v));
-  const headers = {};
-  if (token) headers.Authorization = `Bearer ${token}`;
-  let payload;
-  if (form) payload = form;
-  else if (body !== undefined) {
-    headers["Content-Type"] = "application/json";
-    payload = JSON.stringify(body);
-  }
-  const res = await fetch(url, { method, headers, body: payload, signal: AbortSignal.timeout(timeoutMs) });
-  const type = res.headers.get("content-type") || "";
-  let data;
-  if (type.includes("application/json")) data = await res.json().catch(() => null);
-  else if (type.includes("text")) data = await res.text();
-  else data = Buffer.from(await res.arrayBuffer());
-  return { status: res.status, data, type };
-}
 
 /** Duyệt đệ quy thư mục, trả về danh sách file. */
 function walk(dir) {
@@ -91,33 +55,6 @@ function grepFrontend(regex) {
     });
   }
   return hits;
-}
-
-function sql(query) {
-  const cmd = `docker exec -e MYSQL_PWD=${DB_PASS} ${DB_CONTAINER} mysql -u${DB_USER} ${DB_NAME} -N -B -e "${query}"`;
-  return execSync(cmd, { stdio: ["ignore", "pipe", "ignore"] }).toString().trim();
-}
-
-function latestOtp(username, purpose = "LOGIN") {
-  return sql(
-    `SELECT o.code FROM otp_tokens o JOIN users u ON u.id=o.user_id ` +
-    `WHERE u.username='${username}' AND o.used=0 AND o.purpose='${purpose}' ORDER BY o.id DESC LIMIT 1`
-  );
-}
-
-async function login(username, password = PASSWORD) {
-  const r = await call("POST", "/auth/login", { body: { username, password } });
-  if (r.status !== 200) throw new Error(`login ${username} → HTTP ${r.status} ${JSON.stringify(r.data)}`);
-  const d = r.data;
-  if (d.nextStep === "OTP") {
-    // Vai trò cần OTP: đọc mã từ DB (dev chưa cấu hình email thật) rồi xác minh bằng token tạm
-    const code = latestOtp(username);
-    const v = await call("POST", "/auth/otp/verify", { body: { preAuthToken: d.preAuthToken, code } });
-    if (v.status !== 200) throw new Error(`OTP ${username} → HTTP ${v.status} ${JSON.stringify(v.data)}`);
-    return { token: v.data.token, id: v.data.userId, role: v.data.role, otpRequired: true };
-  }
-  if (d.nextStep !== "NONE") throw new Error(`login ${username}: bước tiếp theo chưa hỗ trợ trong script: ${d.nextStep}`);
-  return { token: d.token, id: d.userId, role: d.role, otpRequired: false };
 }
 
 function record(id, name, status, detail, task = "") {
@@ -158,15 +95,6 @@ async function knownBug(id, name, task, fn) {
   } catch (e) {
     record(id, name, "FAIL", e.message, task);
   }
-}
-
-function expectStatus(r, expected, what) {
-  const list = Array.isArray(expected) ? expected : [expected];
-  if (!list.includes(r.status)) {
-    const msg = typeof r.data === "object" && r.data ? r.data.message || JSON.stringify(r.data).slice(0, 160) : String(r.data).slice(0, 160);
-    throw new Error(`${what}: HTTP ${r.status} (mong đợi ${list.join("/")}) ${msg}`);
-  }
-  return r.data;
 }
 
 // ───────────────────────── kịch bản ─────────────────────────

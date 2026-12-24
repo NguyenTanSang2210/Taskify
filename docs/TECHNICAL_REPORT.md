@@ -15,7 +15,7 @@ Mục tiêu:
 
 | Vai trò | Phạm vi |
 |---|---|
-| `ADMIN` | Toàn hệ thống: tài khoản, vai trò & quyền, khoa, thông báo chung, nhật ký kiểm toán, duyệt chấm lại |
+| `ADMIN` | Toàn hệ thống: tài khoản, vai trò & quyền, khoa, nhật ký kiểm toán, duyệt chấm lại |
 | `DEPARTMENT_ADMIN` | Khoa của mình: đợt đồ án, lớp, phân công giảng viên + quota, duyệt đề tài, báo cáo số liệu, duyệt chấm lại |
 | `LECTURER` | Đề tài mình hướng dẫn: ra đề tài, duyệt đăng ký, milestone, nhận xét tiến độ, chấm điểm |
 | `STUDENT` | Bản thân: đăng ký đề tài trong đợt của lớp mình, nộp tiến độ, xem kết quả |
@@ -74,7 +74,7 @@ Sơ đồ thành phần, ERD và sơ đồ trạng thái: [`ARCHITECTURE.md`](AR
 
 - Tài khoản: `users`, `roles`, `privileges`, `roles_privileges`, `departments`, `lecturers`, `students`, `academic_classes`, `otp_tokens`, `refresh_tokens`, `login_throttle`.
 - Đợt và đề tài: `workspaces`, `workspace_classes`, `lecturer_assignments`, `topics`, `topic_registration`, `grade_history`, `grade_revision_requests`.
-- Tiến độ và cộng tác: `milestones`, `milestone_grades`, `progress_report`, `stored_files`, `discussion_threads`, `discussion_posts`, `messages`, `announcements`, `calendar_events`, `notifications`, `notification_settings`, `email_digest_items`.
+- Tiến độ và cộng tác: `milestones`, `milestone_grades`, `progress_report`, `stored_files`, `discussion_threads`, `discussion_posts`, `messages`, `calendar_events`, `notifications`, `notification_settings`, `email_digest_items`.
 - Vận hành: `audit_logs`, `data_migrations` (đánh dấu bước sửa dữ liệu đã chạy).
 
 Thời gian lưu UTC, hiển thị giờ Việt Nam. Migration: V1 baseline → V6 refresh token.
@@ -92,7 +92,7 @@ Tài liệu tương tác: Swagger UI ở `/swagger-ui.html` (chỉ mở ở prof
 | `/api/topics`, `/api/registration` | đề tài, đăng ký – duyệt – chấm điểm |
 | `/api/registration/{id}/grade-revisions`, `/api/grade-revisions` | yêu cầu chấm lại, lịch sử điểm |
 | `/api/progress`, `/api/milestones`, `/api/calendar` | tiến độ, mốc, lịch |
-| `/api/discuss`, `/api/messages`, `/api/announcements`, `/api/notifications` | thảo luận, tin nhắn, thông báo |
+| `/api/discuss`, `/api/messages`, `/api/notifications` | thảo luận, tin nhắn, thông báo |
 | `/api/upload`, `/api/secure/files` | tải lên / tải xuống có kiểm tra quyền |
 | `/api/export`, `/api/dashboard`, `/api/audit` | xuất Excel, số liệu tổng quan, nhật ký kiểm toán |
 
@@ -145,7 +145,7 @@ Giới hạn hiện tại:
 - Một số quan hệ JPA còn `EAGER` (đã kiểm soát số truy vấn bằng EntityGraph + `QueryCountIT`).
 - Kịch bản Playwright chạy tay trên stack Docker, chưa nằm trong CI.
 
-Hướng phát triển (chi tiết: [`Plan/plan1.md`](../Plan/plan1.md), Giai đoạn 4): dashboard thống kê nâng cao, giao diện nhật ký kiểm toán, import Excel, nộp bài theo milestone, cài đặt thông báo cá nhân, observability, triển khai production. Để dành sau v1.0: quản lý nhóm (Team), học phí.
+Hướng phát triển: dashboard thống kê nâng cao, giao diện nhật ký kiểm toán, import Excel, nộp bài theo milestone, cài đặt thông báo cá nhân, observability, triển khai production. Để dành sau v1.0: quản lý nhóm (Team), học phí.
 
 ## 11. Gợi ý sử dụng trong báo cáo đồ án
 

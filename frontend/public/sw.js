@@ -5,6 +5,15 @@
 // - Thông báo đẩy (push): hiện thông báo, bấm vào thì mở đúng trang.
 const CACHE = "taskify-shell-v1";
 const SHELL = ["/", "/manifest.webmanifest", "/pwa-192.png"];
+// Mỗi lần cập nhật bản mới, tệp /assets/ đổi tên (mã băm): chỉ giữ chừng này tệp gần nhất, tệp cũ hơn bị xóa
+// để bộ nhớ của trình duyệt không phình mãi qua các lần triển khai
+const MAX_ASSETS = 150;
+
+async function trimAssets(cache) {
+  const keys = (await cache.keys()).filter((r) => new URL(r.url).pathname.startsWith("/assets/"));
+  // cache.keys() trả theo thứ tự lưu: phần đầu là tệp cũ nhất
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - MAX_ASSETS)).map((r) => cache.delete(r)));
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -42,7 +51,7 @@ self.addEventListener("fetch", (event) => {
       caches.match(req).then((hit) => hit || fetch(req).then((res) => {
         if (res.ok) {
           const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put(req, copy));
+          caches.open(CACHE).then((c) => c.put(req, copy).then(() => trimAssets(c)));
         }
         return res;
       })),

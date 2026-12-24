@@ -68,7 +68,7 @@ Script tạo `.env` và `Backend/.env` với `JWT_SECRET` và mật khẩu MySQL
 | Health | http://localhost:8081/actuator/health/readiness |
 | MySQL | `localhost:3307` |
 
-Tài khoản demo, mật khẩu `123456`:
+Tài khoản demo dùng chung một mật khẩu ngẫu nhiên do script tạo, xem dòng `APP_SEED_DEMO_PASSWORD` trong `.env`:
 
 | Tài khoản | Vai trò | Ghi chú |
 |---|---|---|
@@ -98,18 +98,17 @@ Schema do Flyway quản lý: thay đổi schema bằng một file `V<n>__mo_ta.s
 | `cd frontend && npm run check` | Lint (0 cảnh báo), Vitest, build |
 | `cd e2e && npm ci && npx playwright install chromium && npm test` | E2E: đăng nhập 4 vai trò, mở các trang chính, chụp ảnh giao diện sáng, tối và điện thoại |
 | `node scripts/smoke-test.mjs` | Smoke test toàn luồng nghiệp vụ trên stack Docker |
+| `node scripts/flow-test.mjs` | Luồng đợt theo nhóm + nguyện vọng, tiêu chí chấm, hội đồng, hồ sơ, iCal, bấm đúp |
 | `node scripts/a11y-check.mjs` | Kiểm tra WCAG 2.1 AA bằng axe-core |
 
-CI chạy mỗi lần push hoặc mở PR vào `develop` và `main`: backend, frontend, dựng cả stack Docker, smoke test và E2E. CodeQL chạy hằng tuần.
+CI chạy mỗi lần push hoặc mở PR vào `develop` và `main`: backend, frontend, dựng cả stack Docker, smoke test, flow test và E2E. CodeQL chạy hằng tuần.
 
 ## Triển khai
 
-Production dùng thêm `docker-compose.prod.yml`: Caddy tự lấy chứng chỉ Let's Encrypt, `scripts/backup.sh` sao lưu hằng ngày. Mỗi lần merge vào `main` và CI xanh, GitHub Actions tự sao lưu, cập nhật máy chủ, rồi gắn tag phiên bản và tạo bản phát hành; `develop` chỉ chạy CI. Hướng dẫn đầy đủ về máy chủ, tên miền, `.env`, triển khai tự động, thông báo đẩy, đăng nhập bằng tài khoản trường và giám sát: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
+Production dùng thêm `docker-compose.prod.yml`: Caddy tự lấy chứng chỉ Let's Encrypt, `scripts/backup.sh` sao lưu hằng ngày. Mỗi lần merge vào `main` và CI xanh, GitHub Actions tự sao lưu và cập nhật máy chủ; nếu số phiên bản đã được nâng (`scripts/bump-version.sh`) thì gắn tag và tạo bản phát hành. `develop` chỉ chạy CI. Hướng dẫn đầy đủ về máy chủ, tên miền, `.env`, triển khai tự động, thông báo đẩy, đăng nhập bằng tài khoản trường và giám sát: [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md).
 
 ## Tài liệu khác
 
 - [`docs/TECHNICAL_REPORT.md`](docs/TECHNICAL_REPORT.md): báo cáo kỹ thuật
 - [`docs/error-codes.md`](docs/error-codes.md): định dạng lỗi API
-- [`docs/design/`](docs/design/) và [`docs/business/`](docs/business/): mockup giao diện và sơ đồ nghiệp vụ
-- [`Plan/plan1.md`](Plan/plan1.md): kế hoạch và nhật ký các giai đoạn phát triển
 - [`CONTRIBUTING.md`](CONTRIBUTING.md): quy trình nhánh và quy ước commit. Báo lỗ hổng bảo mật theo [`docs/SECURITY.md`](docs/SECURITY.md)

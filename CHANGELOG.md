@@ -2,6 +2,35 @@
 
 Ghi lại các thay đổi đáng chú ý của Taskify theo từng phiên bản. Định dạng theo [Keep a Changelog](https://keepachangelog.com/vi/1.1.0/), đánh số phiên bản theo [Semantic Versioning](https://semver.org/lang/vi/).
 
+## [Chưa phát hành]
+
+### Sửa lỗi
+
+- Bấm đúp hoặc hai người cùng thao tác (đăng ký đề tài, lập/vào nhóm, nộp nguyện vọng, chấm điểm mốc, chấm bảo vệ, xếp đề tài theo nguyện vọng) không còn báo "Dữ liệu không hợp lệ hoặc bị trùng"; lần sau nhận đúng lý do hoặc cập nhật điểm bình thường. CSDL chạy ở mức cô lập READ COMMITTED.
+- Lỗi khi hiển thị một trang không còn làm trắng cả ứng dụng. Ngay sau khi máy chủ cập nhật bản mới, trang tự tải lại một lần thay vì đứng im.
+- Mở liên kết (vd. trong email thông báo) khi chưa đăng nhập hoặc phiên hết hạn: đăng nhập xong quay lại đúng trang đó. Đường dẫn không tồn tại hiện trang "Không tìm thấy trang".
+- Biểu tượng nhận đúng cỡ đã đặt trong giao diện (trước đây mọi biểu tượng luôn 24px).
+
+### Thay đổi
+
+- Phông chữ và biểu tượng nằm sẵn trong ứng dụng, không tải từ Google Fonts nữa; phông biểu tượng từ 1,1 MB còn 20 KB. CSP bỏ hai tên miền của Google. Thêm biểu tượng mới: `node scripts/sync-fonts.mjs`.
+- Đăng nhập xong mọi vai trò về trang Tổng quan (trước đây giảng viên về trang duyệt đăng ký).
+- Service worker chỉ giữ 150 tệp tĩnh gần nhất.
+- Kiểm thử luồng nghiệp vụ đầy đủ `scripts/flow-test.mjs` (17 bước: nhóm, nguyện vọng, tiêu chí chấm, hội đồng, hồ sơ, iCal, bấm đúp) chạy trong CI.
+- Cập nhật thư viện: ShedLock 7.13, axios 1.23, Vite 8.4.5, plugin-react 6.4, jsdom 31.
+
+## [1.0.1] - 2026-12-21
+
+### Bảo mật
+
+- Sinh viên chỉ xem được đề tài của các đợt đang gắn với lớp mình, cộng đề tài mình đã đăng ký (kể cả sau khi đổi lớp). Trước đây danh sách và trang chi tiết đề tài hiện đề tài của mọi đợt. Đề tài ngoài phạm vi trả 404.
+
+### Thay đổi
+
+- Phát hành theo ý chủ dự án: merge vào `main` luôn triển khai lên máy chủ, nhưng chỉ tạo tag và GitHub Release khi số phiên bản được nâng bằng `scripts/bump-version.sh`.
+- `scripts/restore.sh` xóa hẳn database trước khi nạp bản sao lưu, để bảng do bản mới tạo không sót lại.
+- Cập nhật thư viện: axios 1.22, react-router-dom 7.18, eslint 10.17, Tailwind postcss 4.3.5 và các bản vá khác ở frontend; dotenv-java 3.3.0, Maven wrapper 3.10.3; actions/upload-artifact 7 trong CI.
+
 ## [1.0.0] - 2026-12-20
 
 Bản hoàn chỉnh đầu tiên, đang chạy tại https://taskifyvn.id.vn. Gồm đợt nâng cấp nền tảng, giao diện mới "Sổ đồ án" và các chức năng còn thiếu cho trọn một đợt đồ án, cộng với toàn bộ phần sửa lỗi nghiệp vụ và củng cố kỹ thuật làm từ sau `v0.2.0-security`.
@@ -54,12 +83,13 @@ Bản hoàn chỉnh đầu tiên, đang chạy tại https://taskifyvn.id.vn. G�
 
 ## [0.2.0-security] - 2026-10-22
 
-Đóng Giai đoạn 1: vá bảo mật (đăng nhập 2 bước với OTP, chống dò mật khẩu, thu hồi token, kiểm tra quyền theo đối tượng, kiểm tra file tải lên, bảo vệ WebSocket, bỏ đăng ký công khai, header bảo mật và CSP). Chi tiết ở [`Plan/plan1.md`](Plan/plan1.md).
+Đóng Giai đoạn 1: vá bảo mật (đăng nhập 2 bước với OTP, chống dò mật khẩu, thu hồi token, kiểm tra quyền theo đối tượng, kiểm tra file tải lên, bảo vệ WebSocket, bỏ đăng ký công khai, header bảo mật và CSP).
 
 ## [0.1.0-baseline] - 2026-09-25
 
 Đóng Giai đoạn 0: khôi phục môi trường chạy và đo hiện trạng ban đầu.
 
+[1.0.1]: https://github.com/NguyenTanSang2210/Taskify/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/NguyenTanSang2210/Taskify/compare/v0.2.0-security...v1.0.0
 [0.2.0-security]: https://github.com/NguyenTanSang2210/Taskify/compare/v0.1.0-baseline...v0.2.0-security
 [0.1.0-baseline]: https://github.com/NguyenTanSang2210/Taskify/releases/tag/v0.1.0-baseline

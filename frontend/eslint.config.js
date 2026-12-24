@@ -34,7 +34,7 @@ export default defineConfig([
   },
   {
     // File cấu hình chạy trong Node (dùng process.env...), không phải trong trình duyệt
-    files: ['*.config.js'],
+    files: ['*.config.js', 'scripts/**/*.mjs'],
     languageOptions: { globals: globals.node },
   },
 ])

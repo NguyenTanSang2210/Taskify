@@ -3,7 +3,7 @@ import FileDownloadButton from "./FileDownloadButton";
 import { PROGRESS_STATUS, statusOptions } from "../constants/status";
 
 /** Ngưỡng cảnh báo trùng lặp — khớp SimilarityService.ALERT_THRESHOLD ở backend. */
-export const SIMILARITY_ALERT = 0.8;
+const SIMILARITY_ALERT = 0.8;
 
 /**
  * Bản cập nhật qua WebSocket là bản công khai (không có điểm trùng lặp) — giữ lại điểm đã tải cho giảng viên.

@@ -7,8 +7,9 @@
  *   node scripts/a11y-check.mjs                 # cả hai chế độ
  *   SCHEME=dark node scripts/a11y-check.mjs     # chỉ chế độ tối
  *
- * Biến môi trường: API_URL, WEB_URL, DB_CONTAINER (taskify-db), PASSWORD (123456), EDGE_PATH, PW_MODULE, AXE_PATH, SCHEME.
+ * Biến môi trường: API_URL, WEB_URL, DB_CONTAINER (taskify-db), PASSWORD (mặc định APP_SEED_DEMO_PASSWORD trong .env), EDGE_PATH, PW_MODULE, AXE_PATH, SCHEME.
  */
+import { demoPassword } from "./lib/dev-env.mjs";
 import { execSync } from "node:child_process";
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
@@ -17,7 +18,7 @@ const AXE = process.env.AXE_PATH || require.resolve("axe-core/axe.min.js");
 const API = process.env.API_URL || "http://localhost:8081/api";
 const WEB = process.env.WEB_URL || "http://localhost:5175";
 const DB = process.env.DB_CONTAINER || "taskify-db";
-const PASSWORD = process.env.PASSWORD || "123456";
+const PASSWORD = demoPassword();
 const EDGE = process.env.EDGE_PATH || "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe";
 const sql = (q) => execSync(`docker exec -i ${DB} sh -c 'MYSQL_PWD=$MYSQL_ROOT_PASSWORD mysql -uroot doan_ltmmt -N -B'`, { input: q }).toString().trim();
 async function call(method, path, body) {

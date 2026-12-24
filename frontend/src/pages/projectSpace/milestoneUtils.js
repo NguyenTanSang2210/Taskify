@@ -45,7 +45,7 @@ export function nextMilestoneIndex(milestones, cells) {
 }
 
 /** P5-B3: đọc số người dùng gõ (chấp nhận dấu phẩy); rỗng hoặc sai trả NaN. */
-export const parseScore = (v) => (v === "" || v == null ? NaN : Number(String(v).replace(",", ".")));
+const parseScore = (v) => (v === "" || v == null ? NaN : Number(String(v).replace(",", ".")));
 
 /** Tổng điểm tối đa của các tiêu chí đang soạn (bỏ qua dòng chưa có tên). */
 export function rubricTotal(rows) {

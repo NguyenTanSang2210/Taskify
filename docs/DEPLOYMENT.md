@@ -116,7 +116,7 @@ Chép thêm thư mục `backup/` ra ngoài máy chủ (rclone lên Google Drive/
 # 1. Sao lưu (mục 4) — bắt buộc: migration Flyway chạy tự động khi backend khởi động
 # 2. Lấy phiên bản mới
 git fetch --tags && git checkout v<phiên-bản-mới>
-# 3. Đọc ghi chú phát hành / Plan/reports: biến môi trường mới? migration mới?
+# 3. Đọc ghi chú phát hành (CHANGELOG.md): biến môi trường mới? migration mới?
 diff <(grep -o '^[A-Z_]*' .env.docker.example | sort) <(grep -o '^[A-Z_]*' .env | sort)
 # 4. Build và khởi động lại
 docker compose up -d --build --wait
@@ -131,9 +131,9 @@ docker compose logs --tail=100 backend      # tìm "Successfully applied N migra
 
 1. SSH vào máy chủ bằng một khóa triển khai riêng, gửi kèm đúng commit đã qua CI. Khóa này bị gắn cứng với [`scripts/deploy.sh`](../scripts/deploy.sh): chuyển checkout sang `main` đúng commit đó (commit phải nằm trên `main` và chứa bản đang chạy; máy chủ đã chạy bản mới hơn thì bỏ qua), build image mới trong khi bản cũ vẫn chạy, sao lưu (`scripts/backup.sh`) ngay trước khi thay, rồi thay container, chờ healthy và nạp lại nginx.
 2. Kiểm tra trang thật (giao diện và API) trả lời bình thường.
-3. Tính số phiên bản bằng [`scripts/release-notes.sh`](../scripts/release-notes.sh), gắn tag `vX.Y.Z` vào commit vừa triển khai và tạo GitHub Release. Ghi chú phát hành lấy từ mục tương ứng trong `CHANGELOG.md`, không có thì liệt kê các commit.
+3. Chỉ khi số phiên bản trong `Backend/pom.xml` lớn hơn tag mới nhất: gắn tag `vX.Y.Z` vào commit vừa triển khai và tạo GitHub Release ([`scripts/release-notes.sh`](../scripts/release-notes.sh)). Ghi chú phát hành lấy từ mục tương ứng trong `CHANGELOG.md`, không có thì liệt kê các commit.
 
-Cách đánh số: tự tăng từ tag mới nhất. Commit có `!:` hoặc `BREAKING CHANGE` tăng số lớn; commit `feat…` hoặc mã chức năng kiểu `[P6-A1]` tăng số giữa; còn lại (fix, docs, `[P5-QA]`…) tăng số cuối. Muốn chọn số có chủ đích (vd. `1.1.0`), sửa phiên bản trong `Backend/pom.xml` và `frontend/package.json` trên `develop`, thêm mục `## [1.1.0]` vào `CHANGELOG.md`, rồi merge.
+Phát hành phiên bản mới là việc bạn chủ động: merge nào không nâng số thì máy chủ vẫn cập nhật, nhưng không có tag hay bản phát hành mới. Khi muốn ra bản mới, trên `develop` chạy `./scripts/bump-version.sh 1.1.0` (sửa số trong `pom.xml`, `package.json` và thêm mục `## [1.1.0]` vào `CHANGELOG.md`), ghi nội dung mục đó, commit, rồi merge vào `main`. Gợi ý chọn số: sửa lỗi → `1.0.1`, thêm chức năng → `1.1.0`, thay đổi lớn không tương thích → `2.0.0`.
 
 Triển khai lỗi ở bước nào thì dừng ở bước đó, không tạo bản phát hành. Build lỗi thì bản đang chạy giữ nguyên. Lúc thay container, trang ngừng khoảng một phút trong khi backend khởi động; nếu container mới không lên được (vd. migration lỗi), trang ngừng tới khi xử lý tay. Log của workflow in sẵn 4 lệnh theo thứ tự: xem log, dừng backend, khôi phục bản sao lưu vừa tạo (`scripts/restore.sh` xóa hẳn database rồi nạp lại), chạy lại bản trước. Có thể chạy lại ở tab **Actions → Deploy production → Run workflow** (chọn `main`).
 
@@ -152,8 +152,8 @@ ssh-keygen -t ed25519 -N "" -C "github-actions-deploy" -f ~/.ssh/taskify_deploy
 echo "restrict,command=\"$HOME/taskify/scripts/deploy.sh\" $(cat ~/.ssh/taskify_deploy.pub)" >> ~/.ssh/authorized_keys
 chmod 600 ~/.ssh/authorized_keys
 
-# 4. In dòng known_hosts của máy chủ (thay 123.30.48.44 bằng IP máy chủ của bạn)
-awk '{print "123.30.48.44", $1, $2}' /etc/ssh/ssh_host_ed25519_key.pub
+# 4. In dòng known_hosts của máy chủ (thay IP_MAY_CHU bằng IP máy chủ của bạn)
+awk '{print "IP_MAY_CHU", $1, $2}' /etc/ssh/ssh_host_ed25519_key.pub
 
 # 5. In khóa riêng để chép vào GitHub, chép xong thì xóa khỏi máy chủ
 cat ~/.ssh/taskify_deploy
@@ -164,7 +164,7 @@ Trên GitHub: repo → **Settings → Secrets and variables → Actions → New 
 
 | Tên | Giá trị |
 |---|---|
-| `DEPLOY_HOST` | IP máy chủ, vd. `123.30.48.44` |
+| `DEPLOY_HOST` | IP máy chủ, vd. `203.0.113.10` |
 | `DEPLOY_USER` | `taskify` |
 | `DEPLOY_SSH_KEY` | toàn bộ nội dung in ra ở bước 5, gồm cả dòng `-----BEGIN OPENSSH PRIVATE KEY-----` và `-----END OPENSSH PRIVATE KEY-----` |
 | `DEPLOY_KNOWN_HOSTS` | dòng in ra ở bước 4 |

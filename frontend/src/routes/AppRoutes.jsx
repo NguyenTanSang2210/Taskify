@@ -1,6 +1,8 @@
 import { lazy, Suspense } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes, useLocation } from "react-router-dom";
 import RequireRole from "../components/RequireRole";
+import AppErrorBoundary from "../components/AppErrorBoundary";
+import { rememberReturnTo } from "../auth/returnTo";
 
 // P3-11: mỗi trang là một chunk riêng, chỉ tải khi mở (bundle ban đầu nhỏ)
 const StudentTopicsPage = lazy(() => import("../pages/StudentTopicPage"));
@@ -27,12 +29,30 @@ const CalendarPage = lazy(() => import("../pages/CalendarPage"));
 const DiscussionPage = lazy(() => import("../pages/DiscussionPage"));
 const TopicDetailPage = lazy(() => import("../pages/TopicDetailPage"));
 const LoginPage = lazy(() => import("../pages/LoginPage"));
+const NotFoundPage = lazy(() => import("../pages/NotFoundPage"));
 
-export function PageFallback() {
+function PageFallback() {
   return (
     <div className="py-24 flex justify-center" role="status" aria-label="Đang tải trang">
       <div className="animate-spin rounded-full h-8 w-8 border-4 border-primary border-t-transparent"></div>
     </div>
+  );
+}
+
+/** Mở một trang khi chưa đăng nhập: nhớ trang đó để đăng nhập xong quay lại đúng chỗ. */
+function ToLogin() {
+  const { pathname, search, hash } = useLocation();
+  rememberReturnTo(`${pathname}${search}${hash}`);
+  return <Navigate to="/login" replace />;
+}
+
+/** Lỗi trong một trang không làm trắng cả ứng dụng; chuyển trang khác thì vẽ lại bình thường. */
+function Guarded({ children }) {
+  const { pathname } = useLocation();
+  return (
+    <AppErrorBoundary resetKey={pathname}>
+      <Suspense fallback={<PageFallback />}>{children}</Suspense>
+    </AppErrorBoundary>
   );
 }
 
@@ -41,19 +61,19 @@ const only = (role, page) => <RequireRole role={role}>{page}</RequireRole>;
 /** Chưa đăng nhập: chỉ có trang đăng nhập. */
 export function PublicRoutes() {
   return (
-    <Suspense fallback={<PageFallback />}>
+    <Guarded>
       <Routes>
         <Route path="/login" element={<LoginPage />} />
         <Route path="/login/sso" element={<LoginPage />} />
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<ToLogin />} />
       </Routes>
-    </Suspense>
+    </Guarded>
   );
 }
 
 export default function AppRoutes({ roleName }) {
   return (
-    <Suspense fallback={<PageFallback />}>
+    <Guarded>
       <Routes>
         <Route path="/login" element={<Navigate to="/dashboard" replace />} />
         {/* P5-A2: trang đầu của mọi vai trò là Tổng quan; danh sách đề tài chuyển sang /topics */}
@@ -85,7 +105,8 @@ export default function AppRoutes({ roleName }) {
         <Route path="/discussion" element={only(["STUDENT", "LECTURER"], <DiscussionPage />)} />
         <Route path="/topics/:id" element={only(roleName || "STUDENT", <TopicDetailPage />)} />
         <Route path="/profile" element={only(roleName || "STUDENT", <ProfilePage />)} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
-    </Suspense>
+    </Guarded>
   );
 }

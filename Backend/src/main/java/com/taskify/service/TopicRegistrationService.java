@@ -88,7 +88,8 @@ public class TopicRegistrationService {
             throw ApiException.badRequest(ErrorCodes.WORKSPACE_PHASE, "Đợt chưa mở đăng ký.");
         }
 
-        Student student = studentRepo.findById(studentId)
+        // khóa dòng sinh viên: bấm "Đăng ký" hai lần cùng lúc thì lần sau thấy đăng ký đã có (thông báo rõ ràng)
+        Student student = studentRepo.findByIdForUpdate(studentId)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy sinh viên"));
         
         if (student.getAcademicClass() == null || student.getAcademicClass().getId() == null) {

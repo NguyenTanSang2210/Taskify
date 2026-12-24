@@ -4,7 +4,7 @@
 COMPOSE ?= docker compose
 
 .DEFAULT_GOAL := help
-.PHONY: help env up down logs ps backend frontend test-backend test-frontend check smoke e2e prod-up backup
+.PHONY: help env up down logs ps backend frontend test-backend test-frontend check smoke flow e2e fonts prod-up backup
 
 help: ## Liệt kê các lệnh
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  make %-14s %s\n", $$1, $$2}'
@@ -40,6 +40,12 @@ check: test-backend test-frontend ## Toàn bộ kiểm tra trước khi push
 
 smoke: ## Smoke test toàn luồng trên stack Docker profile dev
 	node scripts/smoke-test.mjs
+
+flow: ## Luồng nhóm, nguyện vọng, tiêu chí chấm, hội đồng, hồ sơ, iCal, bấm đúp (stack dev)
+	node scripts/flow-test.mjs
+
+fonts: ## Tạo lại phông chữ + phông biểu tượng rút gọn trong frontend/src/assets/fonts (cần mạng)
+	node scripts/sync-fonts.mjs
 
 e2e: ## E2E Playwright trên stack Docker profile dev (cài Chromium lần đầu)
 	cd e2e && npm ci && npx playwright install chromium && npm test

@@ -2,7 +2,7 @@
 
 - **Trạng thái:** Đã chấp nhận
 - **Ngày:** 23/10/2026
-- **Mã trong kế hoạch:** P3-01 (`Plan/plan1.md`)
+- **Mã trong kế hoạch:** P3-01
 
 ## Bối cảnh
 

@@ -1,5 +1,5 @@
 // Quy tắc mật khẩu — khớp với PasswordPolicy ở backend (8–64 ký tự, có chữ cái và chữ số, không chứa tên đăng nhập).
-export function passwordRules(password, username = "") {
+function passwordRules(password, username = "") {
   const pw = password || "";
   const user = (username || "").trim().toLowerCase();
   return [

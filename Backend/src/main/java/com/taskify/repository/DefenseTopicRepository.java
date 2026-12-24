@@ -1,7 +1,9 @@
 package com.taskify.repository;
 
 import com.taskify.entity.DefenseTopic;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -25,6 +27,11 @@ public interface DefenseTopicRepository extends JpaRepository<DefenseTopic, Long
 
     @Query(FETCH + "where d.id = :id")
     Optional<DefenseTopic> findFull(@Param("id") Long id);
+
+    /** Khóa dòng đề tài trong hội đồng khi chấm: hai lượt lưu điểm cùng lúc chạy lần lượt, không tạo trùng. */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select d.id from DefenseTopic d where d.id = :id")
+    Optional<Long> lockById(@Param("id") Long id);
 
     boolean existsByTopic_Id(Long topicId);
 

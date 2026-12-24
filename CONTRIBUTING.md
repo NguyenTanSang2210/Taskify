@@ -6,13 +6,13 @@
 develop  ← mọi thay đổi được commit/push ở đây; CI chạy trên mỗi push
    │  PR develop → main (chủ dự án review và merge)
    ▼
-main     ← bản ổn định; mỗi lần merge + CI xanh: tự triển khai lên máy chủ, tự gắn tag vX.Y.Z và tạo GitHub Release (docs/DEPLOYMENT.md mục 5b)
+main     ← bản ổn định; mỗi lần merge + CI xanh: tự triển khai lên máy chủ; tạo tag vX.Y.Z + GitHub Release khi đã nâng số phiên bản (docs/DEPLOYMENT.md mục 5b)
 ```
 
-- Mỗi task trong [`Plan/plan1.md`](Plan/plan1.md) có mã (`P3-11`, `P4-03`…). Một task = một commit (task lớn có thể nhiều commit, mỗi commit vẫn build và test được).
+- Một task = một commit (task lớn có thể nhiều commit, mỗi commit vẫn build và test được).
 - **Không viết lại lịch sử** đã push (`rebase`, `commit --amend`, `push --force`). Sửa lỗi bằng commit mới.
 - Người đóng góp bên ngoài: fork, tạo nhánh từ `develop`, mở PR vào `develop`.
-- Chỉ chủ dự án merge vào `main`; tag và bản phát hành do GitHub Actions tạo. Commit `feat…` hoặc mã chức năng mới (`[P6-A1]`) tăng số giữa, `!:` hoặc `BREAKING CHANGE` tăng số lớn, còn lại tăng số cuối.
+- Chỉ chủ dự án merge vào `main`. Muốn ra phiên bản mới: `./scripts/bump-version.sh X.Y.Z` trên `develop`, ghi `CHANGELOG.md`, commit rồi merge; GitHub Actions tự gắn tag và tạo bản phát hành. Sửa lỗi → số cuối, thêm chức năng → số giữa, thay đổi không tương thích → số lớn.
 
 ## 2. Quy ước commit
 
@@ -49,10 +49,10 @@ cd frontend; npm run check              # lint 0 cảnh báo + Vitest + build
 
 - [ ] Hai lệnh trên đều đạt.
 - [ ] Có test tự động cho thay đổi (bắt buộc với thay đổi bảo mật/nghiệp vụ: cả chiều "được phép" và "bị chặn").
-- [ ] Đã thử luồng liên quan trên giao diện (stack Docker profile dev; `node scripts/smoke-test.mjs`, `node scripts/ui-check*.mjs`).
+- [ ] Đã thử luồng liên quan trên giao diện (stack Docker profile dev; `node scripts/smoke-test.mjs`, `node scripts/flow-test.mjs`, Playwright trong `e2e/`).
 - [ ] Không commit secret, `.env`, file trong `uploads/`, file tạm của công cụ.
 - [ ] Đã cập nhật tài liệu nếu đổi API, cấu hình hoặc biến môi trường (`.env.docker.example`, `Backend/.env.example`, `docs/`).
-- [ ] Đã cập nhật trạng thái task + Changelog trong `Plan/plan1.md`.
+- [ ] Đã cập nhật `CHANGELOG.md` nếu thay đổi người dùng thấy được.
 - [ ] CI xanh trên `develop` sau khi push.
 
 ## 5. Mô tả PR `develop` → `main`

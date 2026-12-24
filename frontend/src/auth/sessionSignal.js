@@ -4,7 +4,7 @@
 export const SESSION_SIGNAL_KEY = "auth_session";
 
 // Khóa cũ từng chứa token (trước P3-14) hoặc thông tin người dùng (trước khi có tín hiệu này) — xóa khi khởi động
-export const LEGACY_KEYS = ["token", "temp_user", "temp_token", "user"];
+const LEGACY_KEYS = ["token", "temp_user", "temp_token", "user"];
 
 export const signalSignedIn = () => {
     try {

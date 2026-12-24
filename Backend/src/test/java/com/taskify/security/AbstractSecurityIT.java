@@ -10,6 +10,7 @@ import com.taskify.entity.Topic;
 import com.taskify.entity.TopicRegistration;
 import com.taskify.entity.User;
 import com.taskify.entity.Workspace;
+import com.taskify.entity.WorkspaceClass;
 import com.taskify.repository.AcademicClassRepository;
 import com.taskify.repository.DepartmentRepository;
 import com.taskify.repository.LecturerRepository;
@@ -18,6 +19,7 @@ import com.taskify.repository.StudentRepository;
 import com.taskify.repository.TopicRegistrationRepository;
 import com.taskify.repository.TopicRepository;
 import com.taskify.repository.UserRepository;
+import com.taskify.repository.WorkspaceClassRepository;
 import com.taskify.repository.WorkspaceRepository;
 import com.taskify.service.EmailService;
 import tools.jackson.databind.ObjectMapper;
@@ -43,7 +45,7 @@ import java.time.LocalDateTime;
  * <p>Mỗi test chạy trong MỘT transaction và bị rollback ở cuối ⇒ dữ liệu mẫu tự tạo ở đây không để lại rác.
  * {@link EmailService} được mock ⇒ không bao giờ gửi email thật.
  *
- * <p>Cần MySQL (xem {@code scripts/run-tests.ps1} — dùng DB test riêng {@code doan_ltmmt_test}).
+ * <p>Cần MySQL: không đặt DB_URL thì tự chạy MySQL trong Docker (Testcontainers, xem {@code support/TestDatabase}).
  */
 @SpringBootTest
 @AutoConfigureMockMvc
@@ -84,6 +86,7 @@ public abstract class AbstractSecurityIT {
     @Autowired protected StudentRepository studentRepo;
     @Autowired protected LecturerRepository lecturerRepo;
     @Autowired protected WorkspaceRepository workspaceRepo;
+    @Autowired protected WorkspaceClassRepository workspaceClassRepo;
     @Autowired protected TopicRepository topicRepo;
     @Autowired protected TopicRegistrationRepository regRepo;
     @Autowired protected PasswordEncoder encoder;
@@ -166,6 +169,15 @@ public abstract class AbstractSecurityIT {
         w.setStatus(WorkspaceStatus.valueOf(status));
         w.setActive(true);
         return workspaceRepo.save(w);
+    }
+
+    /** Gắn lớp vào đợt (đang hiệu lực) — sinh viên của lớp mới thấy đề tài của đợt. */
+    protected WorkspaceClass linkClass(Workspace ws, AcademicClass cls) {
+        WorkspaceClass link = new WorkspaceClass();
+        link.setWorkspace(ws);
+        link.setAcademicClass(cls);
+        link.setActive(true);
+        return workspaceClassRepo.save(link);
     }
 
     protected Topic newTopic(Lecturer lecturer, Workspace ws, int capacity) {

@@ -261,8 +261,6 @@ class QueryCountIT extends AbstractSecurityIT {
         long milestoneId = com.jayway.jsonpath.JsonPath.<Number>read(milestone, "$.id").longValue();
         mvc.perform(post("/api/calendar").header(AUTH, bearer(lec)).contentType(json)
                 .content("{\"topicId\":" + topicId + ",\"title\":\"Họp\"}")).andExpect(status().isOk());
-        mvc.perform(post("/api/announcements").header(AUTH, bearer(lec)).contentType(json)
-                .content("{\"topicId\":" + topicId + ",\"title\":\"TB\",\"content\":\"Nội dung\"}")).andExpect(status().isOk());
         mvc.perform(post("/api/messages/send").header(AUTH, bearer(student)).contentType(json)
                 .content("{\"recipientId\":" + lec.getId() + ",\"topicId\":" + topicId + ",\"content\":\"Chào thầy\"}"))
                 .andExpect(status().isOk());
@@ -284,8 +282,7 @@ class QueryCountIT extends AbstractSecurityIT {
                 {lec, "/api/export/excel?topicId=" + topicId},
                 {student, "/api/discuss/threads?topicId=" + topicId}, {student, "/api/discuss/threads/" + threadId + "/posts"},
                 {student, "/api/milestones?topicId=" + topicId}, {student, "/api/milestones/" + milestoneId},
-                {student, "/api/calendar?topicId=" + topicId}, {student, "/api/announcements?topicId=" + topicId},
-                {student, "/api/announcements"}, {student, "/api/notifications/mine?userId=" + student.getId()},
+                {student, "/api/calendar?topicId=" + topicId}, {student, "/api/notifications/mine?userId=" + student.getId()},
                 {student, "/api/notifications/recent?userId=" + student.getId()},
                 {student, "/api/notifications/count?userId=" + student.getId()},
                 {student, "/api/registration/mine?studentId=" + student.getId()}, {student, "/api/teams/mine"}, {student, "/api/defense/schedule"}, {student, "/api/preferences/mine"},

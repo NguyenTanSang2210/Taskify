@@ -87,7 +87,7 @@ Khác: *Danh mục Lớp* (tạo lớp của khoa), *Duyệt Đề tài* (xem/đ
 
 ## 5. Sinh viên
 
-- **Danh sách đề tài**: xem đề tài của các đợt mà lớp mình tham gia; lọc theo trạng thái, tìm theo tên/giảng viên; xem số chỗ còn lại.
+- **Danh sách đề tài**: xem đề tài của các đợt mà lớp mình tham gia (đề tài mình đã đăng ký vẫn hiện, kể cả khi đổi lớp); đề tài của đợt khác không hiện và không mở được chi tiết; lọc theo trạng thái, tìm theo tên/giảng viên; xem số chỗ còn lại.
 - **Chi tiết đề tài**: bấm tên đề tài để xem mô tả đầy đủ, giảng viên (học vị, khoa, email liên hệ), thông tin đợt, số chỗ; đăng ký ngay trên trang này. Khi đã được duyệt, trang hiện thêm các bạn cùng thực hiện.
 - **Đăng ký**: chỉ khi đợt *Mở đăng ký* và đề tài còn chỗ. Mỗi đợt chỉ có **một** đăng ký đang chờ hoặc đã duyệt; muốn đổi đề tài thì hủy đăng ký đang chờ trước (*Đăng ký của tôi*).
 - **Mốc**: ở *Không gian làm việc*, khối *Mốc tiến độ* liệt kê hạn chót, trọng số, trạng thái (chưa nộp / đúng hạn / nộp trễ), điểm và nhận xét của từng mốc; nút *Nộp bài* mở trang nộp cho mốc đó.
@@ -114,7 +114,6 @@ Khi đợt **Đã kết thúc**, điểm bị khóa để bảo đảm kết qu�
 
 - **Thông báo realtime** (chuông góc trên): đăng ký mới, kết quả duyệt, báo cáo/nhận xét mới, tin nhắn, kết quả yêu cầu chấm lại. Trang *Thông báo* xem toàn bộ (tải thêm theo trang), đánh dấu đã đọc. Một số sự kiện (kết quả duyệt đăng ký, báo cáo tiến độ mới, nhận xét, chấm/sửa điểm, yêu cầu chấm lại, nhắc hạn) được gửi thêm qua email.
 - **Nhắc tự động** (giờ Việt Nam): 08:00 hằng ngày nhắc sinh viên có **mốc đến hạn trong 2 ngày**; 09:00 hằng ngày nhắc sinh viên **chưa nộp báo cáo tiến độ trong 7 ngày** (chỉ trong đợt đang thực hiện).
-- **Thông báo chung**: Admin gửi toàn hệ thống; giảng viên/khoa gửi theo đề tài.
 - **Tổng quan (Dashboard)** — số liệu thật theo vai trò:
   - *Admin / Quản trị khoa*: tỉ lệ sinh viên đã có đề tài, tỉ lệ hoàn thành (đã có điểm), điểm trung bình và phân bố điểm, đề tài theo trạng thái, đăng ký chờ/duyệt/từ chối, số sinh viên mỗi giảng viên, thời gian phản hồi tiến độ trung bình của giảng viên. Lọc theo đợt (Admin chọn thêm khoa); *Xuất Excel*.
   - *Giảng viên*: đăng ký chờ duyệt, báo cáo chưa nhận xét, sinh viên chưa nộp tiến độ hơn 7 ngày, mốc đến hạn trong 14 ngày.

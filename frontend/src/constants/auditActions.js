@@ -1,5 +1,5 @@
 // Nhãn tiếng Việt cho mã hành động trong nhật ký hệ thống (P4-02). Mã chưa có nhãn hiển thị nguyên văn.
-export const AUDIT_ACTION_LABELS = {
+const AUDIT_ACTION_LABELS = {
   LOGIN_SUCCESS: "Đăng nhập thành công",
   LOGIN_FAILED: "Đăng nhập sai",
   LOGIN_LOCKED: "Khóa đăng nhập tạm thời",

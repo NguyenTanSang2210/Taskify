@@ -32,7 +32,8 @@ public final class TestDatabase {
             return new Info(url, user, password, env("FLYWAY_IT_USERNAME", user), env("FLYWAY_IT_PASSWORD", password), false);
         }
         MySQLContainer mysql = new MySQLContainer("mysql:8.4")
-                .withDatabaseName("doan_ltmmt").withUsername("ktpm").withPassword("ktpm123");
+                .withDatabaseName("doan_ltmmt").withUsername("ktpm")
+                .withPassword(java.util.UUID.randomUUID().toString().replace("-", ""));
         mysql.start();
         String jdbc = mysql.getJdbcUrl() + (mysql.getJdbcUrl().contains("?") ? "&" : "?")
                 + "useSSL=false&serverTimezone=UTC&allowPublicKeyRetrieval=true";

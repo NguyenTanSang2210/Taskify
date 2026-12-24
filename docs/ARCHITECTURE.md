@@ -93,7 +93,6 @@ erDiagram
   DISCUSSION_THREADS ||--o{ DISCUSSION_POSTS : ""
   TOPICS ||--o{ MESSAGES : "ngữ cảnh"
   USERS ||--o{ MESSAGES : "gửi / nhận"
-  TOPICS |o--o{ ANNOUNCEMENTS : "null = toàn hệ thống"
   TOPICS ||--o{ CALENDAR_EVENTS : ""
   USERS ||--o{ NOTIFICATIONS : ""
   USERS ||--o| NOTIFICATION_SETTINGS : "cài đặt email"
