@@ -61,18 +61,22 @@ export default function CreateUserTab({ roles, departments, academicClasses, use
                                     </select>
                                 </div>
 
-                                <div className="flex items-center gap-4 lg:pt-8">
-                                   <button 
-                                      type="button" 
+                                <div className="space-y-1.5">
+                                   <span id="createusertab-status-label" className="text-[13px] font-semibold text-outline ml-1">Trạng thái sau khi tạo</span>
+                                   <button
+                                      type="button"
+                                      role="switch"
+                                      aria-checked={!!userCreate.active}
+                                      aria-labelledby="createusertab-status-label"
                                       onClick={() => setUserCreate(s => ({ ...s, active: !s.active }))}
-                                      className={`flex items-center gap-3 px-6 py-4 rounded-2xl border transition-all ${
- userCreate.active 
- ? "bg-primary/5 border-primary text-primary" 
-                                        : "bg-surface-container border-outline-variant/20 text-outline"
+                                      className={`w-full flex items-center gap-3 px-6 py-4 rounded-2xl border transition-all ${
+                                        userCreate.active
+                                        ? "bg-primary/5 border-primary text-primary"
+                                        : "bg-error/5 border-error text-error"
                                       }`}
                                    >
-                                      <span className="material-symbols-outlined">{userCreate.active ? 'check_circle' : 'do_not_disturb_on'}</span>
-                                      <span className="text-[13px] font-semibold ">{userCreate.active ? 'Kích hoạt' : 'Bản nháp (Khóa)'}</span>
+                                      <span className="material-symbols-outlined">{userCreate.active ? 'toggle_on' : 'toggle_off'}</span>
+                                      <span className="text-[13px] font-semibold">{userCreate.active ? 'Hoạt động: đăng nhập được ngay' : 'Tạm khóa: chưa đăng nhập được'}</span>
                                    </button>
                                 </div>
                             </div>
